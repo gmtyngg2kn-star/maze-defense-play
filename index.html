@@ -105,7 +105,9 @@ button:disabled{box-shadow:none}
 }
 @media (orientation:landscape) and (min-width:560px) and (max-height:560px){ /* 휴대폰 가로 타이틀: 왼쪽 로고·기록, 오른쪽 버튼 두 줄 */
  #ov.title{display:grid!important;grid-template-columns:minmax(0,46%) minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:8px;row-gap:6px;padding:8px 14px 14px}
- #ov.title>.ovb{grid-column:1;grid-row:1/span 30;align-self:center}
+ #ov.title{grid-template-rows:1fr repeat(7,min-content) 1fr} /* 위아래 1fr 칸이 남는 높이를 나눠 가져서 오른쪽 버튼 묶음이 세로 가운데 (사용자 2026-12-15: 위로 쏠림) */
+ #ov.title>.ovb{grid-column:1;grid-row:1/10;align-self:center}
+ #ov.title::before{content:'';grid-column:2/4;grid-row:1} /* 첫 줄(1fr)을 비워 두는 빈 칸: 버튼은 둘째 줄부터 */
  #ov.title button.big{grid-column:2/4;width:auto;padding:8px 10px;font-size:16px}
  #ov.title button.tile,#ov.title button.seg{width:auto;min-height:34px;padding:5px 4px;font-size:14px}
  #ov .logo{font-size:34px}#ov .sub{font-size:9px;margin:2px 0 4px}
@@ -124,7 +126,7 @@ button:disabled{box-shadow:none}
 #ov .gopt{display:flex;gap:6px;align-items:center}#ov .gopt small,#ov .gs small{display:block;opacity:.8}
 #ov .gs{display:flex;gap:6px;align-items:center;background:#24242a;border:1px solid #3a3a42;border-radius:10px;padding:6px 8px;margin:6px 0}#ov .plus{font-weight:700;opacity:.7}
 #ov .bdg{display:inline-block;width:18px;height:18px;border-radius:50%;color:#15151c;font-size:11px;font-weight:700;text-align:center;line-height:18px;margin-right:5px;vertical-align:1px}
-#ov .gc.dim{opacity:.45}#ov .gd2 img.mon{width:40px;height:40px;object-fit:contain}#ov .nx{font-style:normal;font-size:11px;background:#e9c46a;color:#222;border-radius:6px;padding:0 5px;margin-top:2px}
+#ov .gc.dim{opacity:.45}#ov .gd2 img.mon{width:40px;height:40px;object-fit:contain}#ov .gd2 .mon.q{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#8a85a0;background:rgba(255,255,255,.06);border-radius:8px}#ov .nx{font-style:normal;font-size:11px;background:#e9c46a;color:#222;border-radius:6px;padding:0 5px;margin-top:2px}
 #ov .gb .ok{color:#8fd694}#ov .gb .no{color:#ff9a8a}
 /* ===== 타이틀 ===== */
 @media (min-width:560px) and (orientation:landscape){#app.ti{grid-template-columns:minmax(0,1fr)}#app.ti #side{display:none}#app.ti #stage{margin:0 auto}}
@@ -239,9 +241,10 @@ button:disabled{box-shadow:none}
 #msg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);max-width:92%;background:rgba(18,18,22,.82);color:#fff;border-radius:10px;padding:5px 10px;font-size:13px;line-height:1.4;pointer-events:none;z-index:2}#msg:empty{display:none}
 #zr{position:absolute;left:6px;top:6px;display:none;z-index:3;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(18,18,22,.8);color:#fff;border:1px solid #7fd8ff;min-height:0;min-width:0}
 #acx{position:absolute;left:50%;transform:translateX(-50%);display:none;z-index:3;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(18,18,22,.82);color:#fff;border:1px solid #ffd23f;min-height:0}
-#ov>:first-child{margin-top:auto}#ov>:last-child{margin-bottom:auto}#ov{height:100%;height:100dvh}
+#ov>:first-child{margin-top:auto}#ov>:last-child{margin-bottom:auto}#ov>button.backb{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:6;flex-shrink:0;box-shadow:0 -4px 0 rgba(10,10,12,.9),0 6px 18px rgba(0,0,0,.6)}#ov{height:100%;height:100dvh}
 #ov{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;background:rgba(10,10,12,.9);color:#fff;z-index:5;overflow-y:auto;padding:16px 0 max(40px,calc(env(safe-area-inset-bottom,0px) + 24px));box-sizing:border-box}#ov button:disabled{opacity:1;background:#2a2a2e;color:#8a8a90;border-color:#3a3a40}
 #ov button{min-width:220px;max-width:90vw;font-size:17px}#ov h2{margin:0 0 4px}#ov>.ovb{margin:4px 0;padding:0 12px;box-sizing:border-box;width:100%;text-align:center;line-height:1.5;flex:0 1 auto;min-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch}#ov>button{flex:none}
+#tpop .pbox.ask{width:min(330px,100%);text-align:center} #tpop .ask .askT{display:block;font-size:16px;margin:2px 0 8px} #tpop .ask .askB{font-size:15px;line-height:1.5} #tpop .ask .pbt>button{flex:1} /* 판매 확인 창 */
 #towers button{touch-action:none} /* 상점 타워 버튼에서 끌어오기: 끄는 동안 화면이 스크롤되지 않게 */
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
@@ -454,6 +457,7 @@ const BLEED_D = '출혈: 맞을 때마다 1중첩(최대 5, 선혈 유물 8), �
 // 배치 시너지: 타워(키)의 상하좌우에 특정 타워가 붙어 있으면 공격력 보너스
 // stack이면 같은 종류 이웃 수만큼 겹친다 (궁수 협공, 최대 4)
 // 각 시너지는 작은 공격력 보너스(v) + 고유 효과(fx). 고유 효과는 타워 위에 색 입자로 보인다.
+const AXE_SELL = 500; // 남은 곡괭이 1개 판매 값 (곡괭이 버튼 꾹 누르기)
 const SYN = {
   fire:  { frost: { n: '증기',   v: .12, fx: 'steam', col: '#e6f4ff', d: '맞은 적의 이동 속도 1초 동안 -20%' } },
   frost: { pois:  { n: '부식',   v: .15, fx: 'corr',  col: '#7bdc3a', d: '맞은 적 3초간 방어력 -3 (모든 타워에 적용)' } },
@@ -462,6 +466,7 @@ const SYN = {
   snip:  { bolt:  { n: '레일건', v: .12, fx: 'rail',  col: '#5ec8f2', d: '사선 위의 모든 적에게 60% 관통 피해' } },
   arrow: { arrow: { n: '협공',   v: .04, fx: 'mark',  col: '#7fe0b0', d: '맞은 적에게 표식: 1.5초 동안 모든 궁수 피해 +15%', stack: 1 } },
   knight: { knight: { n: '방진', v: .05, fx: 'phal', col: '#e8ecf4', d: '이웃 기사마다 공격력 +5% (겹침)', stack: 1 } },
+  mort: { mort: { n: '집중 포화', v: .04, fx: 'barr', col: '#ffb060', d: '이웃 포병마다 폭발 범위 +8%·공격력 +4% (최대 4대)', stack: 1, max: 4 } }, // 사용자 2026-12-15 (1안)
 };
 // 지원탑 하나가 이웃에게 주는 공격속도(sp)·공격력(dm) 보너스 (지원탑 전문화 연구 포함)
 function auraOf(a) {
@@ -472,20 +477,21 @@ function auraOf(a) {
 const isBoss = e => e.k == 'B' || !!ET[e.k].bonus || !!ET[e.k].sb;
 const isBigBoss = k => k == 'B' || !!ET[k].sb; // 놓치면 생명 5, 보스 연출
 // 현자 사령관일 때 시너지 고유 효과가 바뀌는 값 (도감 시너지 탭에 표시)
-const SAGE_SYN = { steam: '이동 -30%, 2초', corr: '방어력 -5, 5초', supc: '연쇄 +2', toxic: '퍼지는 범위 1.3칸', rail: '관통 피해 100%', mark: '표식 3초, 궁수 피해 +25%', phal: '이웃 기사마다 +10%' };
+const SAGE_SYN = { steam: '이동 -30%, 2초', corr: '방어력 -5, 5초', supc: '연쇄 +2', toxic: '퍼지는 범위 1.3칸', rail: '관통 피해 100%', mark: '표식 3초, 궁수 피해 +25%', phal: '이웃 기사마다 +10%', barr: '이웃 포병마다 범위 +16%·공격력 +8%' };
 const hasFx = (t, f) => t.sx && t.sx.includes(f);
 function neighbors(t) { return towers.filter(u => u !== t && Math.abs(u.x - t.x) + Math.abs(u.y - t.y) == 1); }
 // 모든 타워의 시너지 배율(t.syn)과 이름(t.synN)을 다시 계산
 function recalcSyn() {
   for (const t of towers) {
-    t.syn = 1; t.synN = []; t.sx = []; t.auraSp = 0; t.auraDm = 0;
+    t.syn = 1; t.synN = []; t.sx = []; t.auraSp = 0; t.auraDm = 0; t.barr = 0;
     if (t.k == 'trap') continue; // 함정은 길 위라 시너지·지원탑 효과 없음
     // 조합 타워는 두 계열 시너지
     const table = Object.assign({}, SYN[t.k] || {}, t.fe ? SYN[t.fe] || {} : {}), nb = neighbors(t), tn = typeof terNeighbors == 'function' ? terNeighbors(t) : []; // 물 옆 = 빙결 이웃, 용암 옆 = 불꽃 이웃
     for (const k2 in table) {
       const c = nb.filter(u => u.k == k2 || u.fe == k2).length + tn.filter(q => q == k2).length;
       if (!c) continue;
-      const times = table[k2].stack ? c : 1;
+      const times = table[k2].stack ? Math.min(c, table[k2].max || 99) : 1;
+      if (table[k2].fx == 'barr') t.barr = times; // 집중 포화: 폭발 범위용 이웃 포병 수
       const v1 = table[k2].v * (1 + .3 * L('synr')) * (typeof runCmd != 'undefined' && runCmd == 'sage' ? 2 : 1), m = Math.pow(1 + v1, times); // 시너지끼리도 곱 (협공·방진은 이웃마다 곱)
       t.syn *= m;
       t.sx.push(table[k2].fx);
@@ -884,6 +890,7 @@ function offer(html, items, done, cls) {
     const b = document.createElement('button');
     if (it.html) { b.innerHTML = it.html; if (!b.textContent) b.textContent = it.lab; } else b.textContent = it.lab; // html: 칸 안을 꾸민 버튼 (연구소 등)
     if (it.cls) b.className = it.cls;
+    if (/^← /.test(it.lab || '') && b.classList) b.classList.add('backb'); // 돌아가기: 목록이 길어도 화면 아래에 붙어 늘 보임 (사용자 2026-12-15)
     // hold: 꾹 누르기(0.45초)·오른쪽 클릭으로 따로 여는 것 (연구 로드맵). 못 사는 칸도 꾹 누를 수 있게 disabled 대신 흐리게만
     if (it.dis) { if (it.hold) { if (b.classList) b.classList.add('dis'); } else b.disabled = true; }
     if (it.hold) {
@@ -968,7 +975,7 @@ function hudItems() {
                         : ['놓침', wave ? ws.leak || 0 : '-', 4]; // 두 경우 폭을 같게 해서 전환 때도 안 밀림
   const items = [];
   if (runHard) items.push(['😈', '헬', 2]);
-  if (runAsc && !runRec) items.push(['난이도', runAsc, 2]); // 기록 모드는 늘 최고 난이도 규칙이라 표시 안 함
+  if (runAsc && !runRec) items.push(['스테이지', runAsc, 2]); // 기록 모드는 늘 최고 난이도 규칙이라 표시 안 함
   items.push(['웨이브', runRec ? '♾' + wave : wave + '/30', 5], ['골드', gold, 5], ['생명', lives, 2], ['남은 적', q.length + enemies.length, 3],
              ['⛏', axes, 2], last);
   return items;
@@ -1118,11 +1125,17 @@ function ui() {
   hb.style.borderLeftColor = HH ? HH.col : gold >= heroCost() ? '#ffd23f' : '';
   shopHB = hero || heroK ? null : hb; shopG = Math.floor(gold);
   mk(ct, '판매<small>' + Math.round(refundRate() * 100) + '% 환불</small>', sell, false, () => { sell = !sell; if (sell) mine = false; ui(); }, null, 'sell', '판매 모드 (S): 켜고 타워를 누르면 팔아요');
-  mk(ct, '⛏ 곡괭이<small>' + axes + '개</small>', mine, !axes && !mine, () => {
+  const axB = mk(ct, '⛏ 곡괭이<small>' + axes + '개</small>', mine, !axes && !mine, () => {
+    if (Date.now() - (axB._held || 0) < 600) return; // 꾹 눌러 판매 창을 연 뒤의 클릭은 무시
     mine = !mine;
     if (mine) { sell = false; say('부술 바위를 누르세요'); }
     ui();
-  }, null, 'axe', '곡괭이 (E): 켜고 바위를 누르면 부숴요');
+  }, null, 'axe', '곡괭이 (E): 켜고 바위를 누르면 부숴요 · 꾹 누르면(오른쪽 클릭) 1개를 ' + AXE_SELL + 'G에 판매');
+  // 곡괭이 꾹 누르기(0.5초)·오른쪽 클릭 → '1개를 500골드에 팔까요?' (사용자 2026-12-15, 남는 곡괭이 처분)
+  const axSell = () => { if (!axes || over || choosing || endPend) return; axB._held = Date.now(); askPop('⛏ 곡괭이 판매', '곡괭이 1개를 <b>' + AXE_SELL + 'G</b>에 팔까요?<br><small>남은 곡괭이 ' + axes + '개</small>', '판매 +' + AXE_SELL + 'G', () => { if (axes > 0) { axes--; gold += AXE_SELL; sfx('sell'); if (!axes) mine = false; say('곡괭이를 팔았어요 (+' + AXE_SELL + 'G)'); ui(); } }); };
+  axB.onpointerdown = () => { clearTimeout(axB._t); axB._t = setTimeout(axSell, 500); };
+  axB.onpointerup = axB.onpointerleave = axB.onpointercancel = () => clearTimeout(axB._t);
+  axB.oncontextmenu = ev => { if (ev && ev.preventDefault) ev.preventDefault(); clearTimeout(axB._t); axSell(); };
   // 배속: 탭하면 1 → 2 → 3 (→ 5, 헬 15 클리어 후) 순환, 꾹 누르면 0.5배
   const sb2 = mk(ct, '배속<small>' + speed + '배' + (speed < 1 ? ' 🐢' : '') + '</small>', false, false, () => {
     if (sb2._held) { sb2._held = false; return; } // 꾹 누르기로 0.5배가 된 직후의 클릭은 무시
@@ -1258,14 +1271,9 @@ function act(x, y) {
   }
   if (sell) {
     if (heroAt(x, y)) return say('영웅은 판매할 수 없어요');
-    if (i >= 0) {
-      gold += Math.floor(towers[i].paid * refundRate());
-      sfx('sell');
-      towers.splice(i, 1);
-      recalcSyn();
-      grid[y][x] = 0;
-      dist = calc();
-      ui();
+    if (i >= 0) { // 실수로 파는 일이 없게 확인 창 (사용자 2026-12-15)
+      const t = towers[i];
+      askPop('판매', '<b>' + (t.fe ? fzName(t) : t.br ? EVO[t.k][t.br].n : short(t.k)) + ' Lv' + t.lv + '</b>을(를) <b>' + Math.floor(t.paid * refundRate()) + 'G</b>에 팔까요?', '판매', () => sellTower(t));
     }
     return;
   }
@@ -1468,7 +1476,9 @@ function previewHtml(n) {
 function start() {
   if (running || over || choosing || endPend) return;
   autoCd = 0;
+  const quick = !autoGo && prepT < QUICK_T; prepT = 0;
   wave++;
+  const qb = quick ? wave * 10 : 0; if (qb) gold += qb; // 빠른 시작 보너스
   const n = wave, l = [], c = waveComp(n);
   wmod = nmod; nmod = null;
   const mult = wmod == 'swarm' ? 1.5 : 1;
@@ -1495,7 +1505,8 @@ function start() {
     13: ' - 견습 사제 등장 (1초마다 주변 적 4% 회복, 먼저 잡으세요)',
     16: ' - 유령 등장 (빙결 타워 사거리 안이거나 둔화돼야 보이고 공격 가능)',
   }[n];
-  say('웨이브 ' + wave + (n % 10 == 0 ? ' 시작 - 보스 등장!' : ' 시작') + (wmod ? ' [⚡' + WMODS[wmod].n + ': ' + WMODS[wmod].d + ']' : '') + (note || ''));
+  say((qb ? '⚡ 빠른 시작 +' + qb + 'G · ' : '') + '웨이브 ' + wave + (n % 10 == 0 ? ' 시작 - 보스 등장!' : ' 시작') + (wmod ? ' [⚡' + WMODS[wmod].n + ': ' + WMODS[wmod].d + ']' : '') + (note || ''));
+  if (qb && typeof floatTxt == 'function') floatTxt(C / 2, 1.2, '⚡ 빠른 시작 +' + qb + 'G', '#ffd23f', 22);
   if (n == 3) tut('wave3');
   ui();
 }
@@ -1582,7 +1593,7 @@ function finishRun(clear) {
   if (!runRec && clear && runAsc >= (meta[kM] || 0) && (meta[kM] || 0) < ASC_MAX) {
     meta[kM] = runAsc + 1;
     meta[kA] = meta[kM];
-    unlockMsg = '<br><b>🔥 ' + (runHard ? '헬 ' : '') + '난이도 ' + meta[kM] + '단계 해금!</b> <small>(적 체력 +' + Math.round((ascHp(meta[kM]) - 1) * 100) + '%, 정수 +' + Math.round((ascEss(meta[kM]) - 1) * 100) + '%' + (runHard ? ', 벽돌 +1' : '') + ')</small>' + (ASC_RULES[meta[kM]] ? '<br><small>⚠️ 새 규칙 — ' + ASC_RULES[meta[kM]].n + ': ' + ASC_RULES[meta[kM]].d + '</small>' : '') + unlockMsg;
+    unlockMsg = '<br><b>🔥 ' + (runHard ? '헬 ' : '') + '스테이지 ' + meta[kM] + ' 해금!</b> <small>(적 체력 +' + Math.round((ascHp(meta[kM]) - 1) * 100) + '%, 정수 +' + Math.round((ascEss(meta[kM]) - 1) * 100) + '%' + (runHard ? ', 벽돌 +1' : '') + ')</small>' + (ASC_RULES[meta[kM]] ? '<br><small>⚠️ 새 규칙 — ' + ASC_RULES[meta[kM]].n + ': ' + ASC_RULES[meta[kM]].d + '</small>' : '') + unlockMsg;
   }
   if (clear && !runHard && !runRec && runAsc >= ASC_MAX && !meta.autoW) { // 일반 15 클리어 → 자동 웨이브 해금
     meta.autoW = 1;
@@ -1606,7 +1617,7 @@ function finishRun(clear) {
   say(runRec ? '기록 모드 종료: 웨이브 ' + (wave - 1) + ' 돌파' : clear ? '클리어! 30웨이브 방어 성공' : '패배… 웨이브 ' + wave + '까지 버텼어요');
   ui();
   offer('<h2>' + (runRec ? '♾ 기록 종료' : clear ? '클리어!' : '패배') + '</h2>' + recMsg + dangerHtml() + achGotHtml(newAch) + dpsHtml() + runStatHtml() + '웨이브 ' + wave + ' · 남은 골드 ' + gold +
-        '<br>획득 정수 ✦' + e + ' <small>(웨이브×4 + 골드÷40' + (clear ? ' + 클리어 80' : '') + (runAsc ? ', 난이도 ×' + ascEss(runAsc) : '') + (runHard ? ', 헬 ×1.5' : '') + (runNoCmd ? ', 사령관 없음 ×1.15' : '') + (meta.leg && meta.leg.tr ? ', 🐉 용의 보물 ×1.25' : '') + (L('essb') ? ', 정수 수확 ×' + (1 + .1 * L('essb')).toFixed(1) : '') + ')</small><br>보유 정수 ✦' + meta.ess + unlockMsg + tutMsg,
+        '<br>획득 정수 ✦' + e + ' <small>(웨이브×4 + 골드÷40' + (clear ? ' + 클리어 80' : '') + (runAsc ? ', 스테이지 ×' + ascEss(runAsc) : '') + (runHard ? ', 헬 ×1.5' : '') + (runNoCmd ? ', 사령관 없음 ×1.15' : '') + (meta.leg && meta.leg.tr ? ', 🐉 용의 보물 ×1.25' : '') + (L('essb') ? ', 정수 수확 ×' + (1 + .1 * L('essb')).toFixed(1) : '') + ')</small><br>보유 정수 ✦' + meta.ess + unlockMsg + tutMsg,
         [{ lab: '🔬 연구소', f: lab, noDone: 1 }, runRec ? { lab: '♾ 기록 모드 다시', f: () => mapSelect(id => init(false, true, id)), noDone: 1 } : { lab: '새 게임', f: () => init() }, { lab: '타이틀로', f: title }]); // 기록 모드가 끝나면 다시 기록 모드 (맵 고르기부터)
 }
 
@@ -1637,17 +1648,17 @@ function title() {
   const chip = (ic, v, l) => '<span class="chip"><b>' + ic + ' ' + v + '</b><small>' + l + '</small></span>';
   const head = '<div class="logo"><span>미로</span><span>디펜스</span></div><div class="sub">MAZE · TOWER DEFENSE · ROGUELIKE</div>' +
     '<div class="parade">' + parade + '</div>' +
-    '<div class="chips">' + chip('✦', meta.ess, '정수') + chip('🏁', meta.clears + (meta.clearsH || 0), '클리어') + chip('🔥', meta[kM] || 0, (hard ? '헬 ' : '') + '해금 난이도') + chip('🏆', achCount() + '/' + ACH.length, '업적') + '</div>';
+    '<div class="chips">' + chip('✦', meta.ess, '정수') + chip('🏁', meta.clears + (meta.clearsH || 0), '클리어') + chip('🔥', meta[kM] || 0, (hard ? '헬 ' : '') + '해금 스테이지') + chip('🏆', achCount() + '/' + ACH.length, '업적') + '</div>';
   const items = [];
   if (savedRun) items.push({ lab: '▶ 이어하기 (웨이브 ' + (savedRun.wave + 1) + '부터)', cls: 'big go', f: () => init(true) });
   items.push({ lab: savedRun ? '새 게임 (진행 중인 판 삭제)' : '새 게임', cls: savedRun ? 'big' : 'big go', f: () => confirmNew(() => { savedRun = null; Store.write(); init(); }) });
   if (meta[MK('recU', hard)]) items.push({ lab: '♾ ' + (hard ? '헬 ' : '') + '기록 모드 (최고 웨이브 ' + (meta[MK('rec', hard)] || 0) + ')', cls: 'big rec', f: () => confirmNew(() => mapSelect(id => { savedRun = null; Store.write(); init(false, true, id); })) });
   items.push({
-    lab: hard ? '😈 모드: 헬' : hardOK() ? '🛡 모드: 일반' : '🔒 헬 모드 (일반 ' + HARD_AT + '단계 해금 시)', cls: 'seg' + (hard ? ' hard' : ''), dis: !hardOK(),
+    lab: hard ? '😈 모드: 헬' : hardOK() ? '🛡 모드: 일반' : '🔒 헬 모드 (일반 스테이지 ' + HARD_AT + ' 해금 시)', cls: 'seg' + (hard ? ' hard' : ''), dis: !hardOK(),
     f: () => { meta.hard = !meta.hard; Store.write(); title(); },
   });
   items.push({
-    lab: '🔥 난이도: ' + (meta[kA] ? meta[kA] + '단계' : '기본') + (meta[kM] > 0 ? ' ▸' : ''), cls: 'seg', dis: !(meta[kM] > 0),
+    lab: '🔥 스테이지' + (meta[kA] ? ' ' + meta[kA] : ': 기본') + (meta[kM] > 0 ? ' ▸' : ''), cls: 'seg', dis: !(meta[kM] > 0),
     f: () => { meta[kA] = ((meta[kA] || 0) + 1) % (meta[kM] + 1); Store.write(); title(); },
   });
   items.push(
@@ -1657,7 +1668,7 @@ function title() {
     { lab: '📜 전적', cls: 'tile', f: () => histList() },
     { lab: '💡 도움말', cls: 'tile', f: () => help('basic') },
     { lab: '⚙️ 설정', cls: 'tile', f: () => settings(title) });
-  offer(head + (retro.length ? '<div class="mnote" style="opacity:1;color:#ffd23f">🏆 지난 기록으로 업적 ' + retro.length + '개 달성: ' + retro.map(a => a.n).join(', ') + ' (+✦' + retro.reduce((s, a) => s + a.r, 0) + ')</div>' : '') + '<div class="mnote">' + (hard ? '헬: 벽돌 장애물, 판매 환급 0, 정수 ×1.5' : '최고 웨이브 ' + meta.best + ' · 플레이 ' + meta.runs + '판') + (meta[kA] > 10 ? '<br>⚠️ ' + Object.keys(ASC_RULES).filter(lv => meta[kA] >= lv).map(lv => ASC_RULES[lv].n).join(' · ') : '') + (!meta[MK('recU', hard)] ? '<br>♾ 난이도 ' + ASC_MAX + ' 클리어 시 ' + (hard ? '헬 ' : '') + '기록 모드 해금' : '') + '</div><div class="ver"><a id="verBtn">' + verLabel() + ' · 패치 내역</a></div>', items, null, 'title');
+  offer(head + (retro.length ? '<div class="mnote" style="opacity:1;color:#ffd23f">🏆 지난 기록으로 업적 ' + retro.length + '개 달성: ' + retro.map(a => a.n).join(', ') + ' (+✦' + retro.reduce((s, a) => s + a.r, 0) + ')</div>' : '') + '<div class="mnote">' + (hard ? '헬: 벽돌 장애물, 판매 환급 0, 정수 ×1.5' : '최고 웨이브 ' + meta.best + ' · 플레이 ' + meta.runs + '판') + (meta[kA] > 10 ? '<br>⚠️ ' + Object.keys(ASC_RULES).filter(lv => meta[kA] >= lv).map(lv => ASC_RULES[lv].n).join(' · ') : '') + (!meta[MK('recU', hard)] ? '<br>♾ 스테이지 ' + ASC_MAX + ' 클리어 시 ' + (hard ? '헬 ' : '') + '기록 모드 해금' : '') + '</div><div class="ver"><a id="verBtn">' + verLabel() + ' · 패치 내역</a></div>', items, null, 'title');
   const vb = $('verBtn'); if (vb) vb.onclick = () => patchNotes(title);
 }
 
@@ -1679,13 +1690,18 @@ function autoBtnSync() {
   b.style.top = (136 / (R * S) * 100) + '%';
   b.onclick = autoCancel;
 }
+// 빠른 시작 보너스 (사용자 2026-12-15): 준비 시간(보상·진화 창을 닫은 뒤부터 실제 시간) 4초 안에 직접 시작하면 웨이브 수 × 10골드. 자동 웨이브(5초)는 해당 없음
+const QUICK_T = 4;
+let prepT = 0, autoGo = false;
 function autoStep(rdt) {
+  if (running) prepT = 0;
+  else if (runLive && !over && !choosing && !endPend && !heroPlace) prepT += rdt;
   if (autoCd <= 0) return;
   if (!runLive || running || over) { autoCd = 0; return; }
   if (choosing || heroPlace) return; // 창이 떠 있거나 영웅 배치 중이면 멈춤
   const prev = Math.ceil(autoCd);
   autoCd -= rdt;
-  if (autoCd <= 0) { autoCd = 0; start(); ui(); return; }
+  if (autoCd <= 0) { autoCd = 0; autoGo = true; start(); autoGo = false; ui(); return; }
   if (Math.ceil(autoCd) != prev) { sfx('tick'); ui(); }
 }
 
@@ -1707,7 +1723,7 @@ function settings(back) {
   ]);
 }
 function resetAsk(back) {
-  offer('<h2>🗑 기록 전부 지우기</h2>정수, 연구, 업적, 전적, 난이도 해금, 진행 중인 판이 <b>모두 사라지고 되돌릴 수 없어요.</b>', [
+  offer('<h2>🗑 기록 전부 지우기</h2>정수, 연구, 업적, 전적, 스테이지 해금, 진행 중인 판이 <b>모두 사라지고 되돌릴 수 없어요.</b>', [
     { lab: '취소', cls: 'big go', f: () => settings(back) },
     { lab: '정말 지우기', cls: 'opt danger', f: () => { const snd = meta.snd; meta = META0(); meta.snd = snd; savedRun = null; Store.write(); title(); say('기록을 모두 지웠어요'); } },
   ]);
@@ -1739,7 +1755,7 @@ function guide(tab, back) {
   tab = typeof tab == 'string' ? tab : 'mon';
   const sp = sprites();
   const img = (c, cls) => sp ? '<img class="' + (cls || '') + '" src="' + spriteUrl(c) + '">' : '';
-  const GT = { mon: '몬스터', evo: '진화', syn: '시너지', hero: '영웅', rel: '유물', buf: '강화' };
+  const GT = { mon: '몬스터', evo: '진화', syn: '시너지', fz: '조합', hero: '영웅', rel: '유물', buf: '강화' };
   const tabs = '<div class="gtab">' + Object.keys(GT).map(k => '<button id="g_' + k + '"' + (tab == k ? ' class="on"' : '') + '>' + GT[k] + '</button>').join('') + '</div>';
   let h = '<h2>📖 도감</h2>' + tabs + '<div class="gd2">';
   if (tab == 'mon') {
@@ -1774,6 +1790,14 @@ function guide(tab, back) {
     const HC = [['gen', '영웅 공격속도 +15%'], ['hunt', '마왕·돌 골렘·갑옷 기사·특수 보스·짤랑이·아우룸에게 +30%'], ['alch', '남은 골드 1,000마다 공격력 +5% (최대 +40%)'], ['eng', '기록 모드 영웅 강화 비용 -10%'], ['arch', '영웅 소환비 -10%']];
     h += '<div class="gnote">👤 <b>영웅에게도 효과가 있는 사령관</b></div>' + HC.map(([k, d]) => '<div class="gc"><div class="gb" style="flex-direction:row;align-items:center;gap:8px">' + iconImg('cmd', k, 'tic') + '<div><b>' + CMDS[k] + '</b><small style="display:block">' + d + '</small></div></div></div>').join('') +
       '<div class="gnote"><small>다른 사령관과 할인은 영웅에게 효과가 없어요 (정비공 유물만 기록 모드 영웅 강화 -30%). 영웅마다 짝 타워(검성-기사, 궁수왕-궁수, 대마법사-불꽃, 암살자-저격수)의 특화 강화를 절반 받아요.</small></div>';
+  } else if (tab == 'fz') { // 조합 타워: 그 조합을 처음 만들면 그 1종만 열림, 전에는 ??? (사용자 2026-12-15)
+    const fs = meta.fzSeen || {}, nSeen = FZ_AT.reduce((n, a) => n + FZ_EL.filter(e => fs[a + '*' + e]).length, 0);
+    h += '<div class="gnote">공격 타워(기사·궁수·포병·저격수)와 속성 타워(불꽃·빙결·번개·독)를 합친 타워 16종 · 발견 ' + nSeen + '/16<br><small>공격력은 같은 레벨 공격 타워의 4배, 공격 방식·사거리는 공격 타워 그대로</small></div>';
+    for (const at of FZ_AT) for (const el of FZ_EL) {
+      const ok = fs[at + '*' + el], im = ok && fuseImg(at, el, 0);
+      h += '<div class="gc' + (ok ? '' : ' dim') + '"><div class="gt">' + (im ? '<img class="mon" src="' + spriteUrl(im) + '">' : '<span class="mon q">?</span>') + '<b>' + (ok ? FZ_NAME[at][el] : '???') + '</b></div><div class="gb">' +
+        (ok ? '<small>' + short(at) + ' + ' + short(el) + '</small><div>' + FZ_FX[el] + '</div>' + (FZ_SP[at + '-' + el] ? '<div class="ok">✦ ' + FZ_SP[at + '-' + el] + '</div>' : '') : '<small>아직 만들지 않은 조합</small>') + '</div></div>';
+    }
   } else if (tab == 'rel') {
     h += '<div class="gnote">시작할 때 하나, 보스(웨이브 10·20)를 잡을 때마다 하나 골라요. 이번 판에 가진 유물은 밝게 보여요.</div>';
     for (const r of RELICS) h += '<div class="gc' + (!runLive || rel[r.k] ? '' : ' dim') + '"><div class="gt">' + iconImg('relic', r.k, 'mon') + '<b>' + r.n + '</b>' + (runLive && rel[r.k] ? '<em class="nx">보유</em>' : '') + '</div><div class="gb"><div>' + r.d + '</div>' +
@@ -1947,7 +1971,7 @@ function makeEnemy(k, x, y, tx, ty) {
     k, fly: !!s.fly, hp: s.hp * m, max: s.hp * m, born: .35, hitT: 0, id: Math.random() * 10,
     x, y, tx, ty, vis: !s.ghost,
     slow: 0, shock: 0, frz: 0, burn: 0, bd: 0, pois: 0, pdb: 0, ppc: 0, pst: 1,
-    ar: s.ar + Math.floor(wave / 2.5) + (wmod == 'armor' ? 5 : 0) + (ascR(11) ? 2 : 0) - (B.arD || 0),
+    ar: Math.max(0, s.ar + Math.floor(wave / 2.5) + (wmod == 'armor' ? 5 : 0) + (ascR(11) ? 2 : 0) - (B.arD || 0) - (s.bonus && wave < 50 ? 5 : 0)), // 황금 고블린·드래곤: 50웨이브 전엔 방어력 -5 (사용자 2026-12-15)
   };
 }
 
@@ -2178,7 +2202,7 @@ function step(dt) {
         if (t2) { dmg(t2, d); shots.push({ a: [t.x + .5, t.y + .3], b: [t2.x, t2.y], t: .16, max: .16, k: 'arrow', col: T.col }); }
       }
     } else if (t.k == 'mort') { // 포병: 착탄 지점 범위 피해 (지상만)
-      const rad = (1.3 * (max5 ? 2 : 1) + (br(t, 'B') ? .5 : 0)) * (1 + .06 * spL('mort')); // 포병 전문화: 범위, 소이탄 +0.5칸
+      const rad = (1.3 * (max5 ? 2 : 1) + (br(t, 'B') ? .5 : 0)) * (1 + .06 * spL('mort')) * (1 + .08 * (t.barr || 0) * (SAGE() ? 2 : 1)); // 포병 전문화: 범위, 소이탄 +0.5칸, 집중 포화: 이웃 포병마다 +8%
       for (const e of enemies) if (!e.dead && !e.fly && e.vis !== false && Math.hypot(e.x - tg.x, e.y - tg.y) <= rad) {
         dmg(e, d);
         if (br(t, 'B')) { e.burn = Math.max(e.burn, 3); e.bd = Math.max(e.bd, d * .15); e.bt = t; }
@@ -3916,13 +3940,13 @@ const tiers = (n, ev, list, mk) => list.map((t, i) => ({ id: t.id, n: n + ' ' + 
 const clearAt = (x, a) => x.clear && runAsc >= a;
 const ACH = [
   ...tiers('정복자', 'end', [{ id: 'asc3', v: 3, r: 60 }, { id: 'asc6', v: 6, r: 100 }, { id: 'asc10', v: 10, r: 300 }],
-    { d: v => '난이도 ' + v + ' 이상 클리어', c: (v, x) => clearAt(x, v) }),
+    { d: v => '스테이지 ' + v + ' 이상 클리어', c: (v, x) => clearAt(x, v) }),
   ...tiers('벽돌 지옥', 'end', [{ id: 'hard1', v: 0, r: 100 }, { id: 'hard5', v: 5, r: 200 }, { id: 'hard10', v: 10, r: 400 }],
-    { d: v => '헬 모드 ' + (v ? '난이도 ' + v + ' 이상 ' : '') + '클리어', c: (v, x) => x.clear && runHard && runAsc >= v }),
+    { d: v => '헬 모드 ' + (v ? '스테이지 ' + v + ' 이상 ' : '') + '클리어', c: (v, x) => x.clear && runHard && runAsc >= v }),
   ...tiers('승리', 'end', [{ id: 'clear1', v: 1, r: 50 }, { id: 'clears10', v: 10, r: 100 }, { id: 'clears30', v: 30, r: 250 }],
     { d: v => '누적 클리어 ' + v + '회', c: (v, x) => x.clear && (meta.clears || 0) + (meta.clearsH || 0) >= v }),
   ...tiers('자존심', 'end', [{ id: 'perfect', v: 0, r: 80 }, { id: 'perfect5', v: 5, r: 150 }, { id: 'perfect10', v: 10, r: 300 }],
-    { d: v => (v ? '난이도 ' + v + ' 이상에서 ' : '') + '적을 하나도 놓치지 않고 클리어', c: (v, x) => clearAt(x, v) && rs.leak == 0 }),
+    { d: v => (v ? '스테이지 ' + v + ' 이상에서 ' : '') + '적을 하나도 놓치지 않고 클리어', c: (v, x) => clearAt(x, v) && rs.leak == 0 }),
   ...tiers('만렙 부대', 'wave', [{ id: 'max10', v: 10, r: 60 }, { id: 'max20', v: 20, r: 100 }, { id: 'max30', v: 30, r: 200 }],
     { d: v => 'Lv5 타워 ' + v + '개 보유', c: v => towers.filter(t => t.lv >= 5).length >= v }),
   ...tiers('부자', 'wave', [{ id: 'rich', v: 5000, r: 40 }, { id: 'rich2', v: 15000, r: 80 }, { id: 'rich3', v: 40000, r: 150 }],
@@ -3947,7 +3971,7 @@ const ACH = [
   ...[['arrow', '궁수의 귀환'], ['fire', '불꽃 축제'], ['bolt', '번개의 신'], ['pois', '독의 정원'], ['snip', '명사수'], ['mort', '포격 지원']].map(([k, n]) =>
     ({ id: k == 'arrow' ? 'arrow' : 'm_' + k, n, d: josa(short(k), '이가') + ' 판 피해의 50% 이상을 내고 클리어', r: 60, ev: 'end', c: x => x.clear && shareOf(k) >= .5 })),
   ...tiers('맨손의 지휘관', 'end', [{ id: 'nocmd5', v: 5, r: 120 }, { id: 'nocmd10', v: 10, r: 250 }, { id: 'nocmd15', v: 15, r: 500 }],
-    { d: v => '사령관 없이 난이도 ' + v + ' 이상 클리어', c: (v, x) => clearAt(x, v) && runNoCmd }),
+    { d: v => '사령관 없이 스테이지 ' + v + ' 이상 클리어', c: (v, x) => clearAt(x, v) && runNoCmd }),
   ...tiers('황금 사냥꾼', 'wave', [{ id: 'gob1', v: 1, r: 50 }, { id: 'gob5', v: 5, r: 120 }, { id: 'gob15', v: 15, r: 300 }],
     { d: v => '탐욕의 짤랑이(황금 고블린) 누적 ' + v + '마리 처치', c: v => (meta.gob || 0) >= v, hid: 'G' }),
   ...tiers('용 사냥꾼', 'wave', [{ id: 'drg1', v: 1, r: 300 }, { id: 'drg2', v: 2, r: 500 }, { id: 'drg3', v: 3, r: 1000 }],
@@ -3958,7 +3982,7 @@ const ACH = [
   { id: 'syn6', n: '시너지 마스터', d: '한 판에 시너지 6종 모두 만들기', r: 80, ev: 'wave', c: () => new Set(towers.flatMap(t => t.sx || [])).size >= 6 },
   { id: 'ghost', n: '유령 사냥꾼', d: '한 판에 유령 40마리 처치', r: 60, ev: 'wave', c: () => (rs.kk && rs.kk.i || 0) >= 40 },
   // 8차: 연금술사·조합 ('meta' 시작·판 끝 확인, 'fuse' 전직·조합할 때)
-  { id: 'alchU', n: '연금술의 시작', d: '일반 15단계 클리어로 연금술사 해금', r: 200, ev: 'meta', c: () => !!meta.alchU },
+  { id: 'alchU', n: '연금술의 시작', d: '일반 스테이지 15 클리어로 연금술사 해금', r: 200, ev: 'meta', c: () => !!meta.alchU },
   { id: 'hidcls', n: '히든 전직', d: '연금술사로 완전 환불을 얻어 대연금술사로 전직', r: 150, ev: 'fuse', hid: 'HC', c: () => canFuse() },
   { id: 'fuse1', n: '첫 조합', d: '조합 타워 만들기', r: 100, ev: 'fuse', hid: 'HC', c: () => (meta.fz || []).length >= 1 },
   ...tiers('조합 도감', 'fuse', [{ id: 'fzb4', v: 4, r: 100 }, { id: 'fzb8', v: 8, r: 200 }, { id: 'fzb16', v: 16, r: 500 }],
@@ -4088,7 +4112,7 @@ function summonHero() {
     sfx('win');
     heroPlace = true;
   } else heroPlace = !heroPlace;
-  sel = null; sell = false; mine = false;
+  sel = null; sell = false; mine = false; selT = null; $('info').textContent = ''; // 타워 선택도 풀기 (사용자 2026-12-15)
   say(heroPlace ? HEROES[heroK].ic + ' ' + HEROES[heroK].n + ': 놓을 곳을 누르세요 (2×2, 누른 칸이 왼쪽 위)' : '영웅 배치를 잠시 미뤘어요 (버튼을 다시 누르면 배치)');
   ui();
 }
@@ -4436,7 +4460,7 @@ function histTrim() {
 }
 
 function histName(h) {
-  return (h.rec ? '♾ 기록' : (h.hard ? '헬' : '일반') + ' ' + (h.asc ? h.asc + '단계' : '기본'));
+  return (h.rec ? '♾ 기록' : (h.hard ? '헬' : '일반') + ' ' + (h.asc ? '스테이지 ' + h.asc : '기본'));
 }
 function histLine(h) {
   return (h.fav ? '❤️ ' : '') + h.d.slice(5) + ' · ' + histName(h) + ' · ' + (h.rec ? '웨이브 ' + h.wave + ' 돌파' : h.clear ? '🏆 클리어' : '💀 웨이브 ' + (h.wave + 1) + ' 패배') +
@@ -4606,8 +4630,10 @@ const HELP = {
       ['👆 타워 누르기', '타워를 짧게 누르면 선택돼요(아래 레벨업·판매 대상). 0.5초 꾹 누르면(PC는 오른쪽 클릭) 정보 창이 뜨고 게임이 잠시 멈춰요. 창에서 레벨업·판매·🎯 조준 방식(선두 / 최대 체력 / 가장 가까운)을 바로 할 수 있고, 바깥을 누르면 닫혀요. 기사·가시 함정은 범위 안 적을 다 때려서 조준 방식이 없어요.'],
       ['⭐ 레벨업', 'Lv3이 되면 진화 갈래를 하나 고르고, Lv5가 되면 각성 효과가 생겨요. Lv4·Lv5 레벨업은 비싸요.'],
       ['⛏ 바위', '곡괭이로 부술 수 있어요. 금색 점이 있는 바위엔 보물 골드가 있어요. 곡괭이는 웨이브가 끝날 때 가끔 얻어요(바위가 남아 있을 때만).'],
-      ['⏩ 배속', '배속 버튼을 탭하면 1 → 2 → 3배(헬 15단계 클리어 후 5배까지), 꾹 누르면 0.5배예요. 위험할 땐 0.5배로 천천히 대응하세요. 일반 15단계를 클리어하면 설정에서 자동 웨이브(보상을 고르면 5초 뒤 다음 웨이브 자동 시작, 세는 동안 설치·레벨업 가능, 시작 버튼을 누르면 바로, 「이번만 자동 시작 안 함」으로 멈춤, 게임 중 메뉴에서도 켜고 끔)를 켤 수 있어요.'],
-      ...(meta.hidU ? [['⚗ 연금술사·타워 조합', '일반 15단계를 깨면 기록 모드 전용 사령관 연금술사가 열려요(판매 환급 +10%p). 연금술사로 완전 환불 유물을 얻으면 히든 전직(대연금술사) — 헬에서도 연금술사에게만 완전 환불이 나와요. 그 뒤 웨이브 사이에 Lv10 이상 타워를 누르고 「⚗ 조합」 → 짝 타워를 누르면 하나로 합쳐요. 속성(불꽃·빙결·번개·독) + 공격(기사·궁수·포병·저격수) 16가지, 맵 어디에 있든 돼요. 조합 타워는 공격 타워 자리에 Lv1로 생기고(속성 타워 칸은 비움), 같은 레벨 공격 타워의 4배 공격력 + 매 공격 속성 효과(화상·둔화/정지·번개 튐·중독, Lv5부터 강해짐). 화염포는 불바다, 빙결포는 얼음 장판(장판 위에서 얼어 있으면 1초마다 파쇄). 진화는 없고, 두 계열의 시너지·영웅 짝 보너스·Lv10 지휘 명령을 모두 받아요. 재료가 Lv11부터 쓴 레벨업 비용의 50%를 돌려받아요. 보통 Lv5쯤 되면 재료 두 개보다 세져요.']] : [['⚗ 연금술사', '일반 15단계를 깨면 열리는 기록 모드 전용 사령관이에요(판매 환급 +10%p). ❓ 숨겨진 능력이 있다는 소문이…']]),
+      ['⚡ 빠른 시작 보너스', '웨이브가 끝나고(보상을 고른 뒤) 4초 안에 시작 버튼을 누르면 웨이브 × 10골드를 더 받아요. 자동 웨이브는 5초 뒤 시작이라 받지 못해요.'],
+      ['⛏ 곡괭이 팔기', '남는 곡괭이는 곡괭이 버튼을 꾹 누르면(PC는 오른쪽 클릭) 1개를 ' + AXE_SELL + '골드에 팔 수 있어요.'],
+      ['⏩ 배속', '배속 버튼을 탭하면 1 → 2 → 3배(헬 스테이지 15 클리어 후 5배까지), 꾹 누르면 0.5배예요. 위험할 땐 0.5배로 천천히 대응하세요. 일반 스테이지 15를 클리어하면 설정에서 자동 웨이브(보상을 고르면 5초 뒤 다음 웨이브 자동 시작, 세는 동안 설치·레벨업 가능, 시작 버튼을 누르면 바로, 「이번만 자동 시작 안 함」으로 멈춤, 게임 중 메뉴에서도 켜고 끔)를 켤 수 있어요.'],
+      ...(meta.hidU ? [['⚗ 연금술사·타워 조합', '일반 스테이지 15를 깨면 기록 모드 전용 사령관 연금술사가 열려요(판매 환급 +10%p). 연금술사로 완전 환불 유물을 얻으면 히든 전직(대연금술사) — 헬에서도 연금술사에게만 완전 환불이 나와요. 그 뒤 웨이브 사이에 Lv10 이상 타워를 누르고 「⚗ 조합」 → 짝 타워를 누르면 하나로 합쳐요. 속성(불꽃·빙결·번개·독) + 공격(기사·궁수·포병·저격수) 16가지, 맵 어디에 있든 돼요. 조합 타워는 공격 타워 자리에 Lv1로 생기고(속성 타워 칸은 비움), 같은 레벨 공격 타워의 4배 공격력 + 매 공격 속성 효과(화상·둔화/정지·번개 튐·중독, Lv5부터 강해짐). 화염포는 불바다, 빙결포는 얼음 장판(장판 위에서 얼어 있으면 1초마다 파쇄). 진화는 없고, 두 계열의 시너지·영웅 짝 보너스·Lv10 지휘 명령을 모두 받아요. 재료가 Lv11부터 쓴 레벨업 비용의 50%를 돌려받아요. 보통 Lv5쯤 되면 재료 두 개보다 세져요.']] : [['⚗ 연금술사', '일반 스테이지 15를 깨면 열리는 기록 모드 전용 사령관이에요(판매 환급 +10%p). ❓ 숨겨진 능력이 있다는 소문이…']]),
       ['⌨ PC 단축키', '1~0 타워 고르기 · Q 영웅 · Space 웨이브 시작 · U 레벨업 · S 판매 · E 곡괭이 · F 배속 · Esc 선택 취소(없으면 메뉴)·정보 창 닫기 · 타워에 마우스 오른쪽 클릭 = 정보 창, 빈 칸에 오른쪽 클릭 = 선택 취소 · 휠 = 확대. 보상·유물 고르는 창에서는 1~9로 고르고 Esc로 돌아가요. 버튼에 마우스를 올리면 설명이 나와요.'],
       ['🔍 확대·축소', '폰은 전장 위에서 두 손가락을 벌리거나 오므려서(1~3배), PC는 마우스 휠로 확대해요. 확대 중 이동은 두 손가락 끌기(PC는 오른쪽 버튼 끌기). 한 손가락 조작(설치·끌어서 설치·꾹 누르기)은 그대로예요. 1.6배 이상이면 모든 타워 레벨이 숫자로, 2.2배 이상이면 공격력도 보여요. 왼쪽 위 「원래대로」로 1배.'],
       ['🗺 맵 (기록 모드)', '기록 모드는 시작할 때 맵 모양을 골라요: 랜덤 / ㄹ자 / Y자 / 상하(한 갈래·양 갈래) / 좌우(한 갈래·양 갈래). 모양 안의 배치는 무작위이고 30%는 지형 없는 빈 맵이에요. 고른 모양은 다음 판에 기억해요. 지형: 절벽 = 못 지나가고 못 짓고 못 부숨 / 물 = 땅 적은 못 지나가고 비행 적은 지나감, 빙결 타워만 지음 / 용암 = 지나갈 수 있고 불꽃 타워만 지음 / 진흙 = 땅 적 이동 -30%, 못 지음. 물 옆 타워는 물을 빙결 이웃으로(불꽃 증기·번개 초전도), 용암 옆 타워는 용암을 불꽃 이웃으로(독 독연기) 쳐요. 입구가 둘이면 적이 번갈아 나와요. 지형 맵은 바위가 적은 대신 보물 골드가 1.5배(ㄹ자 2배). ㄹ자는 길이 긴 대신 웨이브 10마다 협곡 바람이 한 단계씩 세져요(비행 적·체력·이동, 웨이브 100에서 최대).'],
@@ -4652,7 +4678,7 @@ const HELP = {
       ['🔗 시너지', '두 타워를 상하좌우로 붙이면 한쪽이 공격력 보너스와 고유 효과를 얻어요(증기·부식·초전도·독연기·레일건·협공·방진). 둘 다 계속 공격해요. 칸 색과 글자 배지로 표시돼요.'],
       ['👤 사령관', '판을 시작할 때 하나 골라요. 장군(공속)·사냥꾼(보스)·전략가(강화 선택지)·상인(유물 2개)은 어디서나 좋고, 현자는 시너지 덱, 금고지기는 골드를 많이 남길 때 좋아요. 기록 모드 전용 연금술사는 ' + (meta.hidU ? '완전 환불 유물을 얻으면 히든 전직으로 타워 조합이 열려요.' : '숨겨진 능력이 있다는 소문이…') + ''],
       ['🔬 연구 추천 순서 (제안)', '타워 연구(모든 공격력) → 초기 자금 → 주력 타워 전문화 → 시너지 연구 → 고급 연구(전술 교본·불사조). 정수가 모자라면 정수 수확을 먼저 사도 좋아요.'],
-      ['✦ 정수 얻기', '판이 끝나면 (웨이브×4 + 남은 골드÷40 + 클리어 80) × 난이도 배율만큼 받아요. 헬 ×1.5, 사령관 없음 ×1.15. 업적을 달성해도 받아요.'],
+      ['✦ 정수 얻기', '판이 끝나면 (웨이브×4 + 남은 골드÷40 + 클리어 80) × 스테이지 배율만큼 받아요. 헬 ×1.5, 사령관 없음 ×1.15. 업적을 달성해도 받아요.'],
     ]; },
   },
   hero: {
@@ -4660,9 +4686,9 @@ const HELP = {
     s: [
       ['👑 영웅 소환', '2,500골드로 한 판에 한 명, 무작위로 소환해요. 2×2 칸을 차지해서 길을 막는 데도 쓰여요. 판매할 수 없어요. 영웅 4명의 능력과 적용되는 사령관은 📖 도감의 영웅 탭에서 볼 수 있어요.'],
       ['🔬 영웅 레벨', '영웅 레벨은 판 안에서 올리지 않고, 연구소 👑 영웅 탭에서 정수로 영웅마다 따로 올려요 (Lv10까지, 모든 판에 적용). Lv5에 기술, Lv10에 지휘 명령이 생겨요. 지휘 명령은 20초마다 5초 동안 짝 타워 전체를 강하게 해요 (자동). 기록 모드에서는 판 안에서 골드로 \'+1, +2…\' 더 강화할 수 있어요.'],
-      ['😈 헬 모드', '일반 난이도 5단계를 해금하면 열려요. 벽돌 장애물, 판매 환급 0, 정수 ×1.5. 사령관은 무작위 3명 + 없음 중에서 골라요.'],
+      ['😈 헬 모드', '일반 스테이지 5를 해금하면 열려요. 벽돌 장애물, 판매 환급 0, 정수 ×1.5. 사령관은 무작위 3명 + 없음 중에서 골라요.'],
       ['👤 사령관 없음 (도전)', '사령관 없이 시작하면 판이 끝날 때 정수 +15%. 업적 \'맨손의 지휘관\'도 있어요.'],
-      ['♾ 기록 모드', '난이도 15를 깨면 그 모드의 기록 모드가 열려요. 웨이브가 끝없이 이어지고 타워 레벨 제한이 없어요. 30웨이브 이후엔 5웨이브마다 전리품을 받아요.'],
+      ['♾ 기록 모드', '스테이지 15를 깨면 그 모드의 기록 모드가 열려요. 웨이브가 끝없이 이어지고 타워 레벨 제한이 없어요. 30웨이브 이후엔 5웨이브마다 전리품을 받아요.'],
       ['⚠ 특수 보스 (기록 모드)', '웨이브 40부터 보스 웨이브마다 마왕 대신 특수 보스가 나와요: 40 무쇠등(껍질 속 방어) → 50 모르가(새끼 소환) → 60 렘노스(타워 봉인) 순서로 반복. 잡으면 정수 500. 자세한 건 도감 몬스터 탭.'],
       ['💰 보너스 타임 (기록 모드)', '아주 드물게 웨이브를 깬 직후 황금 고블린(룰렛으로 정수)이나 전설의 황금 드래곤(영구 전설 버프)이 나타나요. 놓쳐도 생명은 안 잃어요. 이때는 다음 웨이브가 시작되지 않으니, 타워를 새로 짓거나 \'완전 환불\' 유물로 위치를 옮겨 길목을 노리세요.'],
     ],
@@ -5182,6 +5208,7 @@ function doFuse(at, el, back) {
   if (!towers.includes(at) || !towers.includes(el)) return;
   towers.splice(towers.indexOf(el), 1); grid[el.y][el.x] = 0;
   const paid = Math.max(0, (at.paid || 0) + (el.paid || 0) - back);
+  meta.fzSeen = meta.fzSeen || {}; if (!meta.fzSeen[at.k + '*' + el.k]) { meta.fzSeen[at.k + '*' + el.k] = 1; if (typeof Store != 'undefined') Store.write(); } // 도감 조합 탭에 이 1종 열림
   at.fe = el.k; at.lv = 1; at.br = null; at.paid = paid; at.cd = 0; at.wd = 0; at.rd = (at.rd || 0) + (el.rd || 0);
   gold += back; dist = calc(); recalcSyn();
   meta.fz = meta.fz || []; const key = at.k + '-' + el.k; if (!meta.fz.includes(key)) meta.fz.push(key);
@@ -5556,6 +5583,7 @@ if (typeof window != 'undefined' && window.addEventListener) window.addEventList
   if (infoPop) { // 정보 팝업: Esc 닫기, U 레벨업
     if (k == 'Escape') { ev.preventDefault(); popClose(); }
     else if (k == 'u') { ev.preventDefault(); const b = $('ppUp'); if (b && !b.disabled) b.click(); }
+    else if (k == 'Enter' && infoPop.ask) { ev.preventDefault(); const b = $('askYes'); if (b) b.click(); } // 판매 확인 창: Enter = 예
     return;
   }
   if (onTitle || over) return;
@@ -5614,7 +5642,7 @@ function popClose() {
   ui();
 }
 function popRender() {
-  const t = infoPop, p = popEl(); if (!p || !t) return;
+  const t = infoPop, p = popEl(); if (!p || !t || t.ask) return;
   const isH = hero && t === hero;
   if (!isH && !towers.includes(t)) return popClose(); // 팔렸거나 사라진 타워
   let bt = '';
@@ -5640,13 +5668,26 @@ function popRender() {
   on('ppEvo', () => { popClose(); if (!choosing && !endPend) evoOffer(t); });
   on('ppFz', () => { popClose(); fusePickStart(t); });
 }
+// 예/아니오 확인 창 (판매·곡괭이 판매). 열려 있는 동안 게임은 멈춤 (타워 정보 팝업과 같은 자리)
+function askPop(ttl, body, yes, onYes) {
+  if (over || choosing || endPend) return;
+  const p = popEl(); if (!p) { onYes(); return; } // 화면 없음(테스트): 바로 실행
+  infoPop = { ask: 1 };
+  p.innerHTML = '<div class="pbox ask"><div class="pbody"><b class="askT">' + ttl + '</b><div class="askB">' + body + '</div></div><div class="pbt"><button id="askNo" class="pp">취소</button><button id="askYes" class="pp sell">' + yes + '</button></div><div class="pz">⏸ 일시정지 중</div></div>';
+  p.style.display = 'flex';
+  const yb = $('askYes'), nb = $('askNo');
+  if (!yb || !nb || !inBrowser()) { popClose(); onYes(); return; } // 화면이 없는 환경(자동 테스트): 확인 없이 실행
+  nb.onclick = popClose;
+  yb.onclick = () => { popClose(); onYes(); };
+}
 // 레벨업·진화 등으로 내용이 바뀌었을 때: 팝업이 열려 있으면 다시 그림
 function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.76';
+const VER = '0.77';
 const PATCH_NOTES = [
+  { v: '0.77', d: '12/15', l: ['빠른 시작 보너스: 웨이브 준비 4초 안에 시작하면 웨이브 × 10골드', '곡괭이 버튼을 꾹 누르면 곡괭이 1개를 500골드에 판매', '판매할 때 확인 창 (실수로 파는 일 방지)', '포병 시너지 \'집중 포화\': 이웃 포병마다 폭발 범위 +8%·공격력 +4% (최대 4대)', '도감에 조합 타워 탭 (만든 조합만 열림)', '\'난이도\' 표기를 \'스테이지\'로', '황금 고블린·황금 드래곤: 50웨이브 전에는 방어력 -5', '긴 창의 돌아가기 버튼이 화면 아래에 고정', '타워를 고른 채 영웅 배치를 누르면 타워 선택이 풀림', '가로 화면 타이틀 버튼 가운데 정렬'] },
   { v: '0.76', d: '12/14', l: ['조합 타워도 적을 향해 무기를 돌려 조준 (기사 조합은 360도 베기)'] },
   { v: '0.75', d: '12/14', l: ['타워를 고르고 마우스를 필드에 올리면 반투명 타워 미리보기 (못 놓는 칸은 빨간색)', '끌어서 설치: 기다리지 않고 바로 끌 수 있음 (꾹 누르기는 0.2초로)', '상점 타워 버튼을 눌러 필드로 끌어와서 설치'] },
   { v: '0.74', d: '12/14', l: ['타워 둘레에 밝은 테두리: 어두운 바닥에서도 타워가 잘 보임', '영웅 테두리 더 진하게'] },
