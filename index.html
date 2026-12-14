@@ -119,6 +119,7 @@ button:disabled{box-shadow:none}
 .dps .dh{font-weight:700;margin-bottom:6px}.dr{display:flex;align-items:center;gap:8px;margin:3px 0}.dn{width:36px}.dv{width:80px;text-align:right;white-space:nowrap}
 .db{flex:1;height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}.db i{display:block;height:100%}
 #ov .gtab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}#ov .gtab button{min-width:0;font-size:13px;padding:6px 11px;white-space:nowrap}
+@media (max-width:600px){#ov .gtab{gap:4px}#ov .gtab button{padding:6px 5px;flex:1 1 auto}} /* 세로 화면: 도감 탭 7개 한 줄 */
 #ov .gd2{width:min(560px,94vw);margin:0 auto;text-align:left;font-size:13px;line-height:1.4}
 #ov .gd2 img{width:44px;height:44px;image-rendering:pixelated;flex:none}#ov .gd2 img.sm{width:34px;height:34px}
 #ov .gc{display:flex;gap:8px;align-items:center;background:#24242a;border:1px solid #3a3a42;border-radius:10px;padding:6px 8px;margin:6px 0}
@@ -1791,9 +1792,9 @@ function guide(tab, back) {
     const HC = [['gen', '영웅 공격속도 +15%'], ['hunt', '마왕·돌 골렘·갑옷 기사·특수 보스·짤랑이·아우룸에게 +30%'], ['alch', '남은 골드 1,000마다 공격력 +5% (최대 +40%)'], ['eng', '기록 모드 영웅 강화 비용 -10%'], ['arch', '영웅 소환비 -10%']];
     h += '<div class="gnote">👤 <b>영웅에게도 효과가 있는 사령관</b></div>' + HC.map(([k, d]) => '<div class="gc"><div class="gb" style="flex-direction:row;align-items:center;gap:8px">' + iconImg('cmd', k, 'tic') + '<div><b>' + CMDS[k] + '</b><small style="display:block">' + d + '</small></div></div></div>').join('') +
       '<div class="gnote"><small>다른 사령관과 할인은 영웅에게 효과가 없어요 (정비공 유물만 기록 모드 영웅 강화 -30%). 영웅마다 짝 타워(검성-기사, 궁수왕-궁수, 대마법사-불꽃, 암살자-저격수)의 특화 강화를 절반 받아요.</small></div>';
-  } else if (tab == 'fz') { // 조합 타워: 그 조합을 처음 만들면 그 1종만 열림, 전에는 ??? (사용자 2026-12-15)
+  } else if (tab == 'fz') { // 조합 타워: 만든 조합만 열림, 전에는 ???. 무엇끼리 합치는지는 안 알려줌 (사용자 2026-12-15)
     const fs = meta.fzSeen || {}, nSeen = FZ_AT.reduce((n, a) => n + FZ_EL.filter(e => fs[a + '*' + e]).length, 0);
-    h += '<div class="gnote">공격 타워(기사·궁수·포병·저격수)와 속성 타워(불꽃·빙결·번개·독)를 합친 타워 16종 · 발견 ' + nSeen + '/16<br><small>공격력은 같은 레벨 공격 타워의 4배, 공격 방식·사거리는 공격 타워 그대로</small></div>';
+    h += '<div class="gnote">조합 타워 16종 · 발견 ' + nSeen + '/16</div>';
     for (const at of FZ_AT) for (const el of FZ_EL) {
       const ok = fs[at + '*' + el], im = ok && fuseImg(at, el, 0);
       h += '<div class="gc' + (ok ? '' : ' dim') + '"><div class="gt">' + (im ? '<img class="mon" src="' + spriteUrl(im) + '">' : '<span class="mon q">?</span>') + '<b>' + (ok ? FZ_NAME[at][el] : '???') + '</b></div><div class="gb">' +
@@ -5691,8 +5692,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.79';
+const VER = '0.80';
 const PATCH_NOTES = [
+  { v: '0.80', d: '12/15', l: ['세로 화면에서 도감 탭이 한 줄로 보임', '도감 조합 탭에서 무엇끼리 합치는지 알려주던 설명을 뺌 (만들어 봐야 열림)'] },
   { v: '0.79', d: '12/15', l: ['몬스터 그림 전부 새로 (일반 10종·마왕·특수 6종, 더 세밀하게)', '박쥐 날개 크고 두껍게, 딱정벌레 다리·더듬이 굵고 길게', '갑옷 기사의 무기를 곧은 장검으로 (가드·손잡이), 얼굴이 보이게'] },
   { v: '0.78', d: '12/15', l: ['곡괭이 판매 값을 웨이브 × 15골드로 (최대 500골드): 시작하자마자 팔아 부자가 되던 문제'] },
   { v: '0.77', d: '12/15', l: ['빠른 시작 보너스: 웨이브 준비 4초 안에 시작하면 웨이브 × 10골드', '곡괭이 버튼을 꾹 누르면 곡괭이 1개를 500골드에 판매', '판매할 때 확인 창 (실수로 파는 일 방지)', '포병 시너지 \'집중 포화\': 이웃 포병마다 폭발 범위 +8%·공격력 +4% (최대 4대)', '도감에 조합 타워 탭 (만든 조합만 열림)', '\'난이도\' 표기를 \'스테이지\'로', '황금 고블린·황금 드래곤: 50웨이브 전에는 방어력 -5', '긴 창의 돌아가기 버튼이 화면 아래에 고정', '타워를 고른 채 영웅 배치를 누르면 타워 선택이 풀림', '가로 화면 타이틀 버튼 가운데 정렬'] },
