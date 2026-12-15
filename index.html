@@ -398,9 +398,10 @@ for (const k in TT) {
     POOL.push({ k: '빙결 둔화', t: k, lab: c => '빙결 둔화 시간 +' + (.5 * pwR(c, 9 / 35)).toFixed(2).replace(/0$/, '') + '초', f: c => B.slT = (B.slT || 0) + .5 * pwR(c, 9 / 35) });
     continue;
   }
+  const sn = k == 'trap' ? '함정' : short(k); // 가시·기사가 헷갈려서 가시 함정은 '함정' (사용자 2026-12-15). 키(k)는 저장 호환 때문에 그대로
   POOL.push({
-    k: short(k) + ' 특화', t: k,
-    lab: c => short(k) + ' 피해 +' + pctTxt(.35 * pwR(c, 9 / 35)) + '%',
+    k: short(k) + ' 특화', nm: sn + ' 특화', t: k,
+    lab: c => sn + ' 피해 +' + pctTxt(.35 * pwR(c, 9 / 35)) + '%',
     f: c => B.tw[k] = (B.tw[k] || 1) * (1 + .35 * pwR(c, 9 / 35)),
   });
 }
@@ -509,6 +510,20 @@ function recalcSyn() {
 }
 
 // 웨이브 변이: 웨이브 4부터(보스 웨이브 제외) 45% 확률로 하나가 붙는다. 다음 웨이브 미리보기에 표시.
+// 몬스터 수 리밸런싱 + 정예 (사용자 2026-12-15: 약한데 물량만 많아 지루함). 일반 몬스터(보스·특수·소환 제외)만 적용
+const REBAL = { n: .5, hp: 1.4, g: 2 };              // 마리 수 ×0.5, 체력 ×1.4, 처치 골드 ×2
+const ELITE = {
+  rage:   { n: '분노', col: '#ff4a3a', d: '체력이 절반 아래로 떨어지면 이동 속도 +60%' },
+  shield: { n: '방패', col: '#7fd4ff', d: '처음 맞는 공격 5번을 막음 (독·화상 같은 지속 피해는 못 막음)' },
+  summon: { n: '소환', col: '#c08aff', d: '죽을 때 아기 슬라임 3마리를 남김' },
+  imm:    { n: '면역', col: '#e8ecff', d: '둔화·빙결·기절·묶기에 걸리지 않음' },
+  cmd:    { n: '지휘', col: '#ffd23f', d: '주변 2칸 안 다른 몬스터 방어력 +4' },
+  abs:    { n: '흡수', col: '#7bdc3a', d: '독·화상·출혈 피해를 절반만 받음' },
+};
+const ELITE_HP = 3, ELITE_G = 2;                     // 정예: 체력 ×3, 골드 ×2 (보정 전 기준 ×4)
+const rebalK = k => !(k == 'B' || ET[k].sb || ET[k].bonus || k == 'q');
+const eliteRate = n => n < 5 ? 0 : Math.min(.2, .1 + (n - 5) * .004); // 웨이브 5에 10% → 30에 20%
+const elitePool = () => runHard || (runRec && wave >= 50) ? Object.keys(ELITE) : ['rage', 'shield', 'summon']; // 일반 3종 / 헬·기록 50웨이브부터 6종
 const WMODS = {
   gold:  { n: '황금', d: '처치 골드 2배', col: '#ffd23f' },
   rush:  { n: '질주', d: '적 이동 속도 +40%', col: '#ff7a3d' },
@@ -1460,6 +1475,7 @@ function waveComp(n) {
   if (n % 10 == 0) c.B = n / 10 + (ascR(13) ? 1 : 0); // 난이도 13: 보스 +1
   const zf = zigMul(zigStage(n)).fly; // ㄹ자 맵: 비행 적 단계별 증가
   if (zf > 1) for (const k in c) if (ET[k].fly && k != 'B') c[k] = Math.round(c[k] * zf);
+  for (const k in c) if (k != 'B' && c[k]) c[k] = Math.max(1, Math.round(c[k] * REBAL.n)); // 리밸런싱: 마리 수 절반
   for (const k in c) if (!c[k]) delete c[k];
   return c;
 }
@@ -1468,11 +1484,12 @@ function waveComp(n) {
 function previewHtml(n) {
   if (n > 30 && !runRec) return '';
   const c = waveComp(n);
+  const er = eliteRate(n), parts0 = er ? ['<span class="pv" title="' + elitePool().map(a => ELITE[a].n).join('·') + '">👑 정예 ' + Math.round(er * 100) + '%</span>'] : [];
   const parts = Object.keys(c).map(k =>
     '<span class="pv' + (k == 'B' ? ' boss' : '') + '"><i style="background:' + ET[k].col + '"></i>' + ET[k].n + ' ' + c[k] + '</span>');
   const m = n == wave + 1 && nmod ? WMODS[nmod] : null;
   const zs = zigStage(n), zm = zs ? zigMul(zs) : null; // ㄹ자 맵 단계
-  return '<b>다음 웨이브 ' + n + '</b> ' + (zm ? '<span class="pv mod" style="border-color:#9a7bd5;color:#9a7bd5">〰 협곡 바람 ' + zs + '단계: 비행 ×' + zm.fly.toFixed(1) + '·체력 +' + Math.round((zm.hp - 1) * 100) + '%·이동 +' + Math.round((zm.sp - 1) * 100) + '%</span>' : '') + (m ? '<span class="pv mod" style="border-color:' + m.col + ';color:' + m.col + '">⚡ ' + m.n + ': ' + m.d + '</span>' : '') + parts.join('');
+  return '<b>다음 웨이브 ' + n + '</b> ' + (zm ? '<span class="pv mod" style="border-color:#9a7bd5;color:#9a7bd5">〰 협곡 바람 ' + zs + '단계: 비행 ×' + zm.fly.toFixed(1) + '·체력 +' + Math.round((zm.hp - 1) * 100) + '%·이동 +' + Math.round((zm.sp - 1) * 100) + '%</span>' : '') + (m ? '<span class="pv mod" style="border-color:' + m.col + ';color:' + m.col + '">⚡ ' + m.n + ': ' + m.d + '</span>' : '') + parts.join('') + parts0.join('');
 }
 
 function start() {
@@ -1489,10 +1506,10 @@ function start() {
   for (let i = 0; i < (c.B || 0); i++) l.unshift('B'); // 보스는 맨 마지막에 등장 (pop은 뒤에서부터)
   if (runRec && n >= 40 && n % 10 == 0 && l[0] == 'B') l[0] = ['T', 'Q', 'L'][(n / 10 - 4) % 3]; // 기록 모드 특수 보스 (마지막에 나오는 보스 하나를 교체)
   q = l; qt = 0; running = true;
-  // 기록 모드: 이번 웨이브를 깨면 보너스 타임에 나올 특수 몬스터 추첨 (고블린: 적 1마리당 0.03%, 드래곤: 웨이브당 0.3%)
+  // 기록 모드: 이번 웨이브를 깨면 보너스 타임에 나올 특수 몬스터 추첨 (고블린: 적 1마리당 0.06%, 드래곤: 웨이브당 0.3%)
   bonusQ = []; bonusOn = false;
   if (runRec) {
-    if (Math.random() < 1 - Math.pow(1 - .0003, l.length)) bonusQ.push('G');
+    if (Math.random() < 1 - Math.pow(1 - .0006, l.length)) bonusQ.push('G');
     if (Math.random() < .003) bonusQ.push('D');
   }
   if (n % 10) showBanner('웨이브 ' + n + (wmod ? ' · ' + WMODS[wmod].n : ''), '#ffffff', meta.opt && meta.opt.auto ? .8 : 1.4); // 보스 웨이브는 '보스 등장' 글자
@@ -1529,7 +1546,8 @@ function endWave() {
     const nu = Object.values(TT).filter(t => t.u == wave + 1).map(t => t.n);
     const cands = shuf(POOL.filter(p => (!p.t || unlocked(p.t)) && (!p.ok || p.ok()))).slice(0, (runCmd == 'strat' ? 4 : 3) + L('pick4')).map(p => {
       const c = picks[p.k] || 0;
-      return { lab: p.lab(c), f: () => { p.f(c); picks[p.k] = c + 1; say(axeMsg + '다음 웨이브를 준비하세요'); tut('waveEnd'); autoWave(); } };
+      const ic = p.t && typeof towerIcon == 'function' ? (towerIcon(p.t).match(/src="([^"]+)"/) || [])[1] : null; // 타워 특화: 카드에 타워 그림 (사용자 2026-12-15)
+      return { lab: p.lab(c), img: ic || undefined, f: () => { p.f(c); picks[p.k] = c + 1; say(axeMsg + '다음 웨이브를 준비하세요'); tut('waveEnd'); autoWave(); } };
     });
     if (rerolls > 0) cands.push({ lab: '🎲 다시 뽑기 (남은 ' + rerolls + '회)', f: () => { rerolls--; buff(); } });
     offer(dpsHtml() + '웨이브 ' + wave + ' 클리어! 강화를 고르세요<br><small>같은 강화는 고를수록 효과가 20%씩 줄어요' + (runRec ? ' (기록 모드는 공격력 5%·공속 4%·특화 9% 아래로 안 줄어요)' : '') + ' · 모든 강화는 지금 능력치에 곱해져서 적힌 %가 그대로 늘어나요</small>' +
@@ -1737,7 +1755,7 @@ function menu() {
   const rn = RELICS.filter(r => rel[r.k]);
   const pk = Object.entries(picks);
   const h = '<h2>☰ 메뉴</h2><div class="gd"><b>유물</b><br>' + (rn.length ? rn.map(r => iconImg('relic', r.k) + r.n + ' — ' + r.d).join('<br>') : '없음') +
-    '<br><br><b>강화</b><br>' + (pk.length ? pk.map(([k, v]) => k + ' ×' + v).join(' · ') : '없음') +
+    '<br><br><b>강화</b><br>' + (pk.length ? pk.map(([k, v]) => ((POOL.find(p => p.k == k) || {}).nm || k) + ' ×' + v).join(' · ') : '없음') +
     (runCmd ? '<br><br><b>사령관</b> ' + iconImg('cmd', runCmd) + CMDS[runCmd] + ' — ' + cmdDesc(runCmd) : runNoCmd ? '<br><br><b>사령관</b> 없음 (도전: 정수 +15%)' : '') + (hero || heroK ? '<br><br><b>영웅</b> ' + heroIcon((hero && hero.hk) || heroK, 'ico') + HEROES[(hero && hero.hk) || heroK].n + (hero ? ' Lv' + hero.lv + (hero.plus ? ' +' + hero.plus : '') : ' (배치 전)') : '') + '</div>' + (running ? '' : dpsHtml()) + runStatHtml();
   offer(h, [
     { lab: '▶ 계속하기', f: () => {} },
@@ -1780,6 +1798,8 @@ function guide(tab, back) {
         '<div>' + I.t + '</div>' +
         '<div class="ok">👍 ' + I.g + '</div>' + (I.b ? '<div class="no">🚫 ' + I.b + '</div>' : '') + '</div></div>';
     }
+    h += '<div class="gnote">👑 <b>정예 몬스터</b>: 웨이브 5부터 일부가 정예 (10% → 웨이브 30에 20%). 1.25배 크기·능력 색 테두리·왕관, 체력 3배·골드 2배. 보스·특수 몬스터는 정예가 안 돼요.</div>' +
+      Object.keys(ELITE).map((a, i) => '<div class="gc"><div class="gt"><b style="color:' + ELITE[a].col + '">' + ELITE[a].n + '</b><small class="tag">' + (i < 3 ? '모든 모드' : '헬·기록 50+') + '</small></div><div class="gb"><div>' + ELITE[a].d + '</div></div></div>').join('');
   } else if (tab == 'hero') {
     const ap = (l, v) => '<tr><td>' + l + '</td><td>' + v + '</td></tr>';
     h += '<div class="gnote">' + fmtN(heroCost()) + '골드로 한 판에 한 명, 무작위로 소환해요. 2×2 칸을 차지하고 팔 수 없어요.<br>레벨은 <b>연구소 영웅 탭</b>에서 정수로 영웅마다 따로 올려요 (Lv10까지, 영구). Lv5에 기술, Lv10에 지휘 명령(20초마다 5초 동안 짝 타워 전체 강화, 자동).<br>기록 모드에서는 판 안에서 골드로 \'+1, +2…\' 더 강화할 수 있어요 (한 번에 공격력 +20%, 공격속도 +2%, 3,000골드부터 1.5배씩).<br>둘레 8칸에 붙은 지원탑은 모두 적용되지만 하나당 효과는 20%만 받아요.' + (runLive && (hero || heroK) ? '<br>이번 판 영웅은 밝게 표시돼요.' : '') + '</div>';
@@ -1810,7 +1830,7 @@ function guide(tab, back) {
     for (const k in LEGEND) h += '<div class="gc' + (meta.leg && meta.leg[k] ? '' : ' dim') + '"><div class="gb"><b>' + LEGEND[k].n + (meta.leg && meta.leg[k] ? ' ✅' : ' 🔒') + '</b><small>' + LEGEND[k].d + '</small></div></div>';
   } else if (tab == 'buf') {
     h += '<div class="gnote">웨이브를 깰 때마다 후보 중 하나를 골라요. 같은 강화는 고를수록 효과가 20%씩 줄어요 (기록 모드는 공격력 +5%·공격속도 +4%·특화 +9%가 바닥). 모든 강화는 지금 능력치에 곱해져서 카드에 적힌 %만큼 그대로 늘어나요.' + (runLive ? ' 오른쪽 숫자는 이번 판에 고른 횟수예요.' : '') + '</div>';
-    for (const p2 of POOL) h += '<div class="gc' + (!runLive || picks[p2.k] ? '' : ' dim') + '"><div class="gb"><b>' + p2.k + (runLive && picks[p2.k] ? ' <em class="nx">×' + picks[p2.k] + '</em>' : '') + '</b><small>처음 고를 때: ' + p2.lab(0) + (p2.t ? ' · ' + short(p2.t) + ' 해금 후' : '') + '</small></div></div>';
+    for (const p2 of POOL) h += '<div class="gc' + (!runLive || picks[p2.k] ? '' : ' dim') + '"><div class="gb"><b>' + (p2.nm || p2.k) + (runLive && picks[p2.k] ? ' <em class="nx">×' + picks[p2.k] + '</em>' : '') + '</b><small>처음 고를 때: ' + p2.lab(0) + (p2.t ? ' · ' + short(p2.t) + ' 해금 후' : '') + '</small></div></div>';
     h += '<div class="gnote">사거리 강화 상한: 일반 1.5칸 · 기록 모드 3칸 / 비용 할인 상한: 일반 -50% · 기록 모드 -70%</div>';
   } else if (tab != 'syn') {
     for (const k in EVO) {
@@ -1917,7 +1937,7 @@ function poisTick(e, dt) {
   e.pois = Math.max(...e.psrc.map(o => o.left));
   e.pdb = best.pdb; e.ppc = best.ppc; e.pt = best.t;
   const n = e.pstk ? e.pstk.length : 0; e.pst = Math.max(1, n);
-  const base = bv * dt * (e.shell > 0 ? .2 : 1), extra = base * (e.pst - 1);
+  const base = bv * dt * dotMul(e), extra = base * (e.pst - 1);
   const room = Math.max(0, e.hp), k = Math.min(1, room / Math.max(1e-9, base + extra)); // 죽은 뒤 넘친 피해는 기록 안 함
   e.hp -= base + extra; e.acc = (e.acc || 0) + base + extra;
   // 피해는 가장 센 독 하나만 주지만, 똑같이 센 독(같은 레벨 독 타워들)끼리는 기록을 나눠 가짐
@@ -1943,7 +1963,7 @@ function addBurnStack(e, t, bd, dur) {
 }
 // 빙결 정지: 이미 얼어 있는 적이 다시 얼면 '파쇄' (최대 체력 2%, 보스 0.5%, 방어 무시). 광폭화한 적은 안 얼음
 function freezeHit(e, t, dur) {
-  if (e.rage || ET[e.k].bonus == 2) return;
+  if (e.rage || e.el == 'imm' || ET[e.k].bonus == 2) return;
   if (e.frz > 0) { const v = e.max * (isBoss(e) ? .005 : .02) * (e.shell > 0 ? .2 : 1); e.hp -= v; e.acc = (e.acc || 0) + v; addDmg('frost', v, t, e); e.shat = .25; }
   e.frz = Math.max(e.frz || 0, dur);
 }
@@ -1959,7 +1979,7 @@ function addBleed(e, src, hit) {
 function bleedTick(e, dt) {
   if (!e.bld) return;
   for (const o of e.bld) {
-    const v = o.dps * Math.min(dt, o.left) * (e.shell > 0 ? .2 : 1);
+    const v = o.dps * Math.min(dt, o.left) * dotMul(e);
     o.left -= dt; e.hp -= v; e.acc = (e.acc || 0) + v;
     addDmg(o.src === hero && hero ? 'hero' : o.src ? o.src.k : 'knight', v, o.src || null, e);
   }
@@ -1968,19 +1988,35 @@ function bleedTick(e, dt) {
 }
 
 function makeEnemy(k, x, y, tx, ty) {
-  const s = ET[k], m = Math.pow(1.18, wave - 1) * Math.pow(1.025, Math.max(0, wave - 15)) * ascHp(runAsc) * (wmod == 'swarm' ? .7 : 1) * (s.bonus ? 1 : zigMul().hp); // ㄹ자 맵: 단계별 체력
+  const s = ET[k], rb = rebalK(k), m = (rb ? REBAL.hp : 1) * Math.pow(1.18, wave - 1) * Math.pow(1.025, Math.max(0, wave - 15)) * ascHp(runAsc) * (wmod == 'swarm' ? .7 : 1) * (s.bonus ? 1 : zigMul().hp); // ㄹ자 맵: 단계별 체력
   return {
-    k, fly: !!s.fly, hp: s.hp * m, max: s.hp * m, born: .35, hitT: 0, id: Math.random() * 10,
+    k, gm: rb ? REBAL.g : 1, fly: !!s.fly, hp: s.hp * m, max: s.hp * m, born: .35, hitT: 0, id: Math.random() * 10,
     x, y, tx, ty, vis: !s.ghost,
     slow: 0, shock: 0, frz: 0, burn: 0, bd: 0, pois: 0, pdb: 0, ppc: 0, pst: 1,
     ar: Math.max(0, s.ar + Math.floor(wave / 2.5) + (wmod == 'armor' ? 5 : 0) + (ascR(11) ? 2 : 0) - (B.arD || 0) - (s.bonus && wave < 50 ? 5 : 0)), // 황금 고블린·드래곤: 50웨이브 전엔 방어력 -5 (사용자 2026-12-15)
   };
 }
 
+// 정예로 만들기 (체력 ×3, 골드 ×2, 능력 하나)
+function makeElite(e, a) {
+  e.el = a; e.hp *= ELITE_HP; e.max *= ELITE_HP; e.gm *= ELITE_G;
+  if (a == 'shield') e.esh = 5;
+  return e;
+}
+// 지속 피해 배율: 거북 껍질 -80%, 흡수 정예 -50%
+const dotMul = e => (e.shell > 0 ? .2 : 1) * (e.el == 'abs' ? .5 : 1);
+// 방패 정예: 직접 공격 한 번을 막음 (막았으면 true)
+function eliteBlock(e) {
+  if (!(e.esh > 0)) return false;
+  e.esh--; e.hitT = .09; burst(e.x, e.y, '#7fd4ff', 3);
+  if (!e.esh) floatTxt(e.x, e.y - .4, '방패 깨짐', '#7fd4ff', 13);
+  return true;
+}
+
 function step(dt) {
   if (!running) return;
 
-  // 적 생성 (0.55초 간격)
+  // 적 생성 (0.7초 간격)
   ws.t += dt; rs.t += dt;
   zoneStep(dt); // 조합 장판
   // 광폭화 (기록 모드): 웨이브 시작 3분 뒤 남은 적이 둔화·정지를 무시하고 50% 빨라짐 (2분 30초에 경고). 끝없이 늘어지는 웨이브 방지
@@ -1994,15 +2030,19 @@ function step(dt) {
   qt -= dt;
   if (q.length && qt <= 0) {
     const k = q.pop();
-    const sp0 = nextSpawn(); enemies.push(makeEnemy(k, sp0[0] + .5, sp0[1] + .5, sp0[0], sp0[1]));
+    const sp0 = nextSpawn(), ne = makeEnemy(k, sp0[0] + .5, sp0[1] + .5, sp0[0], sp0[1]);
+    if (rebalK(k) && Math.random() < eliteRate(wave)) { const P = elitePool().filter(a => !(ne.fly && a == 'summon')); makeElite(ne, P[Math.floor(Math.random() * P.length)]); floatTxt(ne.x, ne.y - .6, '👑 정예·' + ELITE[ne.el].n, ELITE[ne.el].col, 13); } // 비행 몬스터는 소환 정예 안 됨 (아기 슬라임이 길 밖에 떨어짐)
+    enemies.push(ne);
     portalPuff(sp0);
     if (k == 'B') { showBanner('⚠ 보스 등장'); sfx('boss'); }
     if (ET[k].sb) { const nw = seen(k); showIntro(k, '⚠ ' + ET[k].full + ' 출현!', SB_SUB[k] + (nw ? ' · 📖 도감 등록' : ''), '#ff5a3a', 'boss'); }
-    qt = .55;
+    qt = .7; // 마리 수가 절반이라 간격을 조금 늘림 (0.55 → 0.7)
   }
 
   // 적 상태이상·이동
+  const cmdE = enemies.filter(o => o.el == 'cmd' && !o.dead); // 지휘 정예: 주변 2칸 방어 +4
   for (const e of enemies) {
+    e.arC = cmdE.length && cmdE.some(o => o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= 2) ? 4 : 0; // 지휘 오라 (방어력에 더함)
     e.slow = Math.max(0, e.slow - dt);
     e.shock = Math.max(0, e.shock - dt);
     e.frz = Math.max(0, e.frz - dt);
@@ -2010,13 +2050,13 @@ function step(dt) {
     if (e.pois > 0 || e.psrc) poisTick(e, dt);
     if (e.bld) bleedTick(e, dt);
     if (e.root > 0) e.root -= dt; // 끈끈이 함정 묶기
-    if (e.burn > 0) { const bv = e.bd * dt * (e.shell > 0 ? .2 : 1); e.burn -= dt; e.hp -= bv; e.acc = (e.acc || 0) + bv; addDmg(e.bt ? e.bt.k : 'fire', bv, e.bt, e); if (e.burn <= 0) e.bd = 0; }
+    if (e.burn > 0) { const bv = e.bd * dt * dotMul(e); e.burn -= dt; e.hp -= bv; e.acc = (e.acc || 0) + bv; addDmg(e.bt ? e.bt.k : 'fire', bv, e.bt, e); if (e.burn <= 0) e.bd = 0; }
     if (e.bst) { // Lv5 불꽃 화상 중첩: 각자 피해·시간
-      for (const o of e.bst) { const bv = o.bd * Math.min(dt, o.left) * (e.shell > 0 ? .2 : 1); o.left -= dt; e.hp -= bv; e.acc = (e.acc || 0) + bv; addDmg(o.t ? o.t.k : 'fire', bv, o.t, e); }
+      for (const o of e.bst) { const bv = o.bd * Math.min(dt, o.left) * dotMul(e); o.left -= dt; e.hp -= bv; e.acc = (e.acc || 0) + bv; addDmg(o.t ? o.t.k : 'fire', bv, o.t, e); }
       e.bst = e.bst.filter(o => o.left > 0); if (!e.bst.length) e.bst = null;
     }
     if (e.shd > 0) e.shd -= dt; if (e.shat > 0) e.shat -= dt;
-    if (e.rage) { e.frz = 0; e.stn = 0; e.root = 0; e.slow = 0; e.shock = 0; e.stm = 0; e.shd = 0; } // 광폭화: 둔화·정지 무시
+    if (e.rage || e.el == 'imm') { e.frz = 0; e.stn = 0; e.root = 0; e.slow = 0; e.shock = 0; e.stm = 0; e.shd = 0; } // 광폭화: 둔화·정지 무시
     if (e.k == 'B') healE(e, e.max * ET.B.rg * dt);
     if (ET[e.k].sb) bossSkill(e, dt); // 특수 보스 능력
     if (wmod == 'regen') healE(e, e.max * .015 * dt);
@@ -2040,6 +2080,7 @@ function step(dt) {
     let mv2 = bk == 2 ? 1 : bk == 1 ? 1 - (1 - mv) / 2 : mv; // 고블린 둔화 절반, 드래곤 면역
     if (isBoss(e) && mv2 > 0) mv2 = Math.max(.3, mv2); // 보스·보너스 몬스터는 둔화로 30% 아래로 안 느려짐 (정지는 그대로)
     if (e.rage) mv2 = 1.5;
+    if (e.el == 'rage' && e.hp < e.max / 2) mv2 *= 1.6; // 분노 정예
     let sp = ET[e.k].sp * (1 + wave * .012) * ascSp(runAsc) * (wmod == 'rush' ? 1.4 : 1) * (bk ? 1 : B.slw || 1) * (bk ? 1 : zigMul().sp) * (!e.fly && terAt(e.tx, e.ty) == 'M' ? .7 : 1) * mv2 * dt; // ㄹ자 맵 이동 강화, 진흙 -30%
 
     if (e.fly) { // 비행: 도착 지점으로 직진
@@ -2111,7 +2152,8 @@ function step(dt) {
       if (t.k == 'arrow' && e.mark > 0) x *= 1 + (e.markV || .15); // 협공 표식 (현자 +25%)
       if (isBoss(e) && B.bossDm) x *= B.bossDm; // 전리품: 사냥 허가
       if (runCmd == 'hunt' && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1.3; // 사냥꾼 사령관
-      const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) || (t.k == 'arrow' && br(t, 'B')) ? 0 : Math.max(0, e.ar - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반
+      if (eliteBlock(e)) return; // 방패 정예
+      const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) || (t.k == 'arrow' && br(t, 'B')) ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반
       const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? .2 : 1); // 방어력: 피해에서 빼되 최소 10%는 들어감. 거북 껍질 -80%
       e.hitT = .09; // 피격 번쩍임
       e.hp -= dealt;
@@ -2251,12 +2293,16 @@ function step(dt) {
   if (rel.ex) for (const e of enemies) if (!e.dead && !isBoss(e) && e.hp > 0 && e.hp < e.max * .15) e.hp = 0;
   for (const e of enemies) if (!e.dead && e.hp <= 0) {
     e.dead = 1; meta.kills = (meta.kills || 0) + 1; rs.kk[e.k] = (rs.kk[e.k] || 0) + 1;
-    const gg = Math.ceil(ET[e.k].g * (1 + wave * .03) * (rel.bn ? 1.25 : 1) * (wmod == 'gold' ? 2 : 1));
+    const gg = Math.ceil(ET[e.k].g * (e.gm || 1) * (1 + wave * .03) * (rel.bn ? 1.25 : 1) * (wmod == 'gold' ? 2 : 1));
     gold += gg;
     fxKill(e, gg);
     if (ET[e.k].bonus) bonusKill(e);
     if (e.plg && e.pois > 0) for (const o of enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) <= 1.5) {
       addPois(o, e.pt || null, e.pdb || 0, e.ppc || 0, 4); o.plg = 1; o.nv = o.nv || e.nv;
+    }
+    if (e.el == 'summon') for (let i = 0; i < 3; i++) { // 소환 정예: 아기 슬라임 3마리
+      const c = makeEnemy('m', e.x + (i - 1) * .2, e.y, e.tx, e.ty);
+      c.born = .15; born.push(c);
     }
     if (ET[e.k].split) for (let i = 0; i < 2; i++) { // 분열: 꼬마 2마리
       const c = makeEnemy('m', e.x + (i ? .15 : -.15), e.y, e.tx, e.ty);
@@ -2422,8 +2468,12 @@ function draw() {
     drawCmdGlow(t, x, y);
     if (t.k == 'trap' && t.spk > 0) { // 가시가 솟았다 들어감
       t.spk = Math.max(0, t.spk - 1 / 60);
-      const k = Math.min(1, t.spk / .25), img = sp.spike[t.br || 'n'], h = 6 * S / 16;
-      g.drawImage(img, x, y + 3 * S / 16 + (1 - k) * h * .6, S, h);
+      const k = Math.min(1, t.spk / .25);
+      if (sp.spike32) { // 판 가운데 구멍에서 솟음: 아래로 밀어 두고 구멍 줄(21/32) 아래는 잘라서 안 보이게
+        const img = t.lv >= 5 ? sp.spike32.g : sp.spike32[t.br || 'n'];
+        g.save(); g.beginPath(); g.rect(x, y, S, S * 21 / 32); g.clip();
+        g.drawImage(img, x, y + (1 - k) * S * 8 / 32, S, S); g.restore();
+      } else { const img = sp.spike[t.br || 'n'], h = 6 * S / 16; g.drawImage(img, x, y + 3 * S / 16 + (1 - k) * h * .6, S, h); }
     }
     if (sy) {
       drawSynFx(t, x, y + recoil);
@@ -2487,7 +2537,7 @@ function draw() {
   for (const e of enemies) {
     const px = e.x * S, py = e.y * S;
     if (!sp) { g.fillStyle = ET[e.k].col; g.beginPath(); g.arc(px, py, 11, 0, 7); g.fill(); continue; }
-    const z = MON_SIZE[e.k];
+    const z = MON_SIZE[e.k] * (e.el ? 1.25 : 1); // 정예는 1.25배
     const grow = e.born > 0 ? Math.max(0, 1 - e.born / .35) : 1;           // 소환: 커지면서 나타남
     const fr = Math.floor(animT * (e.fly ? 10 : 6) + e.id) % 2; // 걷기·날갯짓 2프레임
     let set = sp.mon[e.k][fr];
@@ -2514,6 +2564,12 @@ function draw() {
         g.fillRect(sx - .75, sy - L, 1.5, L * 2); g.fillRect(sx - L, sy - .75, L * 2, 1.5); g.fillRect(sx - 1.5, sy - 1.5, 3, 3);
       }
     }
+    if (e.el) { // 정예: 능력 색 테두리 빛
+      const sil = eliteSil(set.base, ELITE[e.el].col), o = Math.max(2, w / 16);
+      g.globalAlpha *= .7 + .2 * Math.sin(animT * 5 + e.id);
+      for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(sil, dx + ox, dy + oy, w, h);
+      g.globalAlpha = Math.min(1, grow * 1.4) * (e.vis === false ? .3 : 1);
+    }
     if (e.hitT > 0) g.drawImage(set.white, dx, dy, w, h);
     else {
       g.drawImage(set.base, dx, dy, w, h);
@@ -2529,7 +2585,14 @@ function draw() {
       const bw = e.k == 'B' || ET[e.k].bonus ? z * 1.3 : Math.max(24, z * .8), by = py - z / 2 + bob - 7; // 보스는 체력바를 넓게
       g.fillStyle = '#15151c'; g.fillRect(px - bw / 2 - 1, by - 1, bw + 2, 5);
       g.fillStyle = '#d33'; g.fillRect(px - bw / 2, by, bw, 3);
-      g.fillStyle = '#3d3'; g.fillRect(px - bw / 2, by, bw * Math.max(0, e.hp / e.max), 3);
+      g.fillStyle = e.el ? ELITE[e.el].col : '#3d3'; g.fillRect(px - bw / 2, by, bw * Math.max(0, e.hp / e.max), 3);
+      if (e.el) { // 정예 왕관 (체력 바 위) + 방패 남은 횟수
+        const cx = Math.round(px), cy = Math.round(by - 8);
+        g.fillStyle = '#15151c'; g.fillRect(cx - 6, cy - 1, 12, 8);
+        g.fillStyle = '#ffd23f'; g.fillRect(cx - 5, cy + 2, 10, 4); g.fillRect(cx - 5, cy, 2, 2); g.fillRect(cx - 1, cy, 2, 2); g.fillRect(cx + 3, cy, 2, 2);
+        g.fillStyle = ELITE[e.el].col; g.fillRect(cx - 1, cy + 3, 2, 2);
+        if (e.esh > 0) for (let i = 0; i < e.esh; i++) { g.fillStyle = '#7fd4ff'; g.fillRect(px - bw / 2 + i * 5, by + 5, 4, 3); }
+      }
     }
   }
 
@@ -2539,6 +2602,17 @@ function draw() {
   drawFx();
 }
 
+// 정예 테두리용: 그림 모양 그대로 한 색으로 칠한 캔버스 (그림·색마다 한 번만 만듦)
+const _eSil = new Map();
+function eliteSil(im, col) {
+  let m = _eSil.get(im); if (!m) _eSil.set(im, m = {});
+  if (!m[col]) {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const q = c.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height);
+    m[col] = c;
+  }
+  return m[col];
+}
 // 지형 (기록 모드 맵): 절벽 바위벽, 물 물결, 용암 일렁임, 진흙 얼룩. 기본 그림 (그래픽 개선 때 다시 그림)
 function drawTerrain() {
   for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
@@ -3464,6 +3538,10 @@ const BRICK = [
   'kkkkkkkkkkkkkkkk',
 ];
 
+// ── 가시 함정 32칸 가시 (2026-12-15, tools/icon32/sample.py): 칸 전체 32x32 좌표, 판 가운데 구멍 2줄에서 솟음 ──
+const SPIKE32 = { n: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "........k....k....k....k........", ".......kDk..kDk..kDk..kDk.......", ".......kDNk.kDNk.kDNk.kDNk......", "......kDMNkkDMNkkDMNkkDMNk......", "......kDMNkkDMNkkDMNkkDMNk......", "......kDMNkkDMNkkDMNkkDMNkk.....", ".....kwkMNkwkMNkwkMNkwkMNkwk....", ".....kwMkkkwMkkkwMkkkwMkkkwMk...", "....kwDMkkwDMkkwDMkkwDMkkwDMk...", "....kwDMkkwDMkkwDMkkwDMkkwDMk...", "....kwDMkkwDMkkwDMkkwDMkkwDMk...", "....kDDMkkDDMkkDDMkkDDMkkDDMk...", "....kkkkkkkkkkkkkkkkkkkkkkkkk...", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................"], g: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "........k....k....k....k........", ".......kyk..kyk..kyk..kyk.......", ".......kyZk.kyZk.kyZk.kyZk......", "......kyYZkkyYZkkyYZkkyYZk......", "......kyYZkkyYZkkyYZkkyYZk......", "......kyYZkkyYZkkyYZkkyYZkk.....", ".....kwkYZkwkYZkwkYZkwkYZkwk....", ".....kwYkkkwYkkkwYkkkwYkkkwYk...", "....kwyYkkwyYkkwyYkkwyYkkwyYk...", "....kwyYkkwyYkkwyYkkwyYkkwyYk...", "....kwyYkkwyYkkwyYkkwyYkkwyYk...", "....kyyYkkyyYkkyyYkkyyYkkyyYk...", "....kkkkkkkkkkkkkkkkkkkkkkkkk...", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................"] };
+const SPIKE32_PAL = {"k": "#15151c", "p": "#15151c", "e": "#ffffff", "b": "#f09ac0", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "O": "#4a5a6a", "o": "#6a7a8a", "Q": "#2a3440", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "W": "#e8e8ee", "w": "#ffffff", "U": "#8a5a2a", "K": "#aab0bc", "R": "#c42d2d", "r": "#ff6a5a", "I": "#9fd4ff", "i": "#d8f0ff", "J": "#5a9ad8", "M": "#9aa4b0", "D": "#e0e6ee", "N": "#4a525e", "h": "#15151c"};
+// ── 끝 ──
 // 가시 함정: 받침 없는 바닥 판 16x16 (평소) + 작동할 때 덧그리는 가시 6줄. 진화마다 판 무늬·가시 색이 다름
 const TRAP_PLATE = [
   '................', '................', '................', '................', '................', '................',
@@ -3929,6 +4007,10 @@ function sprites() {
   SPR.evo.trap = { A: pixCanvas(TP.trap_A, PAL), B: pixCanvas(TP.trap_B, PAL) };
   SPR.evoMax.trap = { A: pixCanvas(TP.trap_A, gold), B: pixCanvas(TP.trap_B, gold) };
   const recol = (m) => TRAP_SPIKE.map(r => r.replace(/[cM]/g, ch => m[ch]));
+  if (typeof SPIKE32 != 'undefined') { // 32칸 가시: 기본 쇠, 톱날(A) 붉은 끝, 끈끈(B) 초록 끝, Lv5 금
+    const P2 = o => Object.assign({}, SPIKE32_PAL, o);
+    SPR.spike32 = { n: pixCanvas(SPIKE32.n, SPIKE32_PAL), A: pixCanvas(SPIKE32.n, P2({ w: '#ff8a7a', D: '#e8c8c8' })), B: pixCanvas(SPIKE32.n, P2({ w: '#c8ff9a', D: '#d0e8c8' })), g: pixCanvas(SPIKE32.g, SPIKE32_PAL) };
+  }
   SPR.spike = { n: pixCanvas(TRAP_SPIKE, PAL), A: pixCanvas(recol({ c: 'O', M: 'q' }), PAL), B: pixCanvas(recol({ c: 'n', M: 'v' }), PAL) };
   addBossSprites(SPR, tinted); // 특수 몬스터 그림 (17_bossart.js)
   return SPR;
@@ -4142,12 +4224,13 @@ function placeHero(x, y) {
 
 // 영웅이 주는 피해 (유물·전리품·사령관 배율 적용, ign=방어 무시)
 function heroHit(e, x, ign) {
+  if (eliteBlock(e)) return 0; // 방패 정예
   x *= statusMul(e); // 서리 공명·급소 공격·업화
   if (e.nv && e.pois > 0) x *= 1.25;
   if (rel.po && e.pois > 0) x *= 1.15;
   if (isBoss(e) && B.bossDm) x *= B.bossDm;
   if (runCmd == 'hunt' && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1.3;
-  const ar = ign ? 0 : Math.max(0, e.ar - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0));
+  const ar = ign ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0));
   const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? .2 : 1);
   e.hitT = .09; e.hp -= dealt; e.acc = (e.acc || 0) + dealt;
   addDmg('hero', dealt, hero, e);
@@ -4606,6 +4689,21 @@ const RELIC_ART = {
   bl: [[7, 1, 2, 2, '#d42a2a'], [6, 3, 4, 4, '#d42a2a'], [5, 5, 6, 4, '#b81e1e'], [2, 10, 2, 2, '#d42a2a'], [1, 12, 4, 3, '#b81e1e'], [11, 10, 2, 2, '#d42a2a'], [10, 12, 4, 3, '#b81e1e'], [7, 5, 1, 2, '#ff8a8a']],
   ign: [[6, 1, 3, 3, '#ffd23f'], [4, 4, 8, 4, '#ff9f43'], [3, 7, 10, 5, '#ff6b2a'], [4, 12, 8, 2, '#c8341a'], [6, 8, 4, 4, '#ffd23f'], [7, 9, 2, 3, '#ffffff']],
 };
+// ── 사령관 32칸 그림 (2026-12-15, tools/icon32/cmd32.py → apply.py). 있으면 위 16칸 그림 대신 사용 ──
+const CMD32_PAL = {"arch": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#ff8a2a", "o": "#ffb060", "Q": "#b85a10", "P": "#ffd23f", "B": "#3a7ad0", "b": "#7ab0f0", "N": "#1a3a7a"}, "alch": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a3a44", "o": "#5a5a66", "Q": "#22222a", "G": "#2a2a32", "g": "#4a4a56", "K": "#15151c"}, "strat": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a2a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#2a4a8a", "o": "#4a6ab0", "Q": "#1a2a5a", "K": "#15151c"}, "minec": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#4a5a6a", "o": "#6a7a8a", "Q": "#2a3440", "W": "#e8e8ee", "K": "#aab0bc"}, "eng": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a3a3a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a6aa0", "o": "#5a8ac8", "Q": "#1f3f6a", "M": "#9aa4b0", "D": "#d0d6de", "N": "#4a525e", "G": "#7fe8ff", "g": "#c8f6ff"}, "gen": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#7a1a1a", "o": "#a02a2a", "Q": "#4a0c0c", "R": "#c42d2d", "r": "#ff6a5a", "q": "#7a1a14"}, "sage": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a5ab0", "o": "#5a7ad8", "Q": "#1f3070", "W": "#e8e8ee", "V": "#a8a8b8", "G": "#7fe8ff", "g": "#ffffff"}, "hunt": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#d8d8c8", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3f7a3a", "o": "#5fa050", "Q": "#24502a", "G": "#2f6a3a", "g": "#4a8a50", "E": "#1f4a28"}, "merc": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#a0702a", "o": "#c89050", "Q": "#6a4418", "V": "#5a3a14", "R": "#c8344a"}, "fuse": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#6a3aa0", "o": "#8a5ac8", "Q": "#3a1a60", "W": "#d8e8f0", "F": "#5be07a", "f": "#d0ffd8"}};
+const CMD32 = {
+  arch: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "...............kk...............", "........kkkkkkkYYkkkkkkk........", ".......kyyyyyyyyyyyyyyyyk.......", ".......kyYYYYYYYYYYYYYYZk.......", ".......kyYYYYYYYYYYYYYYZk.......", ".......kyYYYYYYYYYYYYYYZk.......", "......kkyZZZZZZZZZZZZZZPkk......", ".....kZZZZZZZZZZZZZZZZZPZZk.....", "......kkkHHHHHHHHHHHHHHkPk......", "........kHSSSSSSSSSSSSHkkPk.....", "........kHSSSSSSSSSSSSHkkPk.....", "........ksSSHHSSSSHHSSTk.k......", "........ksSSSSSSSSSSSSTk........", "........ksSSppSSSSppSSTk........", "........ksSSppSSSSppSSTk......k.", "........ksSSSSSTSSSSSSTk....kkbk", "........ksSSSSSSTSSSSSTk.kkkbbNk", ".........ksSSSSSSSSSSTkkkbbbBwNk", "..........ksSSmmmSSSTkkbbBBwBBNk", "....kkkkkkkksTTTTTTTkkbBBwBBBBNk", "...kooooooooooowwooooobwBBBBNNk.", "..koOOOOOOOOOOOwwOOOOObBBNNNok..", ".koOOOOOOOOOOOOwwOOOOObNNOOOQk..", ".koOOOOOOOOOOOOwwOOOOObOOOOOOok.", "koQQQQQQQQQQQQQwwQQQQQQQQQQQQQok"],
+  alch: ["................................", "..........kkkkkkkkkkkk..........", ".........kggggggggggggk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kYYYYYYYYYYYYYk........", "......kkkkgKKKKKKKKKKKkkkk......", ".....kggggggggggggggggggggk.....", ".....kgKKKKKKKKKKKKKKKKKKKk.....", "......kkkHHHHHHHHHHHHHHkkk......", "........kHSSSSSSSSSSSSHk........", "........kHSSSSSSSSSSSSHk.kkkk...", "........ksSSHHSSSSHHSSTkkYYYYk..", "........ksSSSSSSSSSSSSTkYYYYYYk.", "........ksSSppSSSSppSSTkYYYYYYk.", "........ksSSppSSSSppSSTkYYYGYYk.", "........ksSSSSSTSSSSSSTkYYYYYYk.", "........ksSSSSSSTSSSSSTkkYYYYk..", ".........ksSSSSSSSSSSTk..kYYk...", "..........ksSSmmmSSSTk...kYYk...", "....kkkkkkkksTTTTTTTkkkkkkYYk...", "...koooooooooowYYwooooooooYYkk..", "..koOOOOOOOOOOwYYwOOOOOOOOYYZZk.", ".koOOOOOOOOOOOwYYwOOOOOOOOYYZk..", ".koOOOOOOOOOOOwYYwOOOOOOOOYYZZk.", "koQQQQQQQQQQQQwYYwQQQQQQQQQQQQok"],
+  strat: ["................................", "................................", "................................", "................................", "................................", "................................", "........kkkkkkkkkkkkkkkk........", ".......kooooooooooooooook.......", ".......koOOOOOOOOOOOOOOQk.......", ".......koOOOOOYYYYOOOOOQk.......", "......koOOOOOOYOOYOOOOOOok......", "......koOOOOOOYYYYOOOOOOQk......", "......koQQQQQQQQQQQQQQQQQk......", ".....kKKKKKKKKKKKKKKKKKKKk......", "......kKKKKKKKKKKKKKKKKKk.......", ".......kkHHHHHHHHHHHHHHk........", "........kHSSSSSSSSSSSSHk........", "........kHSSSSSSSSSSSSHk........", "........ksSSHHSSSSHHSSTk........", "........ksSSSSSSSYYYYSTk........", "........ksSSppSSSYppYSTk........", "........ksSSppSSSYppYSTk........", "........ksSSSSSTSYYYYSTk........", "........ksSSSSSSTSSSSYTk........", ".........ksSSSSSSSSSSYk.........", "..........ksSSmmmSSSTk..........", "....kkkkkkkksTTTTTTTkkkkkkkk....", "...kYYYooooooooooooooooooYYYk...", "..koYYYOOOOOOOOYYOOOOOOOOYYYok..", ".koOOOOOOOOOOOOOOOOOOOOOOOOOQk..", ".koOOOOOOOOOOOOYYOOOOOOOOOOOOok.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+  minec: ["................................", "................................", "........................kkkk....", "......................kkKKKKkk..", ".....................kKKKKKKKKk.", "....................kKKKkkkkKKKk", "....................kKKk..kUUKKk", "....................kKk...kUUkKk", ".........kkkkkkkkkkkkkk...kUUkk.", "........kyyyyyyyyyyyyyyk..kUk...", ".......kyYYYYYWWWWYYYYZk..kUk...", ".......kyYYYYYWwwWYYYYYyk.kUk...", ".......kyYYYYYYYYYYYYYYZkkUUk...", "......kyYYYYYYYYYYYYYYYZkkUUk...", "......kyZZZZZZZZZZZZZZZZykUUk...", ".....kZZZZZZZZZZZZZZZZZZZZUUk...", "......kkkHSSSSSSSSSSSSHkkkUUk...", "........kHSSSSSSSSSSSSHk.kUk....", "........ksSSHHSSSSHHSSTk.kUk....", "........ksSSSSSSSSSSSSTk.kUk....", "........ksSSppSSSSppSSTkkUUk....", "........ksSSppSSSSppSSTkkUUk....", "........ksSSSSSTSSSSSSTkkUUk....", "........ksSSSHHSTHHSSSTkkUUk....", ".........ksSHHHHHHHHSTk.kUUk....", "..........ksSSmmmSSSTk..kUk.....", "....kkkkkkkksTTTTTTTkkkkkUkk....", "...koooooooooooooooooooooUook...", "..koOOOOOOOOOOOOOOOOOOOOUUOOok..", ".koOOOOOOOOOOOOOOOOOOOOOUUOOQk..", ".koOOOOOOOOOOOOOOOOOOOOOUUOOOok.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+  eng: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "........kkkkkkkkkkkkkkkk........", ".......kDDDDDDDDDDDDDDDDk.......", ".......kDMMMMMMMMMMMMMMNk.......", ".......kDMMMMMMMMMMMMMMNk.......", "......kDMMGggGMMMMMGggGNk.......", "......kDMNNNNNNNNNNNNNNMDk......", "......kDMMMMMMMMMMMMMMMMNk......", "......kDNNNNNNNNNNNNNNNNNk.kk...", ".......kkHHHHHHHHHHHHHHkMMkMMk..", "........kHSSSSSSSSSSSSHkMMkMMk..", "........kHSSSSSSSSSSSSHkMMMMMk..", "........ksSSHHSSSSHHSSTkkMMMk...", "........ksSSSSSSSSSSSSTkkMMk....", "........ksSSppSSSSppSSTkkMMk....", "........ksSSppSSSSppSSTkkMMk....", "........ksSSSSSTSSSSSSTkkMMk....", "........ksSSSSSSTSSSSSTkkMMk....", ".........ksSSSSSSSSSSTk.kMMk....", "..........ksSSmmmSSSTk..kMMk....", "....kkkkkkkksTTTTTTTkkkkkMMk....", "...koooooooYooooooooYooooMMok...", "..koOOOOOOOYOOOOOOOOYOOOOMMOok..", ".koOOOOOOOOYOOOOOOOOYOOOOMMOQk..", ".koOOOOOOOOYOOOOOOOOYOOOOMMOOok.", "koQQQQQQQQQYQQQQQQQQYQQQQQQQQQok"],
+  gen: ["...............kk...............", "..............kRRk..............", "..............kRRk..............", "..............kRRk..............", "..............kRRk..............", "..............kYYk..............", ".........kkkkkkYYkkkkkk.........", "........krrrrrrrrrrrrrrk........", "........krRRRRRRRRRRRRqk........", ".......krRRRRRRRRRRRRRRrk.......", ".......krRRRRRRRRRRRRRRqk.......", ".......krRRRRRRRRRRRRRRqk.......", ".......krRRRRRRRRRRRRRRqk.......", ".......krRRRRRRRRRRRRRRqk.......", "......krRRRRRRRRRRRRRRRRrk......", "......kyyyyyyyyyyyyyyyyyyyk.....", "......kYRYYYYYYYYYYYYYYRYYk.....", ".......kRSSSSSSSSSSSSSSRkk......", ".......kRsSSSSSSSSSSSSTRk.......", ".......kRsSSSSSSSSSSSSTRk.......", ".......kRsSSppSSSSppSSTRk.......", ".......kRsSSppSSSSppSSTRk.......", ".......kRsSSSSSTSSSSSSTRk.......", ".......kRsSSSSSSTSSSSSTRk.......", "........kksSSSSSSSSSSTkk........", "......kkkkksSSmmmSSSTkkkkk......", "..kkkkyyyykksTTTTTTTkkyyyykkkk..", ".kyyyyYYYZooooooooooooyYYYyyyyk.", ".kyYYYYYYZOOOOOOOOOOOOyYYYYYYZk.", ".kyYYYYYYZOOOOOOOOOOOOyYYYYYYZk.", ".kyYYYYYYZOOOOOYYOOOOOyYYYYYYZk.", "koyZZZZZZZQQQQQQQQQQQQyZZZZZZZok"],
+  sage: ["...............kk...............", "..............kook..............", ".............koOOok.............", ".............koOOQk.............", "............koOOOOok.......kk...", "...........koOOOOOOok.....kGGk..", "...........koOOOOOOQk....kGgGGk.", "..........koOOOOYOOOok....kGGk..", "..........koOOOYYYOOQk....kUUk..", ".........koOOOOOYOOOOok...kUUk..", "........koOOOOOOOOOOOOok..kUUk..", "........koOOOOOOOOOOOOQk..kUUk..", ".....kkkoOOOOOOOOOOOOOOokkkUUk..", "....kooooooooooooooooooooooUUk..", "....koQQQQQQQQQQQQQQQQQQQQQUUk..", ".....kkkkWWWWWWWWWWWWWWkkkkUUk..", "........kWSSSSSSSSSSSSWk..kUUk..", "........kWSSSSSSSSSSSSWk..kUUk..", "........ksSSWWSSSSWWSSTk..kUUk..", "........ksSSSSSSSSSSSSTk..kUUk..", "........ksSSppSSSSppSSTk..kUUk..", "........ksSSppSSSSppSSTk..kUUk..", "........ksSSSSSTSSSSSSTk..kUUk..", "........kswwwwwwwwwwwwTk..kUUk..", ".........kwWWWWWWWWWWVk...kUUk..", "..........kwWWmmmmWWVk....kUUk..", "....kkkkkkkwWWWWWWWWVkkkkkkUUk..", "...kooooooowWWWWWWWWVooooooUUk..", "..koOOOOOOOwWWWWWWWWVOOOOOOUUk..", ".koOOOOOOOOOwWWWWWWVOOOOOOOUUk..", ".koOOOOOOOOOwVWWWWVVOOOOOOOUUok.", "koQQQQQQQQQQQQwVVVQQQQQQQQQQQQok"],
+  hunt: ["................................", "................................", "................................", "...........................k....", "..........................kUk...", "..........................kwk...", "..........................kwk...", ".......kkkkkkkkkkkkkkkkkk.kwUk..", "......kggggggggggggggggggkkwUk..", "......kgGGGGGGGGGGGGGGGGEkkwUk..", "......kgGGGGGGGGGGGGGGGGEkkwUk..", "......kgGGGGGGGGGGGGGGGGEkkwkUk.", "......kgGGGGGGGGGGGGGGGGEkkwkUk.", "......kgGEEEEEEEEEEEEEEGEkkwkUk.", "......kgEHHHHHHHHHHHHHHgEkkwkUk.", "......kgEHHHHHHHHHHHHHHgEkkwkUk.", "....kkkgEHSSSSSSSSSSSSHgEkkwkUk.", "...kwwgGEHSSSSSSSSSSSSHgEkkwkUk.", "..kwkkgGEsSSHHSSSSHHSSTgGgkwkUk.", "..kwkkgGEsSSSSSSSSSSSSTgGEkwkUk.", "...kkUgGEsSSppSSSSppSSTgGEkwkUk.", "...kUUgGEsSSppSSSSppSSTgGEkwkUk.", "...kUUgGEsSSSSSTSSSSSSTgGEkwkUk.", "...kUUgGEsSSSSSSTSSSSSTgGEkwkUk.", "...kUUgGEksSSSSSSSSSSTkgGEkwkUk.", "..kUUUgGEkksSSmmmSSSTkkgGEkwUk..", "..kUUkgEEkkksTTTTTTTkkkgEEkwUk..", "..kUooooooooooooooooooooooowUk..", ".kUoOOOOOOOOOOOOOOOOOOOOOOOwUk..", ".koOOOOOOOOOOOOOOOOOOOOOOOOwQk..", ".koOOOOOOOOOOOOOOOOOOOOOOOOUOok.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+  merc: ["................................", "................................", "................................", "................................", "................................", "..........kkkkkkkkkkkk..........", ".........kuuuuuuuuuuuuk.........", ".........kuUUUUUUUUUUVk.........", ".........kuUUUUUUUUUUVk.........", "........kuUUUUUUUUUUUUuk........", "........kuUUUUUUUUUUUUVk........", "...kkkkkkRRRRRRRRRRRRRRRkkkkk...", "..kuuuuuuuuuuuuuuuuuuuuuuuuuuk..", "...kuUUUUUUUUUUUUUUUUUUUUUUVk...", "....kuVVVVVVVVVVVVVVVVVVVVVk....", ".....kkkkHHHHHHHHHHHHHHkkkk.....", "........kHSSSSSSSSSSSSHk........", "........kHSSSSSSSSSSSSHk........", "........ksSSHHSSSSHHSSTk........", "........ksSSSSSSSSSSSSTk........", "........ksSSppSSSSppSSTkkkkk....", "........ksSSppSSSSppSSTkUUUUkk..", "........ksSSSSSTSSSSSSyyyyyyyyk.", "........ksSSSSSSTSSSSSyYYYYYYZk.", ".........ksSHHHHHHHHSTyYYYYYYZk.", "..........kHSSmmmSHSTkyYYZZYYZk.", "....kkkkkkkksTTTTTTTkyYYYZYYYZk.", "...koooooooooooooooooyYYYYZYYYyk", "..koOOOOOOOOOOOOOOOOOyYYYZZYYYZk", ".koOOOOOOOOOOOOOOOOOOyYYYYYYYYZk", ".koOOOOOOOOOOOOOOOOOOyZZZZZZZZZk", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+  fuse: ["................................", "................................", "...............kk...............", "..............kook..............", ".............koOOok.............", "...........kkoOOOOok............", "..........kooOOOOOOokk..........", ".........koOOOOOOOOOook.........", "........koOOOOOOOOOOOOok........", ".......koOOOOOOOOOOOOOOok.......", "......koOOOOOOOOOOOOOOOOok......", "......koOOOOOOOOOOOOOOOOQk......", "......koOOOOOOOOOOOOOOOOQk......", "......koOQQQQQQQQQQQQQQOQk......", "......koQHHHHHHHHHHHHHHoQk......", "......koQHHHHHHHHHHHHHHoQk......", "......koQHSSSSSSSSSSSSHoQkk.....", "......koQHSSSSSSSSSSSSHoQUUk....", ".....koOQsSSHHSSSSHHSSToQWWk....", ".....koOQsSSSSSSSSSSSSToOWWk....", ".....koOQsSSppSSSSppSSToWFFWk...", ".....koOQsSSppSSSSppSSToFFFFk...", ".....koOQsSSSSSTSSSSSSToFfFFk...", ".....koOQsSSSSSSTSSSSSToFFFFk...", ".....koOQksSSSSSSSSSSTkoOFFk....", ".....koOQkksSSmmmSSSTkkoOQk.....", "....kkoQQkkksTTTTTTTkkkoQQkk....", "...kooooooooooooooooooooooook...", "..koOOOOOOOOOOOOOOOOOOOOOOOOok..", ".koOOOOOOOOOOOOOOOOOOOOOOOOOQk..", ".koOOOOOOOOOOOOOOOOOOOOOOOOOOok.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+};
+// ── 끝 ──
 const _icon = {};
 function iconUrl(kind, k) {
   const key = kind + k;
@@ -4617,8 +4715,11 @@ function iconUrl(kind, k) {
   c.width = c.height = 48;
   const x = c.getContext('2d');
   if (!x || !x.fillRect) return (_icon[key] = '');
-  if (kind == 'cmd') { x.fillStyle = '#2a2a34'; x.fillRect(0, 0, 48, 48); }
-  for (const [a, b, w, h, col] of art) { x.fillStyle = col; x.fillRect(a * 3, b * 3, w * 3, h * 3); }
+  const r32 = kind == 'cmd' && typeof CMD32 != 'undefined' && CMD32[k];
+  if (r32) c.width = c.height = 96; // 32칸 × 3px (정수 배율이라 번짐 없음)
+  if (kind == 'cmd') { x.fillStyle = '#2a2a34'; x.fillRect(0, 0, c.width, c.height); }
+  if (r32) { const P = CMD32_PAL[k]; r32.forEach((row, Y) => [...row].forEach((ch, X) => { if (ch != '.' && P[ch]) { x.fillStyle = P[ch]; x.fillRect(X * 3, Y * 3, 3, 3); } })); }
+  else for (const [a, b, w, h, col] of art) { x.fillStyle = col; x.fillRect(a * 3, b * 3, w * 3, h * 3); }
   return (_icon[key] = c.toDataURL());
 }
 const iconImg = (kind, k, cls) => { const u = iconUrl(kind, k); return u ? '<img class="' + (cls || 'ico') + '" src="' + u + '">' : ''; };
@@ -4632,6 +4733,7 @@ const HELP = {
       ['👆 타워 누르기', '타워를 짧게 누르면 선택돼요(아래 레벨업·판매 대상). 0.5초 꾹 누르면(PC는 오른쪽 클릭) 정보 창이 뜨고 게임이 잠시 멈춰요. 창에서 레벨업·판매·🎯 조준 방식(선두 / 최대 체력 / 가장 가까운)을 바로 할 수 있고, 바깥을 누르면 닫혀요. 기사·가시 함정은 범위 안 적을 다 때려서 조준 방식이 없어요.'],
       ['⭐ 레벨업', 'Lv3이 되면 진화 갈래를 하나 고르고, Lv5가 되면 각성 효과가 생겨요. Lv4·Lv5 레벨업은 비싸요.'],
       ['⛏ 바위', '곡괭이로 부술 수 있어요. 금색 점이 있는 바위엔 보물 골드가 있어요. 곡괭이는 웨이브가 끝날 때 가끔 얻어요(바위가 남아 있을 때만).'],
+      ['👑 정예 몬스터', '웨이브 5부터 일부 몬스터가 정예로 나와요 (10%, 웨이브 30에 20%). 1.25배 크고 능력 색 테두리와 왕관이 있어요. 체력 3배, 골드 2배. 능력: 분노(체력 절반 아래면 빨라짐)·방패(공격 5번 막음)·소환(죽으면 아기 슬라임 3마리). 헬 모드와 기록 모드 웨이브 50부터는 면역(둔화·정지 안 걸림)·지휘(주변 방어 +4)·흡수(지속 피해 절반)도 나와요.'],
       ['⚡ 빠른 시작 보너스', '웨이브가 끝나고(보상을 고른 뒤) 4초 안에 시작 버튼을 누르면 웨이브 × 10골드를 더 받아요. 자동 웨이브는 5초 뒤 시작이라 받지 못해요.'],
       ['⛏ 곡괭이 팔기', '남는 곡괭이는 곡괭이 버튼을 꾹 누르면(PC는 오른쪽 클릭) 팔 수 있어요. 1개 값은 웨이브 × 15골드(최대 ' + AXE_SELL_MAX + '골드)라 후반에 남은 것을 파는 게 이득이에요.'],
       ['⏩ 배속', '배속 버튼을 탭하면 1 → 2 → 3배(헬 스테이지 15 클리어 후 5배까지), 꾹 누르면 0.5배예요. 위험할 땐 0.5배로 천천히 대응하세요. 일반 스테이지 15를 클리어하면 설정에서 자동 웨이브(보상을 고르면 5초 뒤 다음 웨이브 자동 시작, 세는 동안 설치·레벨업 가능, 시작 버튼을 누르면 바로, 「이번만 자동 시작 안 함」으로 멈춤, 게임 중 메뉴에서도 켜고 끔)를 켤 수 있어요.'],
@@ -5692,8 +5794,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.80';
+const VER = '0.81';
 const PATCH_NOTES = [
+  { v: '0.81', d: '12/15', l: ['몬스터 수 절반, 대신 한 마리가 더 튼튼하고(체력 ×1.4) 처치 골드 2배: 웨이브가 덜 지루하게', '정예 몬스터: 웨이브 5부터 일부가 정예 (10% → 웨이브 30에 20%). 체력 3배·골드 2배, 왕관·능력 색 테두리', '정예 능력: 분노·방패·소환 (헬 모드와 기록 모드 웨이브 50부터 면역·지휘·흡수 추가)', '강화 카드에 타워 그림, 가시 함정 특화는 \'함정 특화\'로 (기사와 헷갈림)', '사령관 10명 그림 새로 (32칸)', '가시 함정의 가시 새 그림: 판 가운데에서 두 줄로 솟음'] },
   { v: '0.80', d: '12/15', l: ['세로 화면에서 도감 탭이 한 줄로 보임', '도감 조합 탭에서 무엇끼리 합치는지 알려주던 설명을 뺌 (만들어 봐야 열림)'] },
   { v: '0.79', d: '12/15', l: ['몬스터 그림 전부 새로 (일반 10종·마왕·특수 6종, 더 세밀하게)', '박쥐 날개 크고 두껍게, 딱정벌레 다리·더듬이 굵고 길게', '갑옷 기사의 무기를 곧은 장검으로 (가드·손잡이), 얼굴이 보이게'] },
   { v: '0.78', d: '12/15', l: ['곡괭이 판매 값을 웨이브 × 15골드로 (최대 500골드): 시작하자마자 팔아 부자가 되던 문제'] },
