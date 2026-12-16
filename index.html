@@ -35,6 +35,10 @@ button:disabled{box-shadow:none}
 #sndBtn{flex:none;padding:4px 8px;font-size:16px;line-height:1;border-radius:8px;background:rgba(20,20,24,.6);border-color:transparent;color:#fff}
 #tip{display:none;position:absolute;left:8px;right:8px;top:8px;background:rgba(18,18,22,.94);color:#fff;border:2px solid var(--ac);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;text-align:left;z-index:3}
 #tip button{margin:8px 6px 0 0;padding:6px 12px;font-size:14px}
+#tip.over{position:fixed;top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:8}
+#tip.mid{position:fixed;right:auto;bottom:auto;box-sizing:border-box;overflow:auto;font-size:12px;line-height:1.4;padding:6px 10px;z-index:4}#tip.mid button{margin:4px 6px 0 0;padding:3px 10px;font-size:12px}
+button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ease-in-out infinite}
+@keyframes tutHi{50%{outline-color:rgba(255,210,63,.25);box-shadow:0 0 14px rgba(255,210,63,.7)}}
 @media not ((min-width:560px) and (orientation:landscape)){
  #stage.fix{height:calc(min(100vw,960px) * 13 / 16);width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg)}#stage.fix canvas{width:auto;height:auto;max-width:100%;max-height:100%} /* 높이를 숫자로 고정: 아이폰(WebKit)은 aspect-ratio 상자 안 그림의 max-height:100%를 못 따라 전장이 커지던 문제 */
  #info{text-align:left}#info .sp{display:block;height:2px}#info .sp::before{content:''}#info .tm{margin:4px 0 0}
@@ -327,9 +331,9 @@ const ET = {
   c: { n: '견습 사제', tag: '치유', hp: 60, sp: 1, col: '#e8dfa8', g: 9, ar: 2, heal: 1 },  // 1초마다 주변 회복
   i: { n: '유령', tag: '투명', hp: 45, sp: 1.3, col: '#a8d8e8', g: 8, ar: 0, ghost: 1 }, // 빙결 사거리 안이거나 둔화돼야 보임
   // 기록 모드 특수 보스 (웨이브 40 거북 → 50 여왕 → 60 골렘 반복, 일반 보스 대신). sb: 특수 보스
-  T: { n: '무쇠등', full: '천년 철갑거북 무쇠등', tag: '방어 보스', hp: 750, sp: .4, col: '#8a96a6', g: 150, ar: 10, sb: 1 },
-  Q: { n: '모르가', full: '알의 여왕 모르가', tag: '소환 보스', hp: 600, sp: .5, col: '#9a4ac0', g: 150, ar: 8, sb: 1 },
-  L: { n: '렘노스', full: '고대 수호자 렘노스', tag: '봉인 보스', hp: 650, sp: .45, col: '#8a7a6a', g: 150, ar: 15, sb: 1 },
+  T: { n: '무쇠등', full: '천년 철갑거북 무쇠등', tag: '방어 보스', hp: 1500, sp: .4, col: '#8a96a6', g: 150, ar: 10, sb: 1 },
+  Q: { n: '모르가', full: '알의 여왕 모르가', tag: '소환 보스', hp: 1200, sp: .5, col: '#9a4ac0', g: 150, ar: 8, sb: 1 },
+  L: { n: '렘노스', full: '고대 수호자 렘노스', tag: '봉인 보스', hp: 1300, sp: .45, col: '#8a7a6a', g: 150, ar: 15, sb: 1 },
   q: { n: '여왕의 새끼', tag: '소환', hp: 20, sp: 1.7, col: '#8a3ab0', g: 1, ar: 0 },
   // 기록 모드 보너스 타임 전용 (웨이브를 깬 직후 등장, 놓쳐도 생명 피해 없음). bonus 1 고블린, 2 드래곤
   G: { n: '짤랑이', full: '탐욕의 짤랑이', tag: '황금 고블린', hp: 1500, sp: 2.8, col: '#ffd23f', g: 0, ar: 8, bonus: 1 },
@@ -339,6 +343,12 @@ const ET = {
   Y: { n: '청룡', full: '동방의 수호신 청룡', tag: '사신·물리 면역', hp: 460, sp: 1, col: '#2a7ad8', g: 30, ar: 4, sin: 1 },
   J: { n: '주작', full: '남방의 수호신 주작', tag: '사신·비행', hp: 300, sp: 1.3, col: '#e8402a', g: 30, ar: 2, fly: 1, sin: 1 },
   M: { n: '현무', full: '북방의 수호신 현무', tag: '사신·상태이상 면역', hp: 560, sp: .8, col: '#3a8a6a', g: 30, ar: 10, sin: 1 },
+  // 저항 웨이브 리더 (사용자 2026-12-16): 자기 속성 피해 ×0.25, 주변 2칸 오라(같은 속성 저항 ×0.5 + 체력 +10%), 놓치면 생명 2. 그림 32_lead.js
+  S: { n: '강철 슬라임', full: '강철 슬라임', tag: '리더·물리 저항', hp: 380, sp: .8, col: '#b8c0cc', g: 20, ar: 4, ld: 'phys' },
+  F: { n: '화염 도마뱀', full: '화염 도마뱀', tag: '리더·불꽃 저항', hp: 330, sp: 1.1, col: '#e0402a', g: 20, ar: 3, ld: 'fire' },
+  I: { n: '서리 정령', full: '서리 정령', tag: '리더·빙결 저항', hp: 290, sp: 1.2, col: '#7ac8f0', g: 20, ar: 2, ld: 'frost' },
+  K: { n: '뇌석 골렘', full: '뇌석 골렘', tag: '리더·번개 저항', hp: 420, sp: .7, col: '#4a4a5a', g: 20, ar: 6, ld: 'bolt' },
+  P: { n: '늪 두꺼비', full: '늪 두꺼비', tag: '리더·독 저항', hp: 360, sp: .9, col: '#5a9a3a', g: 20, ar: 3, ld: 'pois' },
 };
 // ── 사신 규칙 ──
 const SIN_K = ['H', 'Y', 'J', 'M'];
@@ -369,13 +379,47 @@ function sinBlock(e, src) {
   return false;
 }
 // 현무 수호: 주변 2칸 다른 몬스터가 받는 피해 -30% (겹치지 않음). 막히면 0
-const sinMul = (e, src) => sinBlock(e, src) ? 0 : e.grd ? .7 : 1;
+const sinMul = (e, src) => sinBlock(e, src) ? 0 : (e.grd ? .7 : 1) * ldMul(e, src); // 리더 저항도 여기서
 // 현무: 상태이상 전부 지우기 (매 프레임)
 function sinClear(e) {
   e.frz = 0; e.stn = 0; e.root = 0; e.slow = 0; e.shock = 0; e.stm = 0; e.shd = 0; e.sm = 0;
   e.burn = 0; e.bd = 0; e.bst = null; e.pois = 0; e.psrc = null; e.pstk = null; e.pdb = 0; e.ppc = 0; e.pst = 1;
   e.bld = null; e.mark = 0; e.cor = 0; e.nv = 0; e.plg = 0;
 }
+// ── 저항 웨이브 (사용자 2026-12-16): 3웨이브마다 🔥→🛡→❄→⚡→☠ 순환, 웨이브 절반이 그 속성 저항 몬스터 + 리더. 노말 1단계(튜토리얼 느낌)·튜토리얼 판 제외 ──
+const RES_ORD = ['fire', 'phys', 'frost', 'bolt', 'pois'];
+const RES_MON = { fire: ['r', 'w'], phys: ['a', 't'], frost: ['c', 'i'], bolt: ['s', 't'], pois: ['f', 'a'] }; // 물리 = 방어형(갑옷 기사·돌 골렘)
+const LEAD_K = { phys: 'S', fire: 'F', frost: 'I', bolt: 'K', pois: 'P' };
+const LEAD_ICO = { phys: '🛡', fire: '🔥', frost: '❄', bolt: '⚡', pois: '☠' };
+const LEAD_NM = { phys: '물리', fire: '불꽃', frost: '빙결', bolt: '번개', pois: '독' };
+const LEAD_RGB = { phys: '200,208,220', fire: '255,110,60', frost: '120,200,250', bolt: '140,150,255', pois: '120,200,80' };
+const resOn = () => !(typeof runTut != 'undefined' && runTut) && (runHard || runRec || runAsc >= 1);
+const resTheme = n => resOn() && n >= 3 && n % 3 == 0 ? RES_ORD[(n / 3 - 1) % 5] : null;
+const leadN = n => resTheme(n) ? Math.floor((n / 3 - 1) / 5) + 1 : 0; // 첫 바퀴 1, 둘째 바퀴 2, 기록 모드는 바퀴마다 +1
+// 공격의 속성 (리더 저항용). 조합 타워·대마법사·지진은 속성 없음
+function srcEl(src) {
+  if (!src) return null;
+  if (typeof src == 'string') return { burn: 'fire', pois: 'pois', shat: 'frost', bleed: 'phys' }[src] || null;
+  if (typeof hero != 'undefined' && src === hero) return src.hk == 'mage' ? null : 'phys';
+  if (src.fe) return null;
+  return SIN_MAG[src.k] ? src.k : SIN_PHYS[src.k] ? 'phys' : null;
+}
+// 리더 본인 ×0.25, 리더 오라 ×0.5 (원래 그 속성 저항인 몬스터는 겹치지 않음)
+function ldMul(e, src) {
+  const el = srcEl(src); if (!el) return 1;
+  if (ET[e.k].ld == el) return .25;
+  if (e.ldA == el && !(MON_EL[e.k] && MON_EL[e.k].r == el) && !(el == 'fire' && (ET[e.k].fr || e.fly))) return .5;
+  return 1;
+}
+// 빙결 저항: 둔화 세기·시간 배율 (저항·오라 절반, 서리 정령 1/4, 약점은 시간만 1.5배)
+const frostRes = e => ET[e.k].ld == 'frost' ? .25 : (MON_EL[e.k] && MON_EL[e.k].r == 'frost') || e.ldA == 'frost' ? .5 : 1;
+const LEAD_INFO = {
+  S: '물리 피해 ×0.25 · 주변 2칸 몬스터 물리 저항(×0.5)·체력 +10%',
+  F: '불꽃·화상 피해 ×0.25 · 주변 2칸 몬스터 불꽃 저항(×0.5)·체력 +10%',
+  I: '빙결 피해 ×0.25, 둔화·빙결 1/4 · 주변 2칸 몬스터 빙결 저항(×0.5)·체력 +10%',
+  K: '번개 피해 ×0.25 · 주변 2칸 몬스터 번개 저항(×0.5)·체력 +10%',
+  P: '독 피해 ×0.25 · 주변 2칸 몬스터 독 저항(×0.5)·체력 +10%',
+};
 const SIN_ROAR = { cd: 6, dur: 3, r: 3, sp: 1.25 };      // 백호 포효: 6초마다 주변 3칸 타워 공격속도 -20% (공격 간격 ×1.25), 3초
 const SIN_RAIN = { cd: 6, dur: 3, r0: 3, r1: 6, dm: .8 }; // 청룡 비구름: 6초마다 3~6칸 떨어진 타워 공격력 -20%, 3초
 const SIN_REV = { hp: .4, r: 2, dur: 3, sp: 1.25 };      // 주작 불사: 처음 죽으면 체력 40%로 부활, 주변 2칸 몬스터 이동속도 +25% 3초
@@ -390,8 +434,8 @@ const SIN_INFO = {
 // 속성 상성 (사용자 2026-12-15: 속성이 크게 의미가 없다는 제보). 약점 ×1.5, 저항 ×0.5. 빙결은 피해와 둔화 시간에 적용
 // 이미 따로 있는 것(용암 슬라임 불꽃 40%, 박쥐 번개 ×1.5·불꽃 절반, 마왕 독 비례 1/3)은 겹치지 않게 EL_OWN으로 표시만
 const EL_ICO = { fire: '🔥', frost: '❄', bolt: '⚡', pois: '☠' }, EL_NM = { fire: '불꽃', frost: '빙결', bolt: '번개', pois: '독' };
-const MON_EL = { f: { w: 'frost', r: 'pois' }, t: { w: 'pois', r: 'fire' }, a: { w: 'bolt', r: 'pois' }, r: { w: 'frost', r: 'fire' }, w: { w: 'bolt', r: 'fire' },
-  s: { w: 'fire', r: 'bolt' }, c: { w: 'pois', r: 'frost' }, i: { w: 'fire', r: 'pois' }, B: { w: 'frost', r: 'pois' } };
+const MON_EL = { f: { w: 'frost', r: 'pois' }, t: { w: 'pois', r: 'bolt' }, a: { w: 'bolt', r: 'pois' }, r: { w: 'frost', r: 'fire' }, w: { w: 'bolt', r: 'fire' },
+  s: { w: 'fire', r: 'bolt' }, c: { w: 'pois', r: 'frost' }, i: { w: 'fire', r: 'frost' }, B: { w: 'frost', r: 'pois' } };
 const EL_OWN = { r: { fire: 1 }, w: { bolt: 1, fire: 1 }, B: { pois: 1 } };
 function elemMul(e, el) { // 배율을 돌려주고, 피해 숫자 색을 위해 약점·저항으로 맞았다고 표시 (0.4초)
   const m = el && MON_EL[e.k]; if (!m) return 1;
@@ -418,9 +462,14 @@ const MON_INFO = {
   Y: { t: '물리 면역 · 🐉 비구름: 6초마다 3~6칸 떨어진 타워 공격력 -20% (3초)', g: '', b: '궁수·기사·저격수·포병·가시 함정·출혈·대마법사 외 영웅 피해 0' },
   J: { t: '비행 · 🐦 불사: 처음 죽으면 체력 40%로 부활, 주변 2칸 몬스터 이동속도 +25% (3초)', g: '', b: '기본 사거리 3칸 미만 타워(불꽃·빙결·독·기사)·검성·지속 피해 0' },
   M: { t: '상태이상 면역 · 🐢 수호: 주변 2칸 다른 몬스터가 받는 피해 -30%', g: '', b: '둔화·빙결·기절·묶기·독·화상·출혈·감전·표식·부식 안 걸림' },
-  T: { t: '기록 모드 웨이브 40·70·100…에 보스 대신 등장. 10초마다 4초 동안 껍질 속에 숨어 멈춤: 받는 피해 -80%, 초당 최대 체력 1% 회복', g: '껍질 밖일 때 몰아치기, 강한 한 방', b: '껍질 속일 땐 거의 안 들어감' },
-  Q: { t: '기록 모드 웨이브 50·80·110…에 등장. 4초마다 새끼 3마리를 낳음(체력 절반 이하면 2초마다), 죽으면 새끼 8마리', g: '범위 공격 (포병·불꽃·번개 연쇄)', b: '' },
-  L: { t: '기록 모드 웨이브 60·90·120…에 등장. 방어력 높음. 8초마다 주변 3칸 안 타워 2개를 사슬로 3초 봉인(공격 못 함, 영웅은 1.5초)', g: '사거리 긴 타워로 멀리서, 타워를 흩어서 배치', b: '봉인 범위 안에 몰린 타워' },
+  S: { t: '🛡 물리 저항 웨이브 리더 · 물리 피해 ×0.25', g: '불꽃·빙결·번개·독 (마법)', b: '주변 2칸 몬스터도 물리 저항 ×0.5 · 체력 +10%' },
+  F: { t: '🔥 불꽃 저항 웨이브 리더 · 불꽃·화상 피해 ×0.25', g: '빙결·번개·독, 물리 타워', b: '주변 2칸 몬스터도 불꽃 저항 ×0.5 · 체력 +10%' },
+  I: { t: '❄ 빙결 저항 웨이브 리더 · 빙결 피해 ×0.25, 둔화·빙결 1/4', g: '불꽃·번개·독, 물리 타워', b: '주변 2칸 몬스터도 빙결 저항(피해·둔화 절반) · 체력 +10%' },
+  K: { t: '⚡ 번개 저항 웨이브 리더 · 번개 피해 ×0.25', g: '불꽃·빙결·독, 물리 타워', b: '주변 2칸 몬스터도 번개 저항 ×0.5 · 체력 +10%' },
+  P: { t: '☠ 독 저항 웨이브 리더 · 독 피해 ×0.25', g: '불꽃·빙결·번개, 물리 타워', b: '주변 2칸 몬스터도 독 저항 ×0.5 · 체력 +10%' },
+  T: { t: '기록 모드 웨이브 40·70·100…에 보스 대신 등장. 10초마다 4초 동안 껍질 속에 숨어 멈춤: 받는 피해 -90%, 초당 최대 체력 1% 회복', g: '껍질 밖일 때 몰아치기, 강한 한 방', b: '껍질 속일 땐 거의 안 들어감' },
+  Q: { t: '기록 모드 웨이브 50·80·110…에 등장. 4초마다 새끼 4마리를 낳음(체력 절반 이하면 2초마다), 죽으면 새끼 8마리', g: '범위 공격 (포병·불꽃·번개 연쇄)', b: '' },
+  L: { t: '기록 모드 웨이브 60·90·120…에 등장. 방어력 높음. 8초마다 주변 3칸 안 타워 3개를 사슬로 3초 봉인(공격 못 함, 영웅은 1.5초)', g: '사거리 긴 타워로 멀리서, 타워를 흩어서 배치', b: '봉인 범위 안에 몰린 타워' },
   q: { t: '알의 여왕이 낳는 작은 벌레, 빠름', g: '범위 공격', b: '' },
   B: { t: '10웨이브마다 등장, 방어력 8, 초당 체력 0.3% 재생', g: '저격수, 빙결(약점: 둔화 시간 1.5배), 화상, 강한 한 방', b: '독의 최대 체력 비례 피해는 1/3만 들어감, 처형 유물 안 통함' },
 };
@@ -594,7 +643,7 @@ const ELITE = {
 const PIERCE_AR = 5; // 궁수 관통 진화: 적 방어력 -5 (사용자 2026-12-16, 예전엔 완전 무시)
 const SPEC_MAX_H = 4; // 헬: 같은 타워 특화 강화는 한 판에 최대 4번 (기록 모드는 제외)
 const ELITE_HP = 3, ELITE_G = 2;                     // 정예: 체력 ×3, 골드 ×2 (보정 전 기준 ×4)
-const rebalK = k => !(k == 'B' || ET[k].sb || ET[k].bonus || ET[k].sin || k == 'q');
+const rebalK = k => !(k == 'B' || ET[k].sb || ET[k].bonus || ET[k].sin || ET[k].ld || k == 'q');
 const eliteRate = n => n < 5 ? 0 : Math.min(.2, .1 + (n - 5) * .004); // 웨이브 5에 10% → 30에 20%
 const elitePool = () => runHard || (runRec && wave >= 50) ? Object.keys(ELITE) : ['rage', 'shield', 'summon']; // 일반 3종 / 헬·기록 50웨이브부터 6종
 const WMODS = {
@@ -767,7 +816,7 @@ const Store = {
 
 // 웨이브와 웨이브 사이의 상태를 저장 (이어하기는 다음 웨이브 시작 전부터)
 function snapRun() {
-  if (!runLive || over) return;
+  if (!runLive || over || runTut) return; // 튜토리얼 판은 저장 안 함 (끄면 처음부터)
   savedRun = {
     wave, gold, lives, axes, rerolls, B, picks, rel, rs, map: mapId, asc: runAsc, nm: nmod, cmd: runCmd, noc: runNoCmd, hard: runHard, rec: runRec,
     towers: towers.map(t => ({ x: t.x, y: t.y, k: t.k, lv: t.lv, paid: t.paid, tm: tmOf(t), br: t.br || null, rd: Math.round(t.rd || 0), ...(t.fe ? { fe: t.fe } : {}) })),
@@ -949,6 +998,7 @@ function uc(t) {
      B.disc * (rel.upd ? .7 : 1) * (runCmd == 'eng' ? .75 : 1));
 }
 function upgrade(t) {
+  if (!t.hero && !tutAllow('up', t.x, t.y)) return false;
   const c = uc(t);
   if (t.hero) { // 영웅 레벨은 연구소. 판 안에서는 기록 모드만 골드로 '+1, +2…' 강화
     if (!runRec || gold < c) return false;
@@ -960,6 +1010,7 @@ function upgrade(t) {
   burst(t.x + .5, t.y + .3, '#ffd23f', 6); shots.push({ ring: [t.x + .5, t.y + .5, .7], t: .35, max: .35, col: '#ffd23f' }); // 레벨업 반짝임
   recalcSyn();
   if (t.lv == 3 && !t.br && !t.fe && EVO[t.k]) evoOffer(t); // 조합 타워는 진화 없음
+  tutDo('up', t);
   return true;
 }
 
@@ -967,7 +1018,7 @@ function upgrade(t) {
 function evoOffer(t) {
   const E = EVO[t.k];
   offer('<b>' + short(t.k) + ' 타워 진화!</b><br><small>Lv3이 되어 갈래를 하나 고를 수 있어요 (되돌릴 수 없음)</small>',
-    ['A', 'B'].map(b => ({ lab: (b == 'A' ? '🔷 ' : '🔶 ') + E[b].n + ' — ' + E[b].d, f: () => { t.br = b; recalcSyn(); say(short(t.k) + ' 타워가 ' + josa(E[b].n, '으로') + ' 진화했어요'); if (selT === t) refreshInfo(t); } })));
+    ['A', 'B'].map(b => ({ lab: (b == 'A' ? '🔷 ' : '🔶 ') + E[b].n + ' — ' + E[b].d, f: () => { t.br = b; recalcSyn(); say(short(t.k) + ' 타워가 ' + josa(E[b].n, '으로') + ' 진화했어요'); if (selT === t) refreshInfo(t); tutDo('evo'); } })));
 }
 // ===== 04_run.js : 판 시작, 화면 UI, 선택창, 설치·입력 =====
 
@@ -1072,7 +1123,7 @@ function hudItems() {
   const items = [];
   if (runHard) items.push(['😈', '헬', 2]);
   if (runAsc && !runRec) items.push(['스테이지', runAsc, 2]); // 기록 모드는 늘 최고 난이도 규칙이라 표시 안 함
-  items.push(['웨이브', runRec ? '♾' + wave : wave + '/30', 5], ['골드', gold, 5], ['생명', lives, 2], ['남은 적', q.length + enemies.length, 3],
+  items.push(['웨이브', runRec ? '♾' + wave : wave + '/' + (runTut ? TUT_END : 30), 5], ['골드', gold, 5], ['생명', lives, 2], ['남은 적', q.length + enemies.length, 3],
              ['⛏', axes, 2], last);
   return items;
 }
@@ -1082,11 +1133,12 @@ function hudHtml() {
 }
 
 // 새 판 시작 (resume=true면 저장된 판 이어하기)
-function init(resume, rec, mid) {
+function init(resume, rec, mid, tutRun) {
   if (infoPop) popClose();
-  onTitle = false; runLive = true; runHard = !!meta.hard && hardOK(); runRec = !!rec;
+  runTut = !!tutRun && !resume; // 튜토리얼 판 (33_tut.js)
+  onTitle = false; runLive = true; runHard = !!meta.hard && hardOK() && !runTut; runRec = !!rec;
   loadMap(resume && savedRun ? savedRun.map : rec ? mid : null); // 기록 모드만 맵, 일반·헬은 기본 맵
-  runAsc = runRec ? ASC_MAX : Math.min(meta[MK('asc')] || 0, meta[MK('ascMax')] || 0); // 기록 모드는 최고 난이도 규칙
+  runAsc = runRec ? ASC_MAX : runTut ? 0 : Math.min(meta[MK('asc')] || 0, meta[MK('ascMax')] || 0); // 기록 모드는 최고 난이도 규칙
   grid = Array.from({ length: R }, () => Array(C).fill(0));
   towers = []; rocks = []; walls = []; enemies = []; shots = []; q = []; qt = 0; veins = new Set(); zones = []; fzPick = null; camReset();
   mine = false; axes = 1 + L('axe'); rerolls = L('reroll');
@@ -1125,7 +1177,8 @@ function init(resume, rec, mid) {
     dist = calc();
     ui();
     say('이어하기: 웨이브 ' + (wave + 1) + ' 시작 전부터');
-  } else {
+  } else if (runTut) tutSetup(); // 튜토리얼: 고정 바위, 사령관·유물 없음
+  else {
     if (runHard) genWalls(3 + runAsc);
     genRocks();
     ui();
@@ -1163,6 +1216,7 @@ function shopTick(rdt) {
 // 상단 정보와 하단 버튼을 상태에 맞게 다시 그린다. 웨이브 사이에는 자동 저장.
 function ui() {
   if (typeof autoBtnSync == 'function') autoBtnSync();
+  if (runTut && typeof tutShow == 'function') setTimeout(tutShow, 0); // 튜토리얼 안내 (단계가 바뀌었을 때만 다시 그림)
   const app = $('app');
   if (app.classList) app.classList.toggle('ti', !!onTitle); // 타이틀에서는 HUD·버튼을 숨기고 데모 장면만
   // 유물(아이콘)·사령관·강화 줄. 내용은 모두 게임 데이터라 그대로 HTML로 넣어도 안전
@@ -1191,6 +1245,7 @@ function ui() {
     x.disabled = !!dis;
     x.onclick = () => { if (endPend) return; fn(); }; // 웨이브 끝 대기 중엔 무시 (진화 창이 보상 창에 덮이던 버그)
     par.appendChild(x);
+    if (runTut) setTimeout(() => { if (typeof tutBtnHi == 'function' && tutBtnHi(x)) x.classList.add('tutHi'); }, 0); // 튜토리얼: 눌러야 할 버튼 반짝임
     return x;
   };
 
@@ -1228,7 +1283,7 @@ function ui() {
     ui();
   }, null, 'axe', '곡괭이 (E): 켜고 바위를 누르면 부숴요 · 꾹 누르면(오른쪽 클릭) 1개를 ' + axeSell() + 'G에 판매 (웨이브 × 15G, 최대 ' + AXE_SELL_MAX + 'G)');
   // 곡괭이 꾹 누르기(0.5초)·오른쪽 클릭 → '1개를 500골드에 팔까요?' (사용자 2026-12-15, 남는 곡괭이 처분)
-  const axSell = () => { if (!axes || over || choosing || endPend) return; axB._held = Date.now(); const pr = axeSell(); askPop('⛏ 곡괭이 판매', '곡괭이 1개를 <b>' + pr + 'G</b>에 팔까요?<br><small>값 = 웨이브 × 15G (최대 ' + AXE_SELL_MAX + 'G) · 남은 곡괭이 ' + axes + '개</small>', '판매 +' + pr + 'G', () => { if (axes > 0) { axes--; gold += pr; sfx('sell'); if (!axes) mine = false; say('곡괭이를 팔았어요 (+' + pr + 'G)'); ui(); } }); };
+  const axSell = () => { if (!axes || over || choosing || endPend) return; axB._held = Date.now(); if (!tutAllow('axesell')) return; const pr = axeSell(); askPop('⛏ 곡괭이 판매', '곡괭이 1개를 <b>' + pr + 'G</b>에 팔까요?<br><small>값 = 웨이브 × 15G (최대 ' + AXE_SELL_MAX + 'G) · 남은 곡괭이 ' + axes + '개</small>', '판매 +' + pr + 'G', () => { if (axes > 0) { axes--; gold += pr; sfx('sell'); if (!axes) mine = false; say('곡괭이를 팔았어요 (+' + pr + 'G)'); ui(); tutDo('axesell'); } }); };
   axB.onpointerdown = () => { clearTimeout(axB._t); axB._t = setTimeout(axSell, 500); };
   axB.onpointerup = axB.onpointerleave = axB.onpointercancel = () => clearTimeout(axB._t);
   axB.oncontextmenu = ev => { if (ev && ev.preventDefault) ev.preventDefault(); clearTimeout(axB._t); axSell(); };
@@ -1247,7 +1302,7 @@ function ui() {
   const upHtml = isH ? (runRec ? '강화 +' + ((hero.plus || 0) + 1) + '<small>' + fmtN(uc(hero)) + 'G</small>' : '영웅 레벨<small>연구소에서</small>')
                : hasT ? (selT.lv >= lvCap() ? '최대 레벨<small>★MAX</small>' : '레벨업<small>' + uc(selT) + 'G</small>')
                       : '레벨업<small>타워 선택</small>';
-  mk(ct, upHtml, false, !hasT || (isH ? !runRec : selT.lv >= lvCap()), () => { if (upgrade(selT)) refreshInfo(selT); else say('골드가 부족해요'); }, null, 'up', '레벨업 (U): 선택한 타워');
+  mk(ct, upHtml, false, !hasT || (isH ? !runRec : selT.lv >= lvCap()), () => { if (upgrade(selT)) refreshInfo(selT); else if (!tutBlocked()) say('골드가 부족해요'); }, null, 'up', '레벨업 (U): 선택한 타워');
   mk(ct, over ? '타이틀로' : (running ? '진행 중…' : '웨이브 ' + (wave + 1) + '<small>' + (autoCd > 0 ? '⏩ ' + Math.ceil(autoCd) + '초 뒤 시작' : '시작 ▶') + '</small>'), false, running && !over,
      () => over ? title() : start(), 'wide', over ? null : 'wave', '웨이브 시작 (Space)');
 
@@ -1256,6 +1311,7 @@ function ui() {
 
 // 타워 설치. 바위·출발/도착 칸·금지 구역·길 완전 차단은 거부.
 function place(x, y) {
+  if (!tutAllow('place', x, y, sel)) return;
   if (grid[y][x] == 2) return say('바위가 있어요. 곡괭이로 부술 수 있어요');
   if (grid[y][x] == 3) return say('벽돌은 부술 수도, 지을 수도 없어요');
   if (grid[y][x] || isSpawn(x, y) || isGoal(x, y)) return;
@@ -1285,7 +1341,7 @@ function place(x, y) {
     if (neighbors(u).some(v => v.k == k2) && !seen.has(SYN[u.k][k2].n)) { seen.add(SYN[u.k][k2].n); gained.push(SYN[u.k][k2].n + ': ' + SYN[u.k][k2].d); }
   if (gained.length) say('✨ ' + gained.join(' / '));
   ui();
-  tut('placed');
+  tutDo('place');
 }
 
 // ----- 입력: 짧게 누르기 = 설치/판매/곡괭이, 0.45초 꾹 누르기 = 타워 정보 -----
@@ -1354,6 +1410,7 @@ function act(x, y) {
   if (mine) {
     if (grid[y][x] == 3) { say('벽돌은 곡괭이로 부술 수 없어요'); return; }
     if (grid[y][x] == 2 && axes > 0) {
+      if (!tutAllow('mine', x, y)) return;
       axes--;
       const gg = breakRock(x, y);
       sfx('rock'); if (gg) sfx('coin');
@@ -1361,12 +1418,13 @@ function act(x, y) {
       mine = axes > 0 && mine;
       say('바위를 부쉈어요' + (gg ? ' - 보물 ' + gg + 'G 발견!' : '') + ' (남은 곡괭이 ' + axes + ')');
       if (!axes) mine = false;
-      ui();
+      ui(); tutDo('mine');
     } else say('바위를 눌러주세요');
     return;
   }
   if (sell) {
     if (heroAt(x, y)) return say('영웅은 판매할 수 없어요');
+    if (i >= 0 && !tutAllow('sell', x, y)) return;
     if (i >= 0) { // 실수로 파는 일이 없게 확인 창 (사용자 2026-12-15)
       const t = towers[i];
       askPop('판매', '<b>' + (t.fe ? fzName(t) : t.br ? EVO[t.k][t.br].n : short(t.k)) + ' Lv' + t.lv + '</b>을(를) <b>' + Math.floor(t.paid * refundRate()) + 'G</b>에 팔까요?', '판매', () => sellTower(t));
@@ -1545,9 +1603,7 @@ function runStatHtml() {
 }
 
 // 웨이브 n의 적 구성 {종류: 수}. 미리보기와 실제 생성이 같은 함수를 쓴다.
-// 기록 모드 테마 웨이브 (3안, 사용자 2026-12-15): 한 종류가 절반쯤. 웨이브 번호로 정해서 미리보기와 같음
-const THEME_K = ['a', 't', 'f', 'w', 's', 'c', 'i', 'r'];
-const waveTheme = n => runRec && n > 30 && n % 5 == 3 && n % 10 ? THEME_K[(n * 7 + 3) % THEME_K.length] : null;
+// 저항 웨이브 (사용자 2026-12-16, 기록 모드 옛 테마 웨이브(33·38·43…)를 대체): 3웨이브마다, 그 속성 저항 몬스터 2종이 절반 + 리더. 규칙은 01_config resTheme
 function waveComp(n) {
   const c = { n: 4 + Math.floor(n * 1.5) };
   if (n >= 3) c.f = Math.floor(n * .8);
@@ -1562,11 +1618,13 @@ function waveComp(n) {
   const zf = zigMul(zigStage(n)).fly; // ㄹ자 맵: 비행 적 단계별 증가
   if (zf > 1) for (const k in c) if (ET[k].fly && k != 'B') c[k] = Math.round(c[k] * zf);
   for (const k in c) if (k != 'B' && c[k]) c[k] = Math.max(1, Math.round(c[k] * REBAL.n)); // 리밸런싱: 마리 수 절반
-  const th = waveTheme(n);
-  if (th) { // 테마: 전체 수는 거의 그대로, 그 종류가 절반 (나머지는 절반으로 줄임)
-    let tot = 0; for (const k in c) if (k != 'B') tot += c[k];
-    for (const k in c) if (k != 'B' && k != th) c[k] = Math.round(c[k] * .5);
-    c[th] = Math.max(c[th] || 0, Math.round(tot * .5));
+  const th = resTheme(n);
+  if (th) { // 저항 웨이브: 전체 수는 거의 그대로, 저항 몬스터 2종이 절반 (나머지는 절반으로 줄임)
+    const ks = RES_MON[th]; let tot = 0; for (const k in c) if (k != 'B') tot += c[k];
+    for (const k in c) if (k != 'B' && !ks.includes(k)) c[k] = Math.round(c[k] * .5);
+    const half = Math.max(2, Math.round(tot * .5)), a = Math.ceil(half / 2);
+    c[ks[0]] = Math.max(c[ks[0]] || 0, a); c[ks[1]] = Math.max(c[ks[1]] || 0, half - a);
+    c[LEAD_K[th]] = leadN(n);
   }
   for (const k in c) if (!c[k]) delete c[k];
   for (const k of sinList(n)) c[k] = (c[k] || 0) + 1; // 사신 (헬·기록 웨이브 15·25·35…)
@@ -1579,10 +1637,10 @@ function previewHtml(n) {
   const c = waveComp(n);
   const wk = {}; for (const k in c) if (MON_EL[k]) wk[MON_EL[k].w] = (wk[MON_EL[k].w] || 0) + c[k]; // 속성 약점: 가장 많은 것
   const wTop = Object.keys(wk).sort((a, b) => wk[b] - wk[a])[0];
-  const th = waveTheme(n);
-  const er = eliteRate(n), parts0 = (th ? ['<span class="pv mod" style="border-color:#ff9a3a;color:#ff9a3a">🎯 테마: ' + ET[th].n + ' 대부분</span>'] : []).concat(wTop ? ['<span class="pv" style="color:#ffc890">약점 ' + EL_ICO[wTop] + EL_NM[wTop] + ' ' + wk[wTop] + '마리</span>'] : []).concat(er ? ['<span class="pv" title="' + elitePool().map(a => ELITE[a].n).join('·') + '">👑 정예 ' + Math.round(er * 100) + '%</span>'] : []);
+  const th = resTheme(n);
+  const er = eliteRate(n), parts0 = (th ? ['<span class="pv mod" style="border-color:#ff9a3a;color:#ff9a3a">' + LEAD_ICO[th] + ' ' + LEAD_NM[th] + ' 저항 웨이브: 절반이 ' + RES_MON[th].map(k => ET[k].n).join('·') + '</span>'] : []).concat(wTop ? ['<span class="pv" style="color:#ffc890">약점 ' + EL_ICO[wTop] + EL_NM[wTop] + ' ' + wk[wTop] + '마리</span>'] : []).concat(er ? ['<span class="pv" title="' + elitePool().map(a => ELITE[a].n).join('·') + '">👑 정예 ' + Math.round(er * 100) + '%</span>'] : []);
   const parts = Object.keys(c).map(k =>
-    '<span class="pv' + (k == 'B' || ET[k].sin ? ' boss' : '') + '"' + (ET[k].sin ? ' title="' + SIN_INFO[k].im + ' · ' + SIN_INFO[k].sk + ': ' + SIN_INFO[k].d + '"' : '') + '><i style="background:' + ET[k].col + '"></i>' + (ET[k].sin ? SIN_INFO[k].ic + ' ' : '') + ET[k].n + ' ' + c[k] + '</span>');
+    '<span class="pv' + (k == 'B' || ET[k].sin ? ' boss' : '') + '"' + (ET[k].sin ? ' title="' + SIN_INFO[k].im + ' · ' + SIN_INFO[k].sk + ': ' + SIN_INFO[k].d + '"' : '') + '><i style="background:' + ET[k].col + '"></i>' + (ET[k].sin ? SIN_INFO[k].ic + ' ' : ET[k].ld ? '👑' + LEAD_ICO[ET[k].ld] + ' ' : '') + ET[k].n + ' ' + c[k] + (ET[k].sin ? ' · <b>' + SIN_INFO[k].im.split(':')[0] + '</b>' : ET[k].ld ? ' · <b>' + LEAD_NM[ET[k].ld] + ' 저항 리더</b>' : '') + '</span>');
   const m = n == wave + 1 && nmod ? WMODS[nmod] : null;
   const zs = zigStage(n), zm = zs ? zigMul(zs) : null; // ㄹ자 맵 단계
   return '<b>다음 웨이브 ' + n + '</b> ' + (zm ? '<span class="pv mod" style="border-color:#9a7bd5;color:#9a7bd5">〰 협곡 바람 ' + zs + '단계: 비행 ×' + zm.fly.toFixed(1) + '·체력 +' + Math.round((zm.hp - 1) * 100) + '%·이동 +' + Math.round((zm.sp - 1) * 100) + '%</span>' : '') + (m ? '<span class="pv mod" style="border-color:' + m.col + ';color:' + m.col + '">⚡ ' + m.n + ': ' + m.d + '</span>' : '') + parts.join('') + parts0.join('');
@@ -1590,9 +1648,11 @@ function previewHtml(n) {
 
 function start() {
   if (running || over || choosing || endPend) return;
+  if (!tutAllow('start')) return;
   autoCd = 0;
   const quick = !autoGo && prepT < QUICK_T; prepT = 0;
   wave++;
+  tutDo('start');
   const qb = quick ? wave * 10 : 0; if (qb) gold += qb; // 빠른 시작 보너스
   const n = wave, l = [], c = waveComp(n);
   wmod = nmod; nmod = null;
@@ -1608,7 +1668,7 @@ function start() {
     if (Math.random() < 1 - Math.pow(1 - .0006, l.length)) bonusQ.push('G');
     if (Math.random() < .003) bonusQ.push('D');
   }
-  if (n % 10) showBanner('웨이브 ' + n + (waveTheme(n) ? ' · 🎯 ' + ET[waveTheme(n)].n + ' 테마' : '') + (wmod ? ' · ' + WMODS[wmod].n : ''), '#ffffff', meta.opt && meta.opt.auto ? .8 : 1.4); // 보스 웨이브는 '보스 등장' 글자
+  if (n % 10) showBanner('웨이브 ' + n + (resTheme(n) ? ' · ' + LEAD_ICO[resTheme(n)] + ' ' + LEAD_NM[resTheme(n)] + ' 저항' : '') + (wmod ? ' · ' + WMODS[wmod].n : ''), '#ffffff', meta.opt && meta.opt.auto ? .8 : 1.4); // 보스 웨이브는 '보스 등장' 글자
   sfx('wave');
   ws = { t: 0, by: {}, leak: 0 };
   for (const t of towers) { t.wd = 0; t.roar = 0; t.rain = 0; }
@@ -1621,6 +1681,7 @@ function start() {
     16: ' - 유령 등장 (빙결 타워 사거리 안이거나 둔화돼야 보이고 공격 가능)',
   }[n];
   if (sinN(n)) note = (note || '') + ' - ⚠ 사신 ' + sinN(n) + '마리 (놓치면 생명 3)';
+  if (resTheme(n)) note = (note || '') + ' - ' + LEAD_ICO[resTheme(n)] + ' ' + LEAD_NM[resTheme(n)] + ' 저항 웨이브';
   say((qb ? '⚡ 빠른 시작 +' + qb + 'G · ' : '') + '웨이브 ' + wave + (n % 10 == 0 ? ' 시작 - 보스 등장!' : ' 시작') + (wmod ? ' [⚡' + WMODS[wmod].n + ': ' + WMODS[wmod].d + ']' : '') + (note || ''));
   if (qb && typeof floatTxt == 'function') floatTxt(C / 2, 1.2, '⚡ 빠른 시작 +' + qb + 'G', '#ffd23f', 22);
   if (n == 3) tut('wave3');
@@ -1636,7 +1697,7 @@ function endWave() {
   if (rocks.length && Math.random() < (rel.miner ? .4 : .2)) { axes++; axeMsg = '곡괭이 획득! '; } // 남은 바위가 없으면 안 나옴
   if (rel.int) gold += Math.min(50 + wave * 15, Math.floor(gold * .2)); // 이자: 20%, 상한 50+웨이브×15
   if (rel.miner && Math.random() < .25) minerRock(); // 광부: 빈칸에 바위가 가끔 새로 생김
-  if (wave >= 30 && !runRec) { finishRun(true); return; } // 기록 모드는 끝없이 계속
+  if (wave >= (runTut ? TUT_END : 30) && !runRec) { finishRun(true); return; } // 기록 모드는 끝없이 계속, 튜토리얼 판은 15
   sfx('clear');
 
   const buff = () => {
@@ -1644,7 +1705,7 @@ function endWave() {
     const cands = shuf(POOL.filter(p => (!p.t || unlocked(p.t)) && (!p.ok || p.ok()) && !(runHard && !runRec && p.t && (picks[p.k] || 0) >= SPEC_MAX_H))).slice(0, (runCmd == 'strat' ? 4 : 3) + L('pick4')).map(p => {
       const c = picks[p.k] || 0;
       const ic = p.t && typeof towerIcon == 'function' ? (towerIcon(p.t).match(/src="([^"]+)"/) || [])[1] : null; // 타워 특화: 카드에 타워 그림 (사용자 2026-12-15)
-      return { lab: p.lab(c), img: ic || undefined, f: () => { p.f(c); picks[p.k] = c + 1; say(axeMsg + '다음 웨이브를 준비하세요'); tut('waveEnd'); autoWave(); } };
+      return { lab: p.lab(c), img: ic || undefined, f: () => { p.f(c); picks[p.k] = c + 1; say(axeMsg + '다음 웨이브를 준비하세요'); tut('waveEnd'); tutDo('pick'); autoWave(); } };
     });
     if (rerolls > 0) cands.push({ lab: '🎲 다시 뽑기 (남은 ' + rerolls + '회)', f: () => { rerolls--; buff(); } });
     offer(dpsHtml() + '웨이브 ' + wave + ' 클리어! 강화를 고르세요<br><small>같은 강화는 고를수록 효과가 20%씩 줄어요' + (runRec ? ' (기록 모드는 공격력 5%·공속 4%·특화 9% 아래로 안 줄어요)' : '') + ' · 모든 강화는 지금 능력치에 곱해져서 적힌 %가 그대로 늘어나요</small>' +
@@ -1672,6 +1733,7 @@ const TUT = [
 ];
 function tipHide() { $('tip').style.display = 'none'; }
 function tut(ev) {
+  return; // v0.88: 안내문 튜토리얼은 튜토리얼 판(33_tut.js)으로 바뀜
   const i = meta.tut || 0;
   if (i >= TUT.length || TUT[i].on != ev) return;
   meta.tut = i;
@@ -1688,6 +1750,7 @@ function earnOf(clear) { return Math.floor((wave * 4 + Math.floor(gold / 40) + (
 
 function finishRun(clear) {
   wmod = null; nmod = null;
+  if (runTut) return tutFinish(clear); // 튜토리얼 판: 기록·해금·업적 없이 따로 정산
   sfx(clear ? 'win' : 'lose');
   over = true; runLive = false;
   const e = earnOf(clear);
@@ -1784,7 +1847,7 @@ function title() {
     '<div class="chips">' + chip('✦', meta.ess, '정수') + chip('🏁', meta.clears + (meta.clearsH || 0), '클리어') + chip('🔥', meta[kM] || 0, (hard ? '헬 ' : '') + '해금 스테이지') + chip('🏆', achCount() + '/' + ACH.length, '업적') + '</div>';
   const items = [];
   if (savedRun) items.push({ lab: '▶ 이어하기 (웨이브 ' + (savedRun.wave + 1) + '부터)', cls: 'big go', f: () => init(true) });
-  items.push({ lab: savedRun ? '새 게임 (진행 중인 판 삭제)' : '새 게임', cls: savedRun ? 'big' : 'big go', f: () => confirmNew(() => { savedRun = null; Store.write(); init(); }) });
+  items.push({ lab: tutNeed() ? '▶ 시작하기 (튜토리얼)' : savedRun ? '새 게임 (진행 중인 판 삭제)' : '새 게임', cls: savedRun ? 'big' : 'big go', f: () => confirmNew(() => { savedRun = null; Store.write(); tutNeed() ? init(false, false, null, true) : init(); }) }); // 처음이면 튜토리얼 판
   if (meta[MK('recU', hard)]) items.push({ lab: '♾ ' + (hard ? '헬 ' : '') + '기록 모드 (최고 웨이브 ' + (meta[MK('rec', hard)] || 0) + ')', cls: 'big rec', f: () => confirmNew(() => mapSelect(id => { savedRun = null; Store.write(); init(false, true, id); })) });
   items.push({
     lab: hard ? '😈 모드: 헬' : hardOK() ? '🛡 모드: 일반' : '🔒 헬 모드 (일반 스테이지 ' + HARD_AT + ' 해금 시)', cls: 'seg' + (hard ? ' hard' : ''), dis: !hardOK(),
@@ -1850,7 +1913,7 @@ function settings(back) {
     { lab: '💥 데미지 숫자: ' + DM[o.dmg], cls: 'opt', f: () => { o.dmg = nx[o.dmg]; Store.write(); re(); } },
     { lab: '📳 보스 도착 흔들림: ' + (o.shake ? '켬' : '끔'), cls: 'opt', f: () => { o.shake = !o.shake; Store.write(); re(); } },
     ...(meta.autoW ? [{ lab: '⏩ 자동 웨이브: ' + (o.auto ? '켬' : '끔'), cls: 'opt', f: () => { o.auto = !o.auto; Store.write(); re(); } }] : []),
-    { lab: '📘 튜토리얼 다시 보기', cls: 'opt', dis: !((meta.tut || 0) > TUT.length), f: () => { meta.tut = 0; Store.write(); re(); } },
+    { lab: '📘 튜토리얼 다시 보기 (15웨이브 연습 판)', cls: 'opt', f: () => confirmNew(() => { savedRun = null; Store.write(); init(false, false, null, true); }) }, // 언제든 (사용자 2026-12-17)
     { lab: '🗑 기록 전부 지우기', cls: 'opt danger', f: () => resetAsk(back) },
     { lab: '← 돌아가기', f: back },
   ]);
@@ -1899,15 +1962,15 @@ function guide(tab, back) {
     if (nxt.s) nxt.m = 1;
     const first = k => { for (let n = 1; n <= 30; n++) if (waveComp(n)[k]) return n; return k == 'm' ? first('s') : 0; };
     h += '<div class="gnote">' + (runLive ? '이번 판에서 만난 몬스터는 밝게 보이고, 다음 웨이브에 나올 몬스터에는 <b>다음</b> 표시가 붙어요.' : '게임 중에 열면 이번 판에서 만난 몬스터가 표시돼요.') + '</div>';
-    for (const k of ['n', 'f', 't', 'a', 'r', 'w', 's', 'm', 'c', 'i', 'B', 'T', 'Q', 'q', 'L', 'G', 'D', 'H', 'Y', 'J', 'M']) {
-      const SPC = ['T', 'Q', 'q', 'L', 'G', 'D', 'H', 'Y', 'J', 'M'].includes(k);
+    for (const k of ['n', 'f', 't', 'a', 'r', 'w', 's', 'm', 'c', 'i', 'B', 'S', 'F', 'I', 'K', 'P', 'T', 'Q', 'q', 'L', 'G', 'D', 'H', 'Y', 'J', 'M']) {
+      const SPC = ['T', 'Q', 'q', 'L', 'G', 'D', 'H', 'Y', 'J', 'M', 'S', 'F', 'I', 'K', 'P'].includes(k);
       if (SPC && !isSeen(k)) { // 아직 못 만난 특수 몬스터: 실루엣 + ???
-        h += '<div class="gc dim"><div class="gt">' + img(sp && sp.mon[k] && sp.mon[k][0].base, 'mon sil') + '<b>???</b></div><div class="gb"><div>아직 만나지 못했어요</div><small>' + (ET[k].bonus ? '기록 모드 보너스 타임에 아주 드물게 나타나요' : ET[k].sin ? '헬·기록 모드 웨이브 15·25·35…에 나타나요' : '기록 모드 웨이브 40 이후 보스 웨이브에 나타나요') + '</small></div></div>';
+        h += '<div class="gc dim"><div class="gt">' + img(sp && sp.mon[k] && sp.mon[k][0].base, 'mon sil') + '<b>???</b></div><div class="gb"><div>아직 만나지 못했어요</div><small>' + (ET[k].bonus ? '기록 모드 보너스 타임에 아주 드물게 나타나요' : ET[k].sin ? '헬·기록 모드 웨이브 15·25·35…에 나타나요' : ET[k].ld ? LEAD_ICO[ET[k].ld] + ' ' + LEAD_NM[ET[k].ld] + ' 저항 웨이브(3웨이브마다 순환, 노말 2단계부터·헬·기록)에 나타나요' : '기록 모드 웨이브 40 이후 보스 웨이브에 나타나요') + '</small></div></div>';
         continue;
       }
       const E = ET[k], I = MON_INFO[k], seen = SPC || !runLive || met.has(k);
       h += '<div class="gc' + (seen ? '' : ' dim') + '"><div class="gt">' + img(sp && sp.mon[k] && sp.mon[k][0].base, 'mon') + '<b>' + E.n + '</b><small class="tag">' + E.tag + '</small>' + (runLive && nxt[k] ? '<em class="nx">다음</em>' : '') + '</div><div class="gb">' + (E.full ? '<b>' + E.full + '</b>' : '') +
-        '<small>체력 ' + E.hp + ' · 속도 ' + E.sp + ' · 방어 ' + E.ar + ' · ' + (E.bonus ? '기록 모드 보너스 타임' + (k == 'G' ? ' · 처치 ' + (meta.gob || 0) : ' · 처치 ' + (meta.drg || 0) + ' · 전설 버프 ' + Object.keys(meta.leg || {}).length + '/3') : E.sin ? '헬·기록 웨이브 15·25·35… · 놓치면 생명 3' : E.sb ? '기록 모드 특수 보스 · 처치 ' + ((meta.sbk || {})[k] || 0) + ' · 처치 보상 ✦500' : k == 'q' ? '모르가가 낳음' : '웨이브 ' + first(k) + '부터') + '</small>' +
+        '<small>체력 ' + E.hp + ' · 속도 ' + E.sp + ' · 방어 ' + E.ar + ' · ' + (E.bonus ? '기록 모드 보너스 타임' + (k == 'G' ? ' · 처치 ' + (meta.gob || 0) : ' · 처치 ' + (meta.drg || 0) + ' · 전설 버프 ' + Object.keys(meta.leg || {}).length + '/3') : E.sin ? '헬·기록 웨이브 15·25·35… · 놓치면 생명 3' : E.ld ? LEAD_NM[E.ld] + ' 저항 웨이브 리더 · 놓치면 생명 2' : E.sb ? '기록 모드 특수 보스 · 처치 ' + ((meta.sbk || {})[k] || 0) + ' · 처치 보상 ✦500' : k == 'q' ? '모르가가 낳음' : '웨이브 ' + first(k) + '부터') + '</small>' +
         (MON_EL[k] ? '<div style="color:#ffc890">' + elTxt(k) + '</div>' : '') + '<div>' + I.t + '</div>' +
         (E.bonus ? '<div class="ok">🎁 ' + I.g + '</div>' : '') + (I.b ? '<div class="no">🚫 ' + I.b + '</div>' : '') + '</div></div>'; // 추천(👍) 줄은 상성과 헷갈려서 뺌 (사용자 2026-12-15). 보너스 몬스터 보상만 🎁
     }
@@ -2081,8 +2144,8 @@ function addBurnStack(e, t, bd, dur) {
 // 빙결 정지: 이미 얼어 있는 적이 다시 얼면 '파쇄' (최대 체력 2%, 보스 0.5%, 방어 무시). 광폭화한 적은 안 얼음
 function freezeHit(e, t, dur) {
   if (e.rage || e.el == 'imm' || ET[e.k].bonus == 2 || e.k == 'M') return;
-  if (e.frz > 0) { const v = e.max * (isBoss(e) ? .005 : .02) * (e.shell > 0 ? .2 : 1) * sinMul(e, 'shat'); e.hp -= v; e.acc = (e.acc || 0) + v; addDmg('frost', v, t, e); e.shat = .25; }
-  e.frz = Math.max(e.frz || 0, dur);
+  if (e.frz > 0) { const v = e.max * (isBoss(e) ? .005 : .02) * (e.shell > 0 ? SHELL_M : 1) * sinMul(e, 'shat'); e.hp -= v; e.acc = (e.acc || 0) + v; addDmg('frost', v, t, e); e.shat = .25; }
+  e.frz = Math.max(e.frz || 0, dur * (ET[e.k].ld == 'frost' ? .25 : 1)); // 서리 정령: 빙결 1/4
 }
 
 // 출혈: 기사 Lv5·톱날 함정·검성이 공유. 맞을 때마다 1중첩(최대 5, 가득 차면 가장 짧게 남은 것을 새것으로),
@@ -2150,8 +2213,8 @@ function sinRevive(e) {
 }
 // 사신에게 막힌 공격: '면역' 글자 (0.8초에 한 번)
 function sinImmTxt(e) { if (!(e.imT > 0)) { e.imT = .8; floatTxt(e.x, e.y - .6, '면역', '#c8ccd8', 12); } }
-// 지속 피해 배율: 거북 껍질 -80%, 흡수 정예 -50%
-const dotMul = e => (e.shell > 0 ? .2 : 1) * (e.el == 'abs' ? .5 : 1);
+// 지속 피해 배율: 거북 껍질 -90%, 흡수 정예 -50%
+const dotMul = e => (e.shell > 0 ? SHELL_M : 1) * (e.el == 'abs' ? .5 : 1);
 // 방패 정예: 직접 공격 한 번을 막음 (막았으면 true)
 function eliteBlock(e) {
   if (!(e.esh > 0)) return false;
@@ -2161,8 +2224,8 @@ function eliteBlock(e) {
 }
 
 // 놓쳤을 때 잃는 생명 (보스 5·철벽 3, 사신 3, 정예 2, 나머지 1. 헬 15단계는 2배)
-const leakCost = e => (isBigBoss(e.k) ? (rel.wall ? 3 : 5) : ET[e.k].sin ? 3 : e.el ? 2 : 1) * (ascR(15) ? 2 : 1);
-function leakTxt(e) { if (!isBigBoss(e.k) && (e.el || ET[e.k].sin)) floatTxt(e.x, e.y - .5, (ET[e.k].sin ? SIN_INFO[e.k].ic : '👑') + ' 생명 -' + leakCost(e), '#ff5a5a', 18); }
+const leakCost = e => (isBigBoss(e.k) ? (rel.wall ? 3 : 5) : ET[e.k].sin ? 3 : e.el || ET[e.k].ld ? 2 : 1) * (ascR(15) ? 2 : 1); // 리더 2
+function leakTxt(e) { if (!isBigBoss(e.k) && (e.el || ET[e.k].sin || ET[e.k].ld)) floatTxt(e.x, e.y - .5, (ET[e.k].sin ? SIN_INFO[e.k].ic : '👑') + ' 생명 -' + leakCost(e), '#ff5a5a', 18); }
 function step(dt) {
   if (!running) return;
 
@@ -2186,6 +2249,7 @@ function step(dt) {
     portalPuff(sp0);
     if (k == 'B') { showBanner('⚠ 보스 등장'); sfx('boss'); }
     if (ET[k].sb) { const nw = seen(k); showIntro(k, '⚠ ' + ET[k].full + ' 출현!', SB_SUB[k] + (nw ? ' · 📖 도감 등록' : ''), '#ff5a3a', 'boss'); }
+    if (ET[k].ld) { const nw = seen(k); if (nw) showIntro(k, '👑 ' + ET[k].n + ' 등장!', LEAD_INFO[k] + ' · 📖 도감 등록', ET[k].col, 'boss'); else floatTxt(ne.x, ne.y - .7, '👑' + LEAD_ICO[ET[k].ld] + ' ' + ET[k].n, ET[k].col, 15); }
     if (ET[k].sin) { // 사신: 웨이브의 첫 사신은 등장 카드, 나머지는 글자만
       const nw = seen(k), I = SIN_INFO[k]; ne.sc = 1 + Math.random() * 2; // 스킬 첫 발동 1~3초 뒤
       if (!ws.sinI) { ws.sinI = 1; showIntro(k, '⚠ ' + I.ic + ' ' + ET[k].full + ' 출현!', I.im.split(':')[0] + ' · ' + I.sk + ': ' + I.d + (nw ? ' · 📖 도감 등록' : ''), ET[k].col, 'boss'); }
@@ -2197,11 +2261,14 @@ function step(dt) {
   // 적 상태이상·이동
   const cmdE = enemies.filter(o => o.el == 'cmd' && !o.dead); // 지휘 정예: 주변 2칸 방어 +4
   const grdE = enemies.filter(o => o.k == 'M' && !o.dead); // 현무 수호: 주변 2칸 다른 몬스터 받는 피해 -30%
+  const ldE = enemies.filter(o => ET[o.k].ld && !o.dead && !(o.born > 0)); // 리더 오라: 주변 2칸 같은 속성 저항 ×0.5 + 체력 +10% (처음 한 번)
   sinSkills(dt);
   for (const e of enemies) {
     e.arC = cmdE.length && cmdE.some(o => o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= 2) ? 4 : 0; // 지휘 오라 (방어력에 더함)
     e.grd = grdE.length && grdE.some(o => o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= 2) ? 1 : 0;
     if (e.k == 'M') sinClear(e); // 현무: 상태이상 면역
+    { let la = 0; if (ldE.length && !ET[e.k].ld) for (const o of ldE) if (Math.hypot(o.x - e.x, o.y - e.y) <= 2) { la = ET[o.k].ld; break; }
+      e.ldA = la; if (la && !e.ldH) { e.ldH = 1; e.max *= 1.1; e.hp *= 1.1; } }
     if (e.hst > 0) e.hst -= dt; // 주작 부활 버프
     if (e.imT > 0) e.imT -= dt; if (e.revF > 0) e.revF -= dt;
     e.slow = Math.max(0, e.slow - dt);
@@ -2321,7 +2388,7 @@ function step(dt) {
       const sm = sinMul(e, t); if (!sm) { sinImmTxt(e); return; } x *= sm; // 사신 면역·현무 수호
       if (eliteBlock(e)) return; // 방패 정예
       const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0) - (t.k == 'arrow' && br(t, 'B') ? PIERCE_AR : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반. 궁수 관통: 방어력 -5 (예전엔 완전 무시, 사용자 2026-12-16)
-      const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? .2 : 1); // 방어력: 피해에서 빼되 최소 10%는 들어감. 거북 껍질 -80%
+      const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? SHELL_M : 1); // 방어력: 피해에서 빼되 최소 10%는 들어감. 거북 껍질 -90%
       e.hitT = .09; // 피격 번쩍임
       e.hp -= dealt;
       e.acc = (e.acc || 0) + dealt;
@@ -2390,9 +2457,10 @@ function step(dt) {
       }
     } else if (t.k == 'frost') {
       dmg(tg, d);
-      tg.slow = (2 + .2 * spL('frost') + (B.slT || 0)) * (MON_EL[tg.k] ? (MON_EL[tg.k].w == 'frost' ? 1.5 : MON_EL[tg.k].r == 'frost' ? .5 : 1) : 1); // 빙결 전문화·둔화 강화: 둔화 시간 (약점 1.5배·저항 절반)
+      const frR = frostRes(tg); // 빙결 저항: 시간·세기 절반 (리더 오라 포함, 서리 정령 1/4)
+      tg.slow = (2 + .2 * spL('frost') + (B.slT || 0)) * (MON_EL[tg.k] && MON_EL[tg.k].w == 'frost' ? 1.5 : frR); // 빙결 전문화·둔화 강화: 둔화 시간 (약점 1.5배)
       if (hasFx(t, 'corr')) { tg.cor = SAGE() ? 5 : 3; tg.corV = SAGE() ? 5 : 3; } // 현자: 5초·방어 -5
-      tg.sm = Math.min(tg.slow > 0 && tg.sm ? tg.sm : 1, Math.max(.2, (br(t, 'A') ? .4 : .6) - .02 * spL('frost'))); // 둔화 세기 40% (혹한 60%, 전문화 +2%/Lv, 최대 80%) (2026-12-15 하향)
+      tg.sm = Math.min(tg.slow > 0 && tg.sm ? tg.sm : 1, 1 - (1 - Math.max(.2, (br(t, 'A') ? .4 : .6) - .02 * spL('frost'))) * frR); // 둔화 세기 40% (혹한 60%, 전문화 +2%/Lv, 최대 80%) (2026-12-15 하향)
       if (br(t, 'B') && Math.random() < .15) freezeHit(tg, t, isBoss(tg) ? .3 : 1);
       if (max5) {
         t.cnt = (t.cnt || 0) + 1;
@@ -2711,6 +2779,14 @@ function draw() {
   if (moveT && towers.includes(moveT)) { // 옮길 타워 표시
     g.strokeStyle = '#7fe0b0'; g.lineWidth = 3; g.setLineDash([5, 4]); g.strokeRect(moveT.x * S + 2, moveT.y * S + 2, S - 4, S - 4); g.setLineDash([]);
   }
+  // 바닥 오라: 현무 수호 범위(2칸, 초록) · 리더 오라(2칸, 속성 색)
+  for (const e of enemies) {
+    if (e.dead || e.born > 0) continue;
+    const col = e.k == 'M' ? '106,216,168' : ET[e.k].ld ? LEAD_RGB[ET[e.k].ld] : null; if (!col) continue;
+    const a = .10 + .05 * Math.sin(animT * 2.5 + e.id), R = 2 * S;
+    g.fillStyle = 'rgba(' + col + ',' + a + ')'; g.beginPath(); g.arc(e.x * S, e.y * S, R, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(' + col + ',' + (a + .25) + ')'; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.arc(e.x * S, e.y * S, R, 0, 7); g.stroke(); g.setLineDash([]);
+  }
   // 적
   for (const e of enemies) {
     const px = e.x * S, py = e.y * S;
@@ -2742,6 +2818,16 @@ function draw() {
         g.fillRect(sx - .75, sy - L, 1.5, L * 2); g.fillRect(sx - L, sy - .75, L * 2, 1.5); g.fillRect(sx - 1.5, sy - 1.5, 3, 3);
       }
     }
+    if (e.hst > 0 && grow >= 1) { // 주작 부활 버프: 주황 속도선 (가는 방향 반대쪽)
+      let dx = (e.tx + .5) - e.x, dy = (e.ty + .5) - e.y; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+      g.strokeStyle = 'rgba(255,150,40,' + Math.min(1, e.hst) * .85 + ')'; g.lineWidth = 2;
+      for (let i = -1; i <= 1; i++) { const ox = -dy * i * z * .22, oy = dx * i * z * .22, ph = (animT * 6 + i * .37) % 1, L0 = z * (.35 + .1 * ph), L1 = L0 + z * (.25 + .15 * (1 - ph));
+        g.beginPath(); g.moveTo(px - dx * L0 + ox, py + bob - dy * L0 + oy); g.lineTo(px - dx * L1 + ox, py + bob - dy * L1 + oy); g.stroke(); }
+    }
+    if (e.grd && grow >= 1) { // 현무 수호 받는 중: 얇은 초록 보호막
+      g.strokeStyle = 'rgba(106,216,168,' + (.55 + .2 * Math.sin(animT * 5 + e.id)) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.arc(px, py + bob, z * .5, 0, 7); g.stroke();
+    }
     if (ET[e.k].sin) { // 사신: 몸 색 후광 (+ 주작 부활 순간 금빛)
       g.fillStyle = hexA(ET[e.k].col, .14 + .06 * Math.sin(animT * 4 + e.id)); g.beginPath(); g.arc(px, py + bob, w * .5, 0, 7); g.fill();
       if (e.revF > 0) { g.fillStyle = 'rgba(255,220,90,' + (e.revF * .5) + ')'; g.beginPath(); g.arc(px, py + bob, w * (.5 + (.8 - e.revF) * .6), 0, 7); g.fill(); }
@@ -2769,7 +2855,8 @@ function draw() {
       g.fillStyle = '#d33'; g.fillRect(px - bw / 2, by, bw, 3);
       g.fillStyle = e.el ? ELITE[e.el].col : ET[e.k].sin ? ET[e.k].col : '#3d3'; g.fillRect(px - bw / 2, by, bw * Math.max(0, e.hp / e.max), 3);
       if (ET[e.k].sin) { g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText(SIN_INFO[e.k].ic, px, by - 4); }
-      if (e.grd) { g.fillStyle = '#6ad8a8'; g.fillRect(px - bw / 2 - 5, by - 1, 3, 5); } // 현무 수호 받는 중
+      if (e.grd || e.ldA) { g.font = '10px sans-serif'; g.textAlign = 'right'; g.fillText((e.grd ? '🛡' : '') + (e.ldA ? LEAD_ICO[e.ldA] : ''), px - bw / 2 - 2, by + 4); } // 현무 수호 · 리더 오라 받는 중
+      if (ET[e.k].ld) { g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText('👑' + LEAD_ICO[ET[e.k].ld], px, by - 4); }
       if (e.el) { // 정예 왕관 (체력 바 위) + 방패 남은 횟수
         const cx = Math.round(px), cy = Math.round(by - 8);
         g.fillStyle = '#15151c'; g.fillRect(cx - 6, cy - 1, 12, 8);
@@ -2785,6 +2872,7 @@ function draw() {
   drawSpecials();
   drawFx();
   previewTop(); // 설치 미리보기 팝업·반짝임은 맨 위에
+  if (runTut) tutDraw(); // 튜토리얼 ★ 칸
 }
 
 // 영웅 자리 미리보기: 반투명 영웅(아직 안 뽑았으면 물음표 실루엣) + 2×2 틀. picked = 고른 자리(밝게·깜빡임, '한 번 더 누르면 소환')
@@ -4211,7 +4299,7 @@ const MON = {
 };
 
 // 몬스터를 그릴 크기(px, 원본 캔버스 기준)와 처치 파편 색
-const MON_SIZE = { n: 30, f: 26, t: 40, a: 34, r: 34, w: 32, B: 62, s: 34, m: 20, c: 32, i: 30, G: 36, D: 100, q: 18, T: 70, Q: 70, L: 72, H: 64, Y: 64, J: 60, M: 64 }; // H·Y·J·M 사신
+const MON_SIZE = { n: 30, f: 26, t: 40, a: 34, r: 34, w: 32, B: 62, s: 34, m: 20, c: 32, i: 30, G: 36, D: 100, q: 18, T: 70, Q: 70, L: 72, H: 64, Y: 64, J: 60, M: 64, S: 50, F: 54, I: 52, K: 54, P: 52 }; // H·Y·J·M 사신, S·F·I·K·P 리더
 const MON_SHARDS = { n: ['#8fbf5a', '#c8e890'], f: ['#ffd23f', '#b88a10'], t: ['#b0699b', '#6e3a62'], a: ['#5e86b8', '#c9ced8'],
                      r: ['#ff8a1e', '#ffd08a'], w: ['#d9d9e3', '#8a8a99'], B: ['#d33b3b', '#f2e6c9', '#ffe14d'],
                      s: ['#b06ad9', '#e2b8f5'], m: ['#b06ad9'], c: ['#f0ead0', '#7fe0b0'], i: ['#e8f4fa', '#a8d8e8'] };
@@ -4501,6 +4589,7 @@ const heroAt = (x, y) => !!hero && x >= hero.x && x <= hero.x + 1 && y >= hero.y
 // 영웅 소환 (사용자 2026-12-16): 버튼 = 놓을 자리 고르기 모드 → 칸을 한 번 누르면(끌어서 놓아도) 자리 선택 → 같은 자리를 한 번 더 누르면 그때 골드를 내고 무작위 소환
 let heroSpot = null; // 고른 자리 [x, y] (2×2의 왼쪽 위)
 function summonHero() {
+  if (!tutAllow('hero')) return;
   if (hero) return say('영웅은 한 판에 한 명만 소환할 수 있어요');
   if (!heroK && !heroPlace && gold < heroCost()) return say('영웅 소환에는 ' + heroCost() + 'G가 필요해요');
   heroPlace = !heroPlace; heroSpot = null;
@@ -4574,7 +4663,7 @@ function heroHit(e, x, ign) {
   if (isBoss(e) && B.bossDm) x *= B.bossDm;
   if (runCmd == 'hunt' && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1.3;
   const ar = ign ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0));
-  const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? .2 : 1);
+  const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? SHELL_M : 1);
   e.hitT = .09; e.hp -= dealt; e.acc = (e.acc || 0) + dealt;
   addDmg('hero', dealt, hero, e);
   return dealt;
@@ -5187,10 +5276,14 @@ const HELP = {
         '화상·독·출혈 같은 지속 피해 · 영웅 암살자']],
       ['⚖ 속성 상성', '약점 1.5배, 저항 절반', [
         '몬스터마다 약점 하나·저항 하나 (슬라임은 없음). 도감 몬스터 탭에서 확인',
-        '불꽃·빙결·번개·독 타워에 적용. 빙결은 둔화 시간도 1.5배·절반',
+        '불꽃·빙결·번개·독 타워에 적용. 빙결: 약점이면 둔화 시간 1.5배, 저항이면 둔화 시간·세기 절반',
         '약점이면 주황 「약점」 숫자, 저항이면 회색 숫자',
-        ...(meta.hidU ? ['조합 타워는 화상·독 같은 속성 효과에만 적용'] : []),
-        '기록 모드 웨이브 33·38·43…은 한 종류가 절반인 <b>테마 웨이브</b>']],
+        ...(meta.hidU ? ['조합 타워는 화상·독 같은 속성 효과에만 적용'] : [])]],
+      ['🛡 저항 웨이브', '3웨이브마다 한 속성에 강한 무리가 와요', [
+        '🔥불꽃 → 🛡물리 → ❄빙결 → ⚡번개 → ☠독 순서로 3·6·9·12·15… (노말 2단계부터·헬·기록)',
+        '웨이브 절반이 그 속성 저항 몬스터 + 👑 리더 (첫 바퀴 1, 둘째 바퀴 2, 기록 모드는 바퀴마다 +1)',
+        '리더: 자기 속성 피해 ×0.25 · 주변 2칸 몬스터에게 같은 저항 ×0.5·체력 +10% · 놓치면 생명 <b>2</b>',
+        '여러 속성 타워를 섞어 두면 어느 웨이브도 버틸 수 있어요']],
       ['⚔ 기사 (웨이브 5)', '둘레 1칸(3×3)을 1초마다 전부 베요', [
         '많이 벨수록 1마리당 피해 감소: 3마리 <b>80%</b>, 5마리 이상 <b>60%</b> (불꽃과 같음)',
         '비행 적에게는 피해 <b>절반</b>, 방어력은 절반만 받음',
@@ -5542,6 +5635,7 @@ function addBossSprites(SPR, tinted) {
     for (const k of ['G', 'D', 'q', 'T', 'Q', 'L']) SPR.mon[k] = MON3[k].map(rows => setOf(pixCanvas(rows, MON3_PAL[k])));
     for (const v in MON3_VAR) { const o = MON3_VAR[v]; SPR.monX[v] = setOf(pixCanvas(MON3[v][0], Object.assign({}, MON3_PAL[o.of], o.pal))); }
     if (typeof SIN_ART != 'undefined') for (const k in SIN_ART) SPR.mon[k] = SIN_ART[k].map(rows => setOf(pixCanvas(rows, SIN_PAL[k]))); // 사신 4종 (31_sin.js)
+    if (typeof LEAD_ART != 'undefined') for (const k in LEAD_ART) SPR.mon[k] = LEAD_ART[k].map(rows => setOf(pixCanvas(rows, LEAD_PAL[k]))); // 리더 5종 (32_lead.js)
     return;
   }
   const two = (A, extra) => [0, 1].map(f => setOf(rectArt(A.w, A.h, [A.base, A.frames[f] || [], (extra || []).concat(BCUTE[Object.keys(BART).find(k => BART[k] === A)] || [])], 3)));
@@ -5558,10 +5652,11 @@ function addBossSprites(SPR, tinted) {
 // 처음 만나면 도감·업적에서 '???'가 풀린다
 function seen(k) { meta.seen = meta.seen || {}; if (!meta.seen[k]) { meta.seen[k] = 1; Store.write(); return true; } return false; } // 처음이면 true
 const isSeen = k => !!(meta.seen && meta.seen[k]);
-const SB_SUB = { T: '10초마다 껍질 속에 숨어요 (피해 -80%)', Q: '새끼를 계속 낳아요 · 범위 공격으로!', L: '가까운 타워를 사슬로 봉인해요' };
+const SHELL_M = .1; // 무쇠등 껍질 속 받는 피해 (-90%, 예전 -80%)
+const SB_SUB = { T: '10초마다 껍질 속에 숨어요 (피해 -90%)', Q: '새끼를 계속 낳아요 · 범위 공격으로!', L: '가까운 타워를 사슬로 봉인해요' };
 
 function bossSkill(e, dt) {
-  if (e.k == 'T') { // 무쇠등: 10초마다 4초 껍질 속 (멈춤, 받는 피해 -80%, 초당 1% 회복)
+  if (e.k == 'T') { // 무쇠등: 10초마다 4초 껍질 속 (멈춤, 받는 피해 -90%(2026-12-17 상향), 초당 1% 회복)
     if (e.shell > 0) {
       e.shell -= dt; healE(e, e.max * .01 * dt);
       if (e.shell <= 0) { e.skT = 6; burst(e.x, e.y, '#c8d0dc', 6); }
@@ -5569,10 +5664,10 @@ function bossSkill(e, dt) {
       e.skT = (e.skT == null ? 6 : e.skT) - dt;
       if (e.skT <= 0) { e.shell = 4; burst(e.x, e.y + .3, '#8a96a6', 10); if (OPT().shake) shake = Math.max(shake, .08); floatTxt(e.x, e.y - .8, '🛡 껍질 속!', '#c8d0dc', 16); }
     }
-  } else if (e.k == 'Q') { // 모르가: 4초마다 새끼 3마리 (체력 절반 이하면 2초마다)
+  } else if (e.k == 'Q') { // 모르가: 4초마다 새끼 4마리(2026-12-17 상향) (체력 절반 이하면 2초마다)
     e.skT = (e.skT == null ? 3 : e.skT) - dt;
-    if (e.skT <= 0) { e.skT = e.hp < e.max * .5 ? 2 : 4; brood(e, 3); floatTxt(e.x, e.y - .8, '🥚 새끼가 깨어난다!', '#d8a0ff', 16); }
-  } else if (e.k == 'L') { // 렘노스: 8초마다 주변 3칸 타워 2개 3초 봉인 (영웅 1.5초)
+    if (e.skT <= 0) { e.skT = e.hp < e.max * .5 ? 2 : 4; brood(e, 4); floatTxt(e.x, e.y - .8, '🥚 새끼가 깨어난다!', '#d8a0ff', 16); }
+  } else if (e.k == 'L') { // 렘노스: 8초마다 주변 3칸 타워 3개(2026-12-17 상향) 3초 봉인 (영웅 1.5초)
     if (e.cast > 0) { e.cast -= dt; if (e.cast <= 0) sealTowers(e); }
     else {
       e.skT = (e.skT == null ? 5 : e.skT) - dt;
@@ -5592,9 +5687,9 @@ function brood(e, n) {
 }
 function sealTowers(e) {
   const near = towers.filter(t => t.k != 'aura' && !(t.seal > 0) && Math.hypot(t.x + .5 - e.x, t.y + .5 - e.y) <= 3)
-    .sort((a, b) => Math.hypot(a.x + .5 - e.x, a.y + .5 - e.y) - Math.hypot(b.x + .5 - e.x, b.y + .5 - e.y)).slice(0, 2);
+    .sort((a, b) => Math.hypot(a.x + .5 - e.x, a.y + .5 - e.y) - Math.hypot(b.x + .5 - e.x, b.y + .5 - e.y)).slice(0, 3);
   const tg = near.map(t => ({ o: t, x: t.x + .5, y: t.y + .5, dur: 3 }));
-  if (hero && !(hero.seal > 0) && tg.length < 2 && Math.hypot(hero.x + 1 - e.x, hero.y + 1 - e.y) <= 3) tg.push({ o: hero, x: hero.x + 1, y: hero.y + 1, dur: 1.5 });
+  if (hero && !(hero.seal > 0) && tg.length < 3 && Math.hypot(hero.x + 1 - e.x, hero.y + 1 - e.y) <= 3) tg.push({ o: hero, x: hero.x + 1, y: hero.y + 1, dur: 1.5 });
   for (const s of tg) { s.o.seal = s.dur; s.o.sealMax = s.dur; shots.push({ chain: [e.x, e.y, s.x, s.y], t: .45, max: .45 }); }
   if (tg.length) { sfx('snip'); say('⛓ 렘노스가 타워 ' + tg.length + '개를 봉인했어요!'); floatTxt(e.x, e.y - .9, '⛓ 봉인!', '#ffffff', 18); }
 }
@@ -5893,7 +5988,7 @@ function zoneStep(dt) {
         if (!e.rage) { e.slow = Math.max(e.slow || 0, .5); e.sm = Math.min(e.sm || 1, .25); }
         e.zsh = (e.zsh || 0) - dt;
         if (e.frz > 0 && e.zsh <= 1e-6) { // 장판 위에서 얼어 있으면 1초마다 파쇄 (먼저 얼었든 장판 위에서 얼었든)
-          e.zsh = 1; const v = e.max * (isBoss(e) ? .005 : .02) * (e.shell > 0 ? .2 : 1) * sinMul(e, 'shat');
+          e.zsh = 1; const v = e.max * (isBoss(e) ? .005 : .02) * (e.shell > 0 ? SHELL_M : 1) * sinMul(e, 'shat');
           e.hp -= v; e.acc = (e.acc || 0) + v; addDmg(z.src.k, v, z.src, e); e.shat = .25;
         }
       }
@@ -6237,6 +6332,7 @@ function selectT(t) {
 }
 function sellTower(t) {
   const i = towers.indexOf(t); if (i < 0) return;
+  if (!tutAllow('sell', t.x, t.y)) return;
   gold += Math.floor(t.paid * refundRate());
   sfx('sell');
   towers.splice(i, 1);
@@ -6245,6 +6341,7 @@ function sellTower(t) {
   dist = calc();
   if (selT === t) selT = null;
   ui();
+  tutDo('sell');
 }
 function popEl() {
   let p = $('tpop');
@@ -6288,7 +6385,7 @@ function popRender() {
   p.style.display = 'flex';
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   on('ppX', popClose);
-  on('ppUp', () => { if (upgrade(t)) { if (choosing) popClose(); else { popRender(); ui(); } } else say('골드가 부족해요'); });
+  on('ppUp', () => { if (upgrade(t)) { if (choosing) popClose(); else { popRender(); ui(); } } else if (!tutBlocked()) say('골드가 부족해요'); });
   on('ppSell', () => { if (isH) return; popClose(); sellTower(t); });
   on('ppTm', () => { t.tm = TM_ORDER[(TM_ORDER.indexOf(tmOf(t)) + 1) % TM_ORDER.length]; popRender(); });
   on('ppEvo', () => { popClose(); if (!choosing && !endPend) evoOffer(t); });
@@ -6311,8 +6408,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.87';
+const VER = '0.88';
 const PATCH_NOTES = [
+  { v: '0.88', d: '12/17', l: ['📘 새 튜토리얼 판: 처음 시작하면 15웨이브 실습 (설치·레벨업·진화·시너지·상성·곡괭이·판매), 설정에서 언제든 다시', '🛡 저항 웨이브: 3웨이브마다 불꽃→물리→빙결→번개→독 저항 무리 + 👑 리더 (노말 2단계부터·헬·기록)', '리더 5종: 강철 슬라임·화염 도마뱀·서리 정령·뇌석 골렘·늪 두꺼비 (자기 속성 ×0.25, 주변에 저항·체력 오라)', '상성표: 돌 골렘 번개 저항, 유령 빙결 저항 (저항도 속성마다 2종)', '빙결 저항 몬스터는 둔화 세기도 절반', '특수 보스 상향: 체력 2배, 무쇠등 껍질 -90%, 모르가 새끼 4마리, 렘노스 봉인 3개', '사신: 주작 부활 버프 속도선, 현무 수호 범위·보호막 표시, 미리보기에 면역 표시'] },
   { v: '0.87', d: '12/16', l: ['새 특수 정예 「사신」 4종: 헬·기록 모드 웨이브 15·25·35…에 2·3·4…마리, 놓치면 생명 3', '🐯 백호(마법 면역·포효) · 🐉 청룡(물리 면역·비구름) · 🐦 주작(비행·사거리 3칸 이상만·부활) · 🐢 현무(상태이상 면역·수호)', '궁수 관통 진화: 방어력 완전 무시 → 방어력 -5 (피해 +30%는 그대로)', '헬 모드: 같은 타워 특화 강화는 한 판에 4번까지', '타워 설치 미리보기: 바뀌는 길과 길이 변화(+N칸) 표시', '타워 설치 미리보기: 받을 시너지를 팝업으로, 함께 시너지 받는 옆 타워는 반짝임'] },
   { v: '0.86', d: '12/16', l: ['헬 모드: 웨이브 5부터 적 체력 ×1.5·방어력 +3', '헬 모드: 같은 종류 타워가 많을수록 그 종류만 더 비쌈 (1개당 +2%)', '영웅 소환: 버튼 → 자리 고르기 → 같은 자리를 한 번 더 누르면 그때 골드를 내고 소환', '영웅 자리 고를 때 끌면 반투명 미리보기가 따라옴'] },
   { v: '0.85', d: '12/15', l: ['유물 19종 그림 새로 (32칸)', '정예 몬스터를 놓치면 생명 2', '헬 모드: 타워를 지을 때마다 오르는 설치비 4% → 5%', '기사: 한 번에 여러 마리를 베면 1마리당 피해 감소 (최소 60%, 불꽃과 같음), 비행 적에게는 절반'] },
@@ -10473,6 +10571,806 @@ const SIN_ART = {
     '.......kkkkkkkk.................kkkEUkkPOkPUk...................',
   ]],
 };
+// ===== 32_lead.js : 저항 웨이브 리더 5종 64칸 그림 — 생성: tools/lead/apply.py (원본 tools/lead/src.png, 사용자가 GPT로 만든 그림을 도트로 땀) =====
+// S 강철 슬라임 · F 화염 도마뱀 · I 서리 정령 · K 뇌석 골렘 · P 늪 두꺼비. 걷기 2프레임 (2번째는 몸을 1칸 내림)
+const LEAD_PAL = {"S": {"A": "#fefefe", "B": "#f4f4f5", "C": "#dedee2", "D": "#cbcbcf", "E": "#bebdc7", "F": "#b1b0ba", "G": "#a7a5b2", "H": "#9e9caa", "I": "#9796a7", "J": "#9592a2", "L": "#9190a1", "M": "#8d8b9c", "N": "#878696", "O": "#818090", "P": "#7b7a8a", "Q": "#767586", "R": "#78707d", "S": "#6c6b7d", "T": "#616171", "U": "#545362", "V": "#5c444f", "W": "#494957", "X": "#444150", "Y": "#3e3e4d", "Z": "#393947", "a": "#2f2f3c", "b": "#27232e", "c": "#1c1c27", "d": "#120e18", "e": "#000000", "k": "#0e0c14", "x": "#ff2a2a", "y": "#ffb0a0", "z": "#8a0a10"}, "F": {"A": "#f9ec65", "B": "#e9d062", "C": "#eeae35", "D": "#b9ab9d", "E": "#e6863b", "F": "#e46d33", "G": "#b87542", "H": "#7d7674", "I": "#f05613", "J": "#d5562a", "L": "#e74415", "M": "#d44116", "N": "#ac572f", "O": "#b94220", "P": "#564944", "Q": "#db3126", "R": "#d32627", "S": "#b82523", "T": "#b31b23", "U": "#94231f", "V": "#961720", "W": "#83121d", "X": "#5a211e", "Y": "#61101b", "Z": "#510c18", "a": "#312d32", "b": "#291c21", "c": "#280b15", "d": "#0a040e", "k": "#0e0c14"}, "I": {"A": "#e9f5f9", "B": "#cef0fb", "C": "#bcecfc", "D": "#a8e8fe", "E": "#badff2", "F": "#9ddffa", "G": "#acc0ce", "H": "#8ad8fa", "I": "#7dcaf0", "J": "#7abde1", "L": "#5bbaed", "M": "#7ca2ba", "N": "#53a8da", "O": "#39a0df", "P": "#7a8696", "Q": "#5683a3", "R": "#606e81", "S": "#4c6d88", "T": "#2c8ccc", "U": "#1f88cf", "V": "#2872a7", "W": "#1272b8", "X": "#4b6076", "Y": "#43566e", "Z": "#295b82", "a": "#115b96", "b": "#364961", "c": "#194168", "d": "#05284b", "k": "#0e0c14"}, "K": {"A": "#b4d3ee", "B": "#75a1d1", "C": "#868191", "D": "#627aa5", "E": "#6e6b77", "F": "#64616e", "G": "#5b5867", "H": "#555465", "I": "#38609e", "J": "#4d4e5f", "L": "#4c4957", "M": "#474652", "N": "#44424d", "O": "#3f3d49", "P": "#3a3944", "Q": "#2c3853", "R": "#32313c", "S": "#2f2f39", "T": "#2c2b35", "U": "#282731", "V": "#222534", "W": "#201f29", "X": "#1e1d26", "Y": "#1a1a23", "Z": "#161827", "a": "#15141d", "b": "#10101a", "c": "#0c0c15", "d": "#06060f", "e": "#000000", "k": "#0e0c14"}, "P": {"A": "#e2e6b3", "B": "#acd837", "C": "#a1b96a", "D": "#939c72", "E": "#6b923e", "F": "#b572a3", "G": "#76746e", "H": "#5f7c41", "I": "#557a37", "J": "#4f7136", "L": "#476731", "M": "#a452a1", "N": "#874882", "O": "#7a347c", "P": "#51584a", "Q": "#3f5a2f", "R": "#484244", "S": "#36542a", "T": "#314b29", "U": "#2a4127", "V": "#2c352c", "W": "#1d3120", "X": "#5f2665", "Y": "#431f47", "Z": "#252528", "a": "#2a1632", "b": "#16241c", "c": "#121b18", "d": "#0a0d14", "e": "#000000", "k": "#0e0c14"}};
+const LEAD_ART = {
+  S: [[
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '...............................kkkkkkkk.........................',
+    '...........................kkkkababbbbXkkkk.....................',
+    '..........................kcZUPDCFHMQTSaZadk....................',
+    '........................kkcWHBAACHOSUFEYQPXak...................',
+    '.......................kaaRDAAACHNLMQZaUIHMOak..................',
+    '.......................kcMEBBBDBFIIHHGHPaddbdkk.................',
+    '......................kZTONOHGDACFECHUcbZWUTUbWk................',
+    '.....................kaWSUTTDLOBBCMXZRHEJNPSQNTZkk..............',
+    '.....................kaaUSQXHSRBEZZQCBAABDHLLJMOaakk............',
+    '...................kkbaPLOQTbYDPcUFAAAAAAACHIQYZUWcak...........',
+    '..................kTaQNPPJONEFaaQDAAAAAAAACJTMCCFLNTak..........',
+    '.................kURJNNBUIMFPbZSEAAAAAAABFFDDGILOUWMOZk.........',
+    '................kZDBFOTJZLERcWQMFCACCAACFCCGIJJNPRYSLck.........',
+    '...............kaDAAFMXaUGGcYQJLHFFJAADFBCHIIIIUBEZWOSWk........',
+    '..............kbNAAAEGNSPIdYPLJJGRRGGFDAACHIIIITUXaWTMak........',
+    '.............kRYLDBDMacccbXQLLLFVbHIODAAAAEIIIIITWSSOFPXk.......',
+    '.............kbNJIFQbbYWUQMIJLEUVHLSHCAAAACIIIIHHEGSUUOWk.......',
+    '.............kaMPOIccXTPMIIIHGbdFIQOJGCFGHBEIHECLXdccebbk.......',
+    '............kaNQQGbbYQMPJIJGHbbGIJLMNJHJCTCADCNccaaaYYcck.......',
+    '...........kaaQQQHdZTNQNIIHFdZHIJIHQLLLXSYCCJZWTTWYZWSdbk.......',
+    '...........kWOQQQJcWONSIEGFbbHHILHRMLLIQUGEXdedaQIPWYQcTk.......',
+    '..........kWMRHNTMcTMQPHCFbdHLJIGVRFLJLGCNceeedbdbTOTOWTk.......',
+    '.........kYJLXEOWNcQMSNGCbbJJJJGVVHILLHDadYbeedVVzzdULUTk.......',
+    '........kPWMPWaaSQcSNNMCVaGDILFVbNLIOGEadaWUdedVzyxzdddTk.......',
+    '........kaINQQTQQbWONOGRcHAAEGSdJFILNDUcaXTENdedVRRVddTk........',
+    '.......kWXQNOHUbcYNHNOGZGAAABJdRHIIJOHcaXTSIBFbddddddck.........',
+    '.......kaUSJOcbaYSGFQIWHIBAADbUGJLNOIUcZUQJGLDCGUbdddckk........',
+    '......kaYWSQcbZXSODPQQQPNGCBVaIIMTNUJXbYSNFFLNPNFCENXacXk.......',
+    '......kaaXNabaXTPEFQPTSPSMEJaJLLSEDYJYbUSIGJLOWYYUUPOMPbSk......',
+    '.....kkaaXQcZYUQHCQWTQQPUNEbPILLSXTaHYbSPGFJJUXYXYYUUXTPZk......',
+    '...kkQWdYSXbZXQMCPRBQSQSWHUSMMLLNUYQOdZSJFHLNWXWXYYUSZZQUXk.....',
+    '..kUYcWTSSbYWSNCEQWJWSQUSOXSNMLFIGLTdaUPGEIOWYWSWYYWSZaTTXk.....',
+    '.kZULCDDHSUTSODAGQWZZSQTPZTTOFERZbcbWTQIBBIQYZYSTYZYPWaZWWk.....',
+    'kcOCAADHNLJJHCBCDGNMMIPSSTSOFEbaaYWSLFEBAADQWZZUOTYZSOZaaakk....',
+    'aSSLHQWXUNDCBDTYZZaaZSIQSSMECWZYUQGCJTTMCABFQUYZSMQWWQOTWZcbk...',
+    'YXWUXYZaYPEDPYaZYXWUWWLQSGCAMYWTPFEWaZaZYSFCDMUWSMFLNMFCCLPWZk..',
+    'kZcbbccbbTQTZXWTTPGHNJLLDAAAOSSPHGSZaaaaZZXTIDELQGWaZUSFDDQLXk..',
+    '.kkQPOcaTGFOTSPEEDFEGCCBAAAAHLHEDIPWUZWTUZZZYWNGNOZcdcYXUSTSabk.',
+    '...kRbRFCAACDIEMTWWWWQEBAAAABCCFPSUWMHUdddddaWGBBBHSSUddacabbk..',
+    '...kZSQSGCCHSWHTYZaYSTQPOEEEMSUXZXUGBJYdkkkWdSQPEBCLUOWdkkkkk...',
+    '...kXbYTTQQQSQTcdddbbTJDMUXWXUUUTSLMZbck...kZbWUSOPSQUbk........',
+    '....kPZdccddddbQkkkkOcXPJCCCJQUXccbcTOk.....kOadcccddZk.........',
+    '.....kkkkkkkkkkk....kkZccbbbbcccNkkkkk.......kkkkkkkkk..........',
+  ], [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '...............................kkkkkkkk.........................',
+    '...........................kkkkababbbbXkkkk.....................',
+    '..........................kcZUPDCFHMQTSaZadk....................',
+    '........................kkcWHBAACHOSUFEYQPXak...................',
+    '.......................kaaRDAAACHNLMQZaUIHMOak..................',
+    '.......................kcMEBBBDBFIIHHGHPaddbdkk.................',
+    '......................kZTONOHGDACFECHUcbZWUTUbWk................',
+    '.....................kaWSUTTDLOBBCMXZRHEJNPSQNTZkk..............',
+    '.....................kaaUSQXHSRBEZZQCBAABDHLLJMOaakk............',
+    '...................kkbaPLOQTbYDPcUFAAAAAAACHIQYZUWcak...........',
+    '..................kTaQNPPJONEFaaQDAAAAAAAACJTMCCFLNTak..........',
+    '.................kURJNNBUIMFPbZSEAAAAAAABFFDDGILOUWMOZk.........',
+    '................kZDBFOTJZLERcWQMFCACCAACFCCGIJJNPRYSLck.........',
+    '...............kaDAAFMXaUGGcYQJLHFFJAADFBCHIIIIUBEZWOSWk........',
+    '..............kbNAAAEGNSPIdYPLJJGRRGGFDAACHIIIITUXaWTMak........',
+    '.............kRYLDBDMacccbXQLLLFVbHIODAAAAEIIIIITWSSOFPXk.......',
+    '.............kbNJIFQbbYWUQMIJLEUVHLSHCAAAACIIIIHHEGSUUOWk.......',
+    '.............kaMPOIccXTPMIIIHGbdFIQOJGCFGHBEIHECLXdccebbk.......',
+    '............kaNQQGbbYQMPJIJGHbbGIJLMNJHJCTCADCNccaaaYYcck.......',
+    '...........kaaQQQHdZTNQNIIHFdZHIJIHQLLLXSYCCJZWTTWYZWSdbk.......',
+    '...........kWOQQQJcWONSIEGFbbHHILHRMLLIQUGEXdedaQIPWYQcTk.......',
+    '..........kWMRHNTMcTMQPHCFbdHLJIGVRFLJLGCNceeedbdbTOTOWTk.......',
+    '.........kYJLXEOWNcQMSNGCbbJJJJGVVHILLHDadYbeedVVzzdULUTk.......',
+    '........kPWMPWaaSQcSNNMCVaGDILFVbNLIOGEadaWUdedVzyxzdddTk.......',
+    '........kaINQQTQQbWONOGRcHAAEGSdJFILNDUcaXTENdedVRRVddTk........',
+    '.......kWXQNOHUbcYNHNOGZGAAABJdRHIIJOHcaXTSIBFbddddddck.........',
+    '.......kaUSJOcbaYSGFQIWHIBAADbUGJLNOIUcZUQJGLDCGUbdddckk........',
+    '......kaYWSQcbZXSODPQQQPNGCBVaIIMTNUJXbYSNFFLNPNFCENXacXk.......',
+    '......kaaXNabaXTPEFQPTSPSMEJaJLLSEDYJYbUSIGJLOWYYUUPOMPbSk......',
+    '.....kkaaXQcZYUQHCQWTQQPUNEbPILLSXTaHYbSPGFJJUXYXYYUUXTPZk......',
+    '...kkQWdYSXbZXQMCPRBQSQSWHUSMMLLNUYQOdZSJFHLNWXWXYYUSZZQUXk.....',
+    '..kUYcWTSSbYWSNCEQWJWSQUSOXSNMLFIGLTdaUPGEIOWYWSWYYWSZaTTXk.....',
+    'kcOCAADHNLJJHCBCDGNMMIPSSTSOFEbaaYWSLFEBAADQWZZUOTYZSOZaaakk....',
+    'aSSLHQWXUNDCBDTYZZaaZSIQSSMECWZYUQGCJTTMCABFQUYZSMQWWQOTWZcbk...',
+    'YXWUXYZaYPEDPYaZYXWUWWLQSGCAMYWTPFEWaZaZYSFCDMUWSMFLNMFCCLPWZk..',
+    'kZcbbccbbTQTZXWTTPGHNJLLDAAAOSSPHGSZaaaaZZXTIDELQGWaZUSFDDQLXk..',
+    '.kkQPOcaTGFOTSPEEDFEGCCBAAAAHLHEDIPWUZWTUZZZYWNGNOZcdcYXUSTSabk.',
+    '...kRbRFCAACDIEMTWWWWQEBAAAABCCFPSUWMHUdddddaWGBBBHSSUddacabbk..',
+    '...kZSQSGCCHSWHTYZaYSTQPOEEEMSUXZXUGBJYdkkkWdSQPEBCLUOWdkkkkk...',
+    '...kXbYTTQQQSQTcdddbbTJDMUXWXUUUTSLMZbck...kZbWUSOPSQUbk........',
+    '....kPZdccddddbQkkkkOcXPJCCCJQUXccbcTOk.....kOadcccddZk.........',
+    '.....kkkkkkkkkkk....kkZccbbbbcccNkkkkk.......kkkkkkkkk..........',
+  ]],
+  F: [[
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '.............kk.................................................',
+    '............kGMkk...............................................',
+    '........kk...kJMGk..............................................',
+    '.......kJGk..kGMMGk.............................................',
+    '.....k.kFGk.kJJILJk.............................................',
+    '....kGk.kMGkFCIIIJk.............................................',
+    '...kMk.kEMFkJLICIMJk............................................',
+    '..kJJkkOMLGGMICCILMk............................................',
+    '...kEkJMILMMICCILLMk............................................',
+    '....kJLICLIICAIILMOk............................................',
+    '....kMICCICAAACIMJk.............................................',
+    '....kMICACACBACIGDk.....kk........kkkk..........................',
+    '...kGLECAAEOGACIFGk....kGGk......kGMJJk.........................',
+    '...kJICCGOQVCACCIOk....kGJMkkk....kJMLJk........................',
+    '....kOUWQRYGACCIMGk.....kkMMMGk...kkMIMk..kkk...................',
+    '...kbWQRVZUIIILMkk.......kGMIMJk.kJJIIJk.kJOGk..................',
+    '..kbYQRWcPGGJGGk.....kk...kMIIMk.kOLIIMGk.kMMGk.................',
+    '.kbWQTYbHkkkkkk.....kOJkkkJMIILkkkOLCCLMMkkJLJk.k...............',
+    'kaZRRYbkk.........k..kMMMkMICCLMMGkMICCIIMGJLMkkMk..............',
+    'kaVQVbk..........kGk..kLLMGLCCIILMJMICACILMLIMkkMkkkk..k........',
+    'aYSRZPk.....kk..kJJk.kJLIMJLEACIIIIIICACCCIICLMDLMbPPkkPk.......',
+    'aYVTck.....kGJk.kMJkkMLCIMMIICACCCCCCAAUEACICILMIIYQUbHYXkkk....',
+    'ZWRQck....kJMk..kJLJkJICILLCCCAACGNCCCANFOCCCCIINGXZWTXXVYXakk..',
+    'cVRQZk....kJMJk.kJIMkJICCIICAAACANJFJOENTFFUFCCCXSUUSQJFJUQNUbk.',
+    'ZVRRYPk...kkJLJkOICIMLICACCCBEECCEZQFFTZYSQIUWUNXZWVYcbXUQQRNJXk',
+    'ZYWQRak..kGJIIJJLCAEIICCCCCACUFJSWcWTSSUWWTRSWUJFQVWVYXBXYTRURSP',
+    'cYVQQSbkkkMLCCIIICACCCCCSJJECXTQSVUJFJJFQQTVYZWVVVVRLQWXSQQUYWVc',
+    'cWVTISMXPkJICCCCACUJOOGCXSFJVZYOMOFQRSQQRTQRSTZccYQRRQFRUPPDDHHP',
+    'PYWVRSOIOOMICACNNCUTLLTWZYVSVOFISQQSWYWVVTVORSVZXJQSRVYPPHaabbPk',
+    'aZWWWTQMOCCCCCGWQSWWTSJJUFFQOLQRWTWZUJOYYVRVYYZOLRVYXNddddcaaPPk',
+    'abYWYVRRVOSUUUUWTVTSRQQSJQQTQQQVTYZJEEFJYZTQRVZUVWXGGGccdcaDPkk.',
+    'kaYZWVVWTQQUQQSSRVWYYVVVSSTWTTSWYcUOEERRSWYRQVYccbNBBEXTZcPkk...',
+    'kHcZYWWWVTWSRSWWZVQFJYYVQRVSQRVZcQFJOUSRRTcTVYXZXXNGEBHWTVbk....',
+    '.kacYYZYVVWTVWZZTRIEERcYTVYVTVYcWQFFQTWRSWZYZXNGUNXXNGBHNRYak...',
+    '..kacZcZYZZYYZZRQLJEJSWZYWYYYZZRFJSRRRYWWWcZNGNGNNNXbXGBHPUbHk..',
+    '...kaccZYZcYZcVQQFFTTSTcYYYZZcSQIQQTSTYZYYXXGGNNGUXbbPaGDPHHak..',
+    '....kbacZcdccYRQQEJTWSVcZZZcYSQVSRTTYYYZZcUNNGGXbcdakkkaNBGDak..',
+    '.....kkacUJJYSRTOOSSTVYbNNNcQRQOUZZYYZcdcNNGNUXcZWZHk..kPXPbk...',
+    '.....kbOFLQQTRRSFTTRVYZNNGXVTVJFFLWcZdXUNGGNNPbZZWWXk...kkkk....',
+    '....kPWQRQSVTSTQQRWVYcUNNNXWVSVOFLQcbXNGNNNNcdZZZZVVak..........',
+    '....kaRRWWWYYWWRQTWYcdXNUNXZWSSWOQTWbNXNNUbddZZZZWVRWPk.........',
+    '...kaWQRWZZZZZYWWWZabdddXXNbWVTWTOIQWXXbaakkcYYZWVVVQWHk........',
+    '...kXVSWYYccbcccZcakPcZZcdbcYYYTSVOJRcPkkk.kPZYZYWVVTRXPkkkk....',
+    '..kaYTQTWZZbkkkkkkkkaYYZZcbPbYZWSTVSTWbakkkkkacZZYWWWVSWbacbkk..',
+    '..kPWRQSWZZakkk...kPcYYZccPkkbZYYVTRQQQUccZPkkPabZZWTSVTRVYVcHk.',
+    '..kZRRRTSYYZZaPk..kaYYYYYXcPPkacYWSRSXWRQUXWbPkkkbYWWTXHXPDPHHk.',
+    '.kbWTPPWYDDYYDPHk.kPcccccPHaPakaZTWVPDHYWDDXDDPkkbWYZWPDDXDDPDPk',
+    '.kdYcDHccGDPbGDak..kkkkkkabPaPkPWWZYPGDPZNDDPDDkkacddddaDcbHbaPk',
+    '.kabbDPbaaDPaaPPk........kkkkkkaZaaddbDHdbaDbPHakkkkkkkHPakPakak',
+    '..kkbPkkkkPbkkPbk.............kHPkkkkPPPkkaHPkak.......kkHkkk.k.',
+    '....kk....kk..kk...............kk....kPbk.kPPkk..........k......',
+  ], [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '.............kk.................................................',
+    '............kGMkk...............................................',
+    '........kk...kJMGk..............................................',
+    '.......kJGk..kGMMGk.............................................',
+    '.....k.kFGk.kJJILJk.............................................',
+    '....kGk.kMGkFCIIIJk.............................................',
+    '...kMk.kEMFkJLICIMJk............................................',
+    '..kJJkkOMLGGMICCILMk............................................',
+    '...kEkJMILMMICCILLMk............................................',
+    '....kJLICLIICAIILMOk............................................',
+    '....kMICCICAAACIMJk.............................................',
+    '....kMICACACBACIGDk.....kk........kkkk..........................',
+    '...kGLECAAEOGACIFGk....kGGk......kGMJJk.........................',
+    '...kJICCGOQVCACCIOk....kGJMkkk....kJMLJk........................',
+    '....kOUWQRYGACCIMGk.....kkMMMGk...kkMIMk..kkk...................',
+    '...kbWQRVZUIIILMkk.......kGMIMJk.kJJIIJk.kJOGk..................',
+    '..kbYQRWcPGGJGGk.....kk...kMIIMk.kOLIIMGk.kMMGk.................',
+    '.kbWQTYbHkkkkkk.....kOJkkkJMIILkkkOLCCLMMkkJLJk.k...............',
+    'kaZRRYbkk.........k..kMMMkMICCLMMGkMICCIIMGJLMkkMk..............',
+    'kaVQVbk..........kGk..kLLMGLCCIILMJMICACILMLIMkkMkkkk..k........',
+    'aYSRZPk.....kk..kJJk.kJLIMJLEACIIIIIICACCCIICLMDLMbPPkkPk.......',
+    'aYVTck.....kGJk.kMJkkMLCIMMIICACCCCCCAAUEACICILMIIYQUbHYXkkk....',
+    'ZWRQck....kJMk..kJLJkJICILLCCCAACGNCCCANFOCCCCIINGXZWTXXVYXakk..',
+    'cVRQZk....kJMJk.kJIMkJICCIICAAACANJFJOENTFFUFCCCXSUUSQJFJUQNUbk.',
+    'ZVRRYPk...kkJLJkOICIMLICACCCBEECCEZQFFTZYSQIUWUNXZWVYcbXUQQRNJXk',
+    'ZYWQRak..kGJIIJJLCAEIICCCCCACUFJSWcWTSSUWWTRSWUJFQVWVYXBXYTRURSP',
+    'cYVQQSbkkkMLCCIIICACCCCCSJJECXTQSVUJFJJFQQTVYZWVVVVRLQWXSQQUYWVc',
+    'cWVTISMXPkJICCCCACUJOOGCXSFJVZYOMOFQRSQQRTQRSTZccYQRRQFRUPPDDHHP',
+    'PYWVRSOIOOMICACNNCUTLLTWZYVSVOFISQQSWYWVVTVORSVZXJQSRVYPPHaabbPk',
+    'aZWWWTQMOCCCCCGWQSWWTSJJUFFQOLQRWTWZUJOYYVRVYYZOLRVYXNddddcaaPPk',
+    'abYWYVRRVOSUUUUWTVTSRQQSJQQTQQQVTYZJEEFJYZTQRVZUVWXGGGccdcaDPkk.',
+    'kaYZWVVWTQQUQQSSRVWYYVVVSSTWTTSWYcUOEERRSWYRQVYccbNBBEXTZcPkk...',
+    'kHcZYWWWVTWSRSWWZVQFJYYVQRVSQRVZcQFJOUSRRTcTVYXZXXNGEBHWTVbk....',
+    '.kacYYZYVVWTVWZZTRIEERcYTVYVTVYcWQFFQTWRSWZYZXNGUNXXNGBHNRYak...',
+    '..kacZcZYZZYYZZRQLJEJSWZYWYYYZZRFJSRRRYWWWcZNGNGNNNXbXGBHPUbHk..',
+    '...kaccZYZcYZcVQQFFTTSTcYYYZZcSQIQQTSTYZYYXXGGNNGUXbbPaGDPHHak..',
+    '....kbacZcdccYRQQEJTWSVcZZZcYSQVSRTTYYYZZcUNNGGXbcdakkkaNBGDak..',
+    '.....kkacUJJYSRTOOSSTVYbNNNcQRQOUZZYYZcdcNNGNUXcZWZHk..kPXPbk...',
+    '.....kbOFLQQTRRSFTTRVYZNNGXVTVJFFLWcZdXUNGGNNPbZZWWXk...kkkk....',
+    '....kPWQRQSVTSTQQRWVYcUNNNXWVSVOFLQcbXNGNNNNcdZZZZVVak..........',
+    '...kaWQRWZZZZZYWWWZabdddXXNbWVTWTOIQWXXbaakkcYYZWVVVQWHk........',
+    '...kXVSWYYccbcccZcakPcZZcdbcYYYTSVOJRcPkkk.kPZYZYWVVTRXPkkkk....',
+    '..kaYTQTWZZbkkkkkkkkaYYZZcbPbYZWSTVSTWbakkkkkacZZYWWWVSWbacbkk..',
+    '..kPWRQSWZZakkk...kPcYYZccPkkbZYYVTRQQQUccZPkkPabZZWTSVTRVYVcHk.',
+    '..kZRRRTSYYZZaPk..kaYYYYYXcPPkacYWSRSXWRQUXWbPkkkbYWWTXHXPDPHHk.',
+    '.kbWTPPWYDDYYDPHk.kPcccccPHaPakaZTWVPDHYWDDXDDPkkbWYZWPDDXDDPDPk',
+    '.kdYcDHccGDPbGDak..kkkkkkabPaPkPWWZYPGDPZNDDPDDkkacddddaDcbHbaPk',
+    '.kabbDPbaaDPaaPPk........kkkkkkaZaaddbDHdbaDbPHakkkkkkkHPakPakak',
+    '..kkbPkkkkPbkkPbk.............kHPkkkkPPPkkaHPkak.......kkHkkk.k.',
+    '....kk....kk..kk...............kk....kPbk.kPPkk..........k......',
+  ]],
+  I: [[
+    '.......................kXkk.......kRYk..........................',
+    '.......................kbbYkk.....kYZYk.........................',
+    '........................kSEXXkk...kXNPRk......k.................',
+    '...............kk.......kcIBGSck..kYVEPXk....kYk................',
+    '..............kPbk......kPVDBCBXk.kkZLBMXk.k.kbYk...............',
+    '.............kREck.......kSNLECNYkdRZODBGYkckkRRk...............',
+    '............kRAIZk........kcOUFHSMZQTLHHAQMZYkQGRk..............',
+    '...........kRDBLVk...k.....kVUJFHZVFTOHONEbVSXJAbk..............',
+    '..........kRCCDFQk..kbkkk..kcTOBFHODETIOOCJVOcFBPk..............',
+    '.........kbBCBOUbk..kbcYbkkkcOLBDFFFHINOOIFJTQFCGbk...kkk.......',
+    '.........kZOOIWak....kYIGYRkbQTUTEBCDHHLOJCDEIFCEZk..kPPbk......',
+    '.........kYLNNWYk.....kaFBMQXbcWWWTEAFHDHIFBBFHFUck..kMFck......',
+    '.........kbLIUck...kk.kbUHBAYkkcWOWWFLGCFFLLBFNNWdk.kPBObk......',
+    '.........kbLJaRk..kPYk.kVOHDTXXkcVOUJOaZJDHOHFFOVRkkZFINbk......',
+    '.........kbNNZk.k.kRMk.kZOUFLcQdaaNOTJUddZJLOFFLVPkkZLUZk.......',
+    '..........kMZk.kRkXEBYkRZOUNIVFMaaVLTLOcdTcZNICObk.kZLak........',
+    '..........kSbkkRRPEDBIQZNAJUIOFCQccIWUIZdQBQdZMdk..kZVRk........',
+    '......k...kck.kYECDBBFDIICDCJLHHFSdccUNZddMAZddRk..kcXk.........',
+    '.....kbk...k..kRFHIIEJECFCBBDIIFLDGcaaLTdddcdddk...kXk..........',
+    '....kRbk.....kbEHDHNWUUUJBADDDFFOHBZacNONdddddXk....k...kk......',
+    '...kXGZk....kYGCJVaaaaUTHUIABCDFONFQaacVONddddXk.......kRbk.....',
+    '...kZIZk....kRJSbdUOUWVEIOUILLEBINLJaOacVLJcdQMRk.....kXGYk.....',
+    '...kZTXk...kbZbkkZOLTWaAFITQFLHQIDIHaNUcdVLHZIFMYk...kXEJbk.....',
+    '...kXZk....kbkkkXLIINLQEJZaaCHJaVCFBBOOaaaaIaIBFSk..kbGFVk......',
+    '...kYk..kkkkkkbRFCCLTWWUaaWaFCVWWMBCHHOaWTacTTTLbk..kcLUZk......',
+    '....k..kbYbdbSEBAJOOWcZWYcUaMMWTWWBHHDITOOWOLZcLbk..kcNck.......',
+    '.......kbEAEEIHFOTOWYkcckYWUMaaNOWEHDICILJNIabXVXk..kcZk........',
+    '.....kkYMFACDFOLTacPkkbk.kZUaUWTLTJCTLDENaVNdkkbk...kck.........',
+    '...kkXSNFOOEBBMWZkkk..k..kbaUTTWIUJMaLLNUaaack.k..k..k..........',
+    '..kbMBBDTUUNCFDcMk........kbTLTWIUNacHFOaWaWNZkkkkXk............',
+    '..kYFCEOTUJHFHIMXk........kYNLUTIUWWaJHWYaWOHJSSSMMYkk..kkk.....',
+    '..kSHHOOIVCDDFFFbkk.......kdLOULNUUWaJLckYWWTNDBCCCMbYkkXRYk....',
+    '.kXMHNSCQEACBBDDMbPk.....kbNLTOFUUaUUJZkkXWUWTOOHLCBEMMQEAQk....',
+    '.kcFHVEFZBDBNOCAJMGPk...kbJHOOFTUWOLOQbkkRVTZVTOOONBDDDDCCJYk...',
+    '.kRFNMDFZBFDUUTHNCBMk..kcEBILFIUULIVcbk..kZakkXcaUJFFBDECFFQXk..',
+    'kbEFSBDDSCDIWccTIILMk..kYDDHDFTTNLWckk...kZbk.kkbcEFFTWUITFCGXk.',
+    'kbNVGAAQMBBObkkbZUNEYk.kMFDDCOOLNWck.....kRk...kbMDBZaWTHOOJBPk.',
+    '.kZaJINSBBAWbk.kkcUBRkkbEDFALOOJWWdk......k...kbGBEZSaaUIQVOIMRk',
+    '.kbaJIOcDHFZk....kVDRkkYBBBFLOLNUTYk..........kbJFZkkSWaLMbaLBbk',
+    '..kdFIWbPFCZk....kaFbkkYTUUEHLLFUOak..........kXJNYkkYVZLMPbOBbk',
+    '..kYFLckYCDSk....kSQk..kaUUJDFILHNUZkkk........kQSk.kbkZLGXXTBdk',
+    '..kYBLdkbEDQYk...kcYk..kcOTTCCFHDFFJQPRk.......kXXk..kkZHSkkVQk.',
+    '..kbMLbkbGCJYk..kPbk....kZVTNJCBFFFDAAQRk......kcYk...kTJbkRQbk.',
+    '...kbIckkbGHck..kYk......kRZNUTFCCDBABLQkk......kYk..kcIXkkbVbk.',
+    '....kSZk.kYFSk...k........kYTUUOOJBABCLLQXk......k...kZZk.kbZk..',
+    '.....kck..kYJbk......kkk...kcUTOLOUNJBHHDMk..........kck..kck...',
+    '.....kXYk..kcZk.....kPRbk...kXZVNNUUUTEDDFSk......k.kbk....k....',
+    '......kk....kdk....kYMGZk....kkkkSZZUUTECFNXk...kkYk.k..........',
+    '.............kbk..kXEBIck........kkkZUULLOZk...kRPSk............',
+    '..............k..kSEDBOZk..........kRWUNLObk...kMDSk............',
+    '................kREDBLOZk...........kVUIINk...kGCOYk............',
+    '...............kXECBFUTbk......kkkkkZOICHQk..kSFLTRk............',
+    '..............kcIIIENTVYk....kkRSSSVNHAHNYk..kVLWZk.............',
+    '..............kbNONJWNZk....kXSMCAABEHJZRk...kTOZk..............',
+    '...............kNOIUWaYk...kXEBAELNLOTckk....kQZk...............',
+    '..............kSNOIWaYk...kRMCCFUTOVcSk......kck................',
+    '..............kSOITaXk....kRDDFWaZkkkk........k.................',
+    '..............kSOIaYk....kYEDBOckk..............................',
+    '..............kSIQXk......kZOFVk................................',
+    '..............kSJbk.......kZOIQk................................',
+    '..............kZYk.........kVOIbk...............................',
+    '..............kYk..........kbVNQSkk.............................',
+    '...............k............kYaVTVSk............................',
+    '.............................kkkSZZSk...........................',
+  ], [
+    '................................................................',
+    '.......................kXkk.......kRYk..........................',
+    '.......................kbbYkk.....kYZYk.........................',
+    '........................kSEXXkk...kXNPRk......k.................',
+    '...............kk.......kcIBGSck..kYVEPXk....kYk................',
+    '..............kPbk......kPVDBCBXk.kkZLBMXk.k.kbYk...............',
+    '.............kREck.......kSNLECNYkdRZODBGYkckkRRk...............',
+    '............kRAIZk........kcOUFHSMZQTLHHAQMZYkQGRk..............',
+    '...........kRDBLVk...k.....kVUJFHZVFTOHONEbVSXJAbk..............',
+    '..........kRCCDFQk..kbkkk..kcTOBFHODETIOOCJVOcFBPk..............',
+    '.........kbBCBOUbk..kbcYbkkkcOLBDFFFHINOOIFJTQFCGbk...kkk.......',
+    '.........kZOOIWak....kYIGYRkbQTUTEBCDHHLOJCDEIFCEZk..kPPbk......',
+    '.........kYLNNWYk.....kaFBMQXbcWWWTEAFHDHIFBBFHFUck..kMFck......',
+    '.........kbLIUck...kk.kbUHBAYkkcWOWWFLGCFFLLBFNNWdk.kPBObk......',
+    '.........kbLJaRk..kPYk.kVOHDTXXkcVOUJOaZJDHOHFFOVRkkZFINbk......',
+    '.........kbNNZk.k.kRMk.kZOUFLcQdaaNOTJUddZJLOFFLVPkkZLUZk.......',
+    '..........kMZk.kRkXEBYkRZOUNIVFMaaVLTLOcdTcZNICObk.kZLak........',
+    '..........kSbkkRRPEDBIQZNAJUIOFCQccIWUIZdQBQdZMdk..kZVRk........',
+    '......k...kck.kYECDBBFDIICDCJLHHFSdccUNZddMAZddRk..kcXk.........',
+    '.....kbk...k..kRFHIIEJECFCBBDIIFLDGcaaLTdddcdddk...kXk..........',
+    '....kRbk.....kbEHDHNWUUUJBADDDFFOHBZacNONdddddXk....k...kk......',
+    '...kXGZk....kYGCJVaaaaUTHUIABCDFONFQaacVONddddXk.......kRbk.....',
+    '...kZIZk....kRJSbdUOUWVEIOUILLEBINLJaOacVLJcdQMRk.....kXGYk.....',
+    '...kZTXk...kbZbkkZOLTWaAFITQFLHQIDIHaNUcdVLHZIFMYk...kXEJbk.....',
+    '...kXZk....kbkkkXLIINLQEJZaaCHJaVCFBBOOaaaaIaIBFSk..kbGFVk......',
+    '...kYk..kkkkkkbRFCCLTWWUaaWaFCVWWMBCHHOaWTacTTTLbk..kcLUZk......',
+    '....k..kbYbdbSEBAJOOWcZWYcUaMMWTWWBHHDITOOWOLZcLbk..kcNck.......',
+    '.......kbEAEEIHFOTOWYkcckYWUMaaNOWEHDICILJNIabXVXk..kcZk........',
+    '.....kkYMFACDFOLTacPkkbk.kZUaUWTLTJCTLDENaVNdkkbk...kck.........',
+    '...kkXSNFOOEBBMWZkkk..k..kbaUTTWIUJMaLLNUaaack.k..k..k..........',
+    '..kbMBBDTUUNCFDcMk........kbTLTWIUNacHFOaWaWNZkkkkXk............',
+    '..kYFCEOTUJHFHIMXk........kYNLUTIUWWaJHWYaWOHJSSSMMYkk..kkk.....',
+    '..kSHHOOIVCDDFFFbkk.......kdLOULNUUWaJLckYWWTNDBCCCMbYkkXRYk....',
+    '.kXMHNSCQEACBBDDMbPk.....kbNLTOFUUaUUJZkkXWUWTOOHLCBEMMQEAQk....',
+    '.kcFHVEFZBDBNOCAJMGPk...kbJHOOFTUWOLOQbkkRVTZVTOOONBDDDDCCJYk...',
+    '.kRFNMDFZBFDUUTHNCBMk..kcEBILFIUULIVcbk..kZakkXcaUJFFBDECFFQXk..',
+    'kbEFSBDDSCDIWccTIILMk..kYDDHDFTTNLWckk...kZbk.kkbcEFFTWUITFCGXk.',
+    'kbNVGAAQMBBObkkbZUNEYk.kMFDDCOOLNWck.....kRk...kbMDBZaWTHOOJBPk.',
+    '.kZaJINSBBAWbk.kkcUBRkkbEDFALOOJWWdk......k...kbGBEZSaaUIQVOIMRk',
+    '.kbaJIOcDHFZk....kVDRkkYBBBFLOLNUTYk..........kbJFZkkSWaLMbaLBbk',
+    '..kdFIWbPFCZk....kaFbkkYTUUEHLLFUOak..........kXJNYkkYVZLMPbOBbk',
+    '..kYFLckYCDSk....kSQk..kaUUJDFILHNUZkkk........kQSk.kbkZLGXXTBdk',
+    '..kYBLdkbEDQYk...kcYk..kcOTTCCFHDFFJQPRk.......kXXk..kkZHSkkVQk.',
+    '..kbMLbkbGCJYk..kPbk....kZVTNJCBFFFDAAQRk......kcYk...kTJbkRQbk.',
+    '...kbIckkbGHck..kYk......kRZNUTFCCDBABLQkk......kYk..kcIXkkbVbk.',
+    '....kSZk.kYFSk...k........kYTUUOOJBABCLLQXk......k...kZZk.kbZk..',
+    '.....kck..kYJbk......kkk...kcUTOLOUNJBHHDMk..........kck..kck...',
+    '.....kXYk..kcZk.....kPRbk...kXZVNNUUUTEDDFSk......k.kbk....k....',
+    '......kk....kdk....kYMGZk....kkkkSZZUUTECFNXk...kkYk.k..........',
+    '.............kbk..kXEBIck........kkkZUULLOZk...kRPSk............',
+    '..............k..kSEDBOZk..........kRWUNLObk...kMDSk............',
+    '................kREDBLOZk...........kVUIINk...kGCOYk............',
+    '...............kXECBFUTbk......kkkkkZOICHQk..kSFLTRk............',
+    '..............kcIIIENTVYk....kkRSSSVNHAHNYk..kVLWZk.............',
+    '...............kNOIUWaYk...kXEBAELNLOTckk....kQZk...............',
+    '..............kSNOIWaYk...kRMCCFUTOVcSk......kck................',
+    '..............kSOITaXk....kRDDFWaZkkkk........k.................',
+    '..............kSOIaYk....kYEDBOckk..............................',
+    '..............kSIQXk......kZOFVk................................',
+    '..............kSJbk.......kZOIQk................................',
+    '..............kZYk.........kVOIbk...............................',
+    '..............kYk..........kbVNQSkk.............................',
+    '...............k............kYaVTVSk............................',
+    '.............................kkkSZZSk...........................',
+  ]],
+  K: [[
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '......................kk...k....................................',
+    '.....................kIDkkkIk....kkkk...........................',
+    '......................kkIBBABk..kWOLNkkkk.......................',
+    '.....................kkkkkkBABkkTUJEEPPHFk......................',
+    '......kkk.......kkkkkWUSkk.kBAIPTTTOCCCGFJk.k...................',
+    '.....kIIBkk....kLOONOEEFGSk.kBAQTSTUNCCCCETkJkk.................',
+    '......kkBBIk..kETEPFEEEECFTkSIAZXSTUMJNECCRPNEOkk...............',
+    '.......kBBBk..kWRWCCEECCTUaSaIAQbZQZHNNNJWbbUGCNMkk.............',
+    '......kDBBkk.kXRSTPECCLWcUGJUQABIBAIJNMNJdLGOUGCELLk............',
+    '......kIABBBkkYTUPRRRYcbFECECEIBABDABIQNRdPJEELGCCFJk...........',
+    '.......kBBABDWdbORRRccRNECCCCCCCHVJIBABVcXPMGHFCCCCWk...........',
+    '........kkBAQaXUORRYWJJHMCCCCCCBCSPLJIAQcaXTEHGFJLEMNk..........',
+    '.........kBAZXYYOPWUHHHHMCCCCCCFGFWJJDBQaVPUbWRRHNGPJGk.........',
+    '.........kBAQVZdTTcMGHHGHRLCCCHGHGaQIBBIVYNOcSXQIRGOMGk.........',
+    '.......k..kAAABQddeWPJFMURRUSEGHGHPDEDBABZNOWMLQABZaWk..........',
+    '......kSk.kQIDBAQPcWTUWRRRRRREGGGPXCECCIAQaYTNLGQIdUk....kkk....',
+    '.....kOJPkTUVJJAIPVZTTWPRRRRRHFGMcWEGGGGAIbdUNNOGMGNk...kBIDk...',
+    '....kPQINPaTSHODBQDDVTYOPRRRRPELaaUFGGGIAADQdYPNOMLUk..kBBkk....',
+    '...kUUDJJYUUWMUQAABBDZYPORPRUYYZZUUHGGDBDIBAIddSTLJUk.kBABk.....',
+    '..kLTSIIMWXacYYQBIQQAQcaWYaddcZBIVVIBBBIOHHIBecbdXTPk..kABk.....',
+    '..kSRRHDaUNOCCJQIPTaBIaddddXURSQBBBBBIFGOHJHEdROXUkk..kBBIk.....',
+    '..kXSTQIGEFLCCCCFabXQIbdcccPRRRRQABVHFGGPMHHLcFHObkkkkBABk......',
+    '..kbbUIADEGHFCCCCRbXYZUcYYaRPRRRIBQTUFGJHTLHaXFGTkkBBBBBk.......',
+    '.kLcULFDAHGGGCCCGRcYaYCbYXXaPRRIBQTTUGGGGPNScUOFRkkBABBk........',
+    'kLSPSEFFBBHHQCCCROabGkkXXXXXZQIABSTURWXMGLNdWTWXk.kBBkk.........',
+    'kUOPJFFFJBBBBDBDPPakk.kMcYWQIBBIBIVSWWWWXYddccVRkkDBBkkkk.......',
+    'TROPEEFPTQAIVVQIQTTk...kNbbQQQTTQAIXYWWWcdbdcNDDROFGJkLNNk......',
+    'SPOFFLPTURAIXXYZQYk.....kXaaaWTUSBIYaccTcYabPOJIOEECCUHCFRk.....',
+    'WWaOPPPPUWDIMMbPWdEk...kJYWWPYaWQAQUUWkkaYaWMNPaPHCCLTLECCHkkk..',
+    'SYXOPPPRaTCCCCLECCGRk.kURLJNCCETQDWWaSkkNbcYOLYPMRNJbECMNESPNJk.',
+    'kaWUORTbPGFCCCCUFCCGLkLYRHJLCCCCGBIWbTk.kRWaWOUGLMSdJCCCMaPCCCUk',
+    'kcaULXbaEHHHCCCOSLECSkUWUHJSWOECHIBHLGXkkkcWYbSEJMXdCCCEMcNJFCMk',
+    '.kWbbUNTJGHHECCLcRGJWkUWWUaaWWTFHJBINMcPRkcYYcYUHLbdRLCLSdSJJLRR',
+    '.kEcWHLRLGGHFTTWYcSUakPYXbbTVcWNGLIBJTWELNkXacWXXOccYYOOaENRSSTR',
+    '.kPUVJLNSFGMRYcGEbWUakkccOMCCMcXFRSBDcNEEJPkUTXXWadNJUabMHECLaaS',
+    '.kWTUMJLPNUWXdTMEHcWRkLOGHLECCOcPUUDBbNMCELPkOXWWbeJHNabLHGGNPbk',
+    '.kNUTRHJOXcadUPPHEONkkPHJJLFCCEcYWVBQTSRLEFOGkaXWcWXPUWETRJJRRak',
+    '..kURUJRWaaOPbRPPJMkkUMJJJJGEFERcZIIaNPOPJFFUkJXYdNObcLGCGWYUXPk',
+    '..kRUUbbdbTRJRXPRUXEWcLJJHHELLJUdZIZaSNOPPEFUkkkkXSPUXGJHHHTcYk.',
+    '..kLYYaaYZTSSLcXYXkUXaLHJGHEJLJRCaZYaaOOOPOWUk..kbTUcWWNHJTUbk..',
+    '...kTYaWTYXTTTaLGkkOUaPGHRWRHLJRkSbYYYaPOOSbHkk.kNYYSLMWUTUYUk..',
+    '....kkUWWUcacTCkWOUXWaTTWWWYHLOPkkSbaYYXOObdPNSk.kkPSPPNWbdHk...',
+    '......kUaXFkkkWWMHCdeccWWWWWUWdk..kGWTYdWadHEEERk..kcWUUXbPk....',
+    '.......kkkk.kOSGGGEJHIIcXWWYSkk....kkkYdddSMECCRk...kEYbTkk.....',
+    '..........kkUUMFGFLHDABRdXWPk......kRSTbdcHMLGPTk....kkkk.......',
+    '.......kkkBIZUPEGOVIAIJPdkkk......kYUMMNYOLMJUWWk...............',
+    '......kIBBABaYYGUUQBQOOOUPk......kaXWMLLWOMLLWWRk...............',
+    '......kBBBBIaYaPTVBITSSOTak......kcWWPMSbRRLPWUOk...............',
+    '.....kkBBkkRaYcWWIAQRSSRTak......kcWWTWXWSSPTabaOkkk............',
+    '....kIIIk.kMddSPPOIUYSRSXTk.......kbWTUbTRSYdaCCCPUEk...........',
+    '.....kkkkkTbbREECCCCLWWaRk........kLccccPRWXHJRFCCERk...........',
+    '.......kEWWUPPNHMLNMHLdYk.........kTdddaTTcEEEGPRJOTPkk.........',
+    '.......kaTWPPRYNMLWNLLaaJk.......kHcXUSRUXaRGCEFTXLPMPLk........',
+    '......kaWWMMOWECCCGFCCCOYk.......kWUWUPSSYaSSRENLECCECFSk.......',
+    '......kYWXRRUYCCCCCOCCCEUOk.....kSXUUWRSSbRSRRPMMXCHPFHTk.......',
+    '.....kPYWUSSaWFJJLOVMLJGSRk.....kSUUUSRSSbPSRRTMMYGJNGHRk.......',
+    '.....kaUYPSUcLHJJJMXOLLFPWLk....kSYabYXYYdUSSRUMLYNJJLHLUk......',
+    '.....kWWYWXYcJLJJJMYOLLFPXOk.....kkkkkkkkkWUWWWWUaUPRUTUPk......',
+    '......kkkkkkPOOPPPURPUPNMkk...............kkkkkkkkkkkkkkk.......',
+  ], [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '......................kk...k....................................',
+    '.....................kIDkkkIk....kkkk...........................',
+    '......................kkIBBABk..kWOLNkkkk.......................',
+    '.....................kkkkkkBABkkTUJEEPPHFk......................',
+    '......kkk.......kkkkkWUSkk.kBAIPTTTOCCCGFJk.k...................',
+    '.....kIIBkk....kLOONOEEFGSk.kBAQTSTUNCCCCETkJkk.................',
+    '......kkBBIk..kETEPFEEEECFTkSIAZXSTUMJNECCRPNEOkk...............',
+    '.......kBBBk..kWRWCCEECCTUaSaIAQbZQZHNNNJWbbUGCNMkk.............',
+    '......kDBBkk.kXRSTPECCLWcUGJUQABIBAIJNMNJdLGOUGCELLk............',
+    '......kIABBBkkYTUPRRRYcbFECECEIBABDABIQNRdPJEELGCCFJk...........',
+    '.......kBBABDWdbORRRccRNECCCCCCCHVJIBABVcXPMGHFCCCCWk...........',
+    '........kkBAQaXUORRYWJJHMCCCCCCBCSPLJIAQcaXTEHGFJLEMNk..........',
+    '.........kBAZXYYOPWUHHHHMCCCCCCFGFWJJDBQaVPUbWRRHNGPJGk.........',
+    '.........kBAQVZdTTcMGHHGHRLCCCHGHGaQIBBIVYNOcSXQIRGOMGk.........',
+    '.......k..kAAABQddeWPJFMURRUSEGHGHPDEDBABZNOWMLQABZaWk..........',
+    '......kSk.kQIDBAQPcWTUWRRRRRREGGGPXCECCIAQaYTNLGQIdUk....kkk....',
+    '.....kOJPkTUVJJAIPVZTTWPRRRRRHFGMcWEGGGGAIbdUNNOGMGNk...kBIDk...',
+    '....kPQINPaTSHODBQDDVTYOPRRRRPELaaUFGGGIAADQdYPNOMLUk..kBBkk....',
+    '...kUUDJJYUUWMUQAABBDZYPORPRUYYZZUUHGGDBDIBAIddSTLJUk.kBABk.....',
+    '..kLTSIIMWXacYYQBIQQAQcaWYaddcZBIVVIBBBIOHHIBecbdXTPk..kABk.....',
+    '..kSRRHDaUNOCCJQIPTaBIaddddXURSQBBBBBIFGOHJHEdROXUkk..kBBIk.....',
+    '..kXSTQIGEFLCCCCFabXQIbdcccPRRRRQABVHFGGPMHHLcFHObkkkkBABk......',
+    '..kbbUIADEGHFCCCCRbXYZUcYYaRPRRRIBQTUFGJHTLHaXFGTkkBBBBBk.......',
+    '.kLcULFDAHGGGCCCGRcYaYCbYXXaPRRIBQTTUGGGGPNScUOFRkkBABBk........',
+    'kLSPSEFFBBHHQCCCROabGkkXXXXXZQIABSTURWXMGLNdWTWXk.kBBkk.........',
+    'kUOPJFFFJBBBBDBDPPakk.kMcYWQIBBIBIVSWWWWXYddccVRkkDBBkkkk.......',
+    'TROPEEFPTQAIVVQIQTTk...kNbbQQQTTQAIXYWWWcdbdcNDDROFGJkLNNk......',
+    'SPOFFLPTURAIXXYZQYk.....kXaaaWTUSBIYaccTcYabPOJIOEECCUHCFRk.....',
+    'WWaOPPPPUWDIMMbPWdEk...kJYWWPYaWQAQUUWkkaYaWMNPaPHCCLTLECCHkkk..',
+    'SYXOPPPRaTCCCCLECCGRk.kURLJNCCETQDWWaSkkNbcYOLYPMRNJbECMNESPNJk.',
+    'kaWUORTbPGFCCCCUFCCGLkLYRHJLCCCCGBIWbTk.kRWaWOUGLMSdJCCCMaPCCCUk',
+    'kcaULXbaEHHHCCCOSLECSkUWUHJSWOECHIBHLGXkkkcWYbSEJMXdCCCEMcNJFCMk',
+    '.kWbbUNTJGHHECCLcRGJWkUWWUaaWWTFHJBINMcPRkcYYcYUHLbdRLCLSdSJJLRR',
+    '.kEcWHLRLGGHFTTWYcSUakPYXbbTVcWNGLIBJTWELNkXacWXXOccYYOOaENRSSTR',
+    '.kPUVJLNSFGMRYcGEbWUakkccOMCCMcXFRSBDcNEEJPkUTXXWadNJUabMHECLaaS',
+    '.kWTUMJLPNUWXdTMEHcWRkLOGHLECCOcPUUDBbNMCELPkOXWWbeJHNabLHGGNPbk',
+    '.kNUTRHJOXcadUPPHEONkkPHJJLFCCEcYWVBQTSRLEFOGkaXWcWXPUWETRJJRRak',
+    '..kURUJRWaaOPbRPPJMkkUMJJJJGEFERcZIIaNPOPJFFUkJXYdNObcLGCGWYUXPk',
+    '..kRUUbbdbTRJRXPRUXEWcLJJHHELLJUdZIZaSNOPPEFUkkkkXSPUXGJHHHTcYk.',
+    '..kLYYaaYZTSSLcXYXkUXaLHJGHEJLJRCaZYaaOOOPOWUk..kbTUcWWNHJTUbk..',
+    '...kTYaWTYXTTTaLGkkOUaPGHRWRHLJRkSbYYYaPOOSbHkk.kNYYSLMWUTUYUk..',
+    '....kkUWWUcacTCkWOUXWaTTWWWYHLOPkkSbaYYXOObdPNSk.kkPSPPNWbdHk...',
+    '......kUaXFkkkWWMHCdeccWWWWWUWdk..kGWTYdWadHEEERk..kcWUUXbPk....',
+    '.......kkkk.kOSGGGEJHIIcXWWYSkk....kkkYdddSMECCRk...kEYbTkk.....',
+    '..........kkUUMFGFLHDABRdXWPk......kRSTbdcHMLGPTk....kkkk.......',
+    '.......kkkBIZUPEGOVIAIJPdkkk......kYUMMNYOLMJUWWk...............',
+    '......kIBBABaYYGUUQBQOOOUPk......kaXWMLLWOMLLWWRk...............',
+    '......kBBBBIaYaPTVBITSSOTak......kcWWPMSbRRLPWUOk...............',
+    '....kIIIk.kMddSPPOIUYSRSXTk.......kbWTUbTRSYdaCCCPUEk...........',
+    '.....kkkkkTbbREECCCCLWWaRk........kLccccPRWXHJRFCCERk...........',
+    '.......kEWWUPPNHMLNMHLdYk.........kTdddaTTcEEEGPRJOTPkk.........',
+    '.......kaTWPPRYNMLWNLLaaJk.......kHcXUSRUXaRGCEFTXLPMPLk........',
+    '......kaWWMMOWECCCGFCCCOYk.......kWUWUPSSYaSSRENLECCECFSk.......',
+    '......kYWXRRUYCCCCCOCCCEUOk.....kSXUUWRSSbRSRRPMMXCHPFHTk.......',
+    '.....kPYWUSSaWFJJLOVMLJGSRk.....kSUUUSRSSbPSRRTMMYGJNGHRk.......',
+    '.....kaUYPSUcLHJJJMXOLLFPWLk....kSYabYXYYdUSSRUMLYNJJLHLUk......',
+    '.....kWWYWXYcJLJJJMYOLLFPXOk.....kkkkkkkkkWUWWWWUaUPRUTUPk......',
+    '......kkkkkkPOOPPPURPUPNMkk...............kkkkkkkkkkkkkkk.......',
+  ]],
+  P: [[
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '..............................kkkkkk............................',
+    '.............................kRXNNRRk...........................',
+    '............................kRNAAAMOVkkkk.......................',
+    '........................kkkkVOMMFOMNXZRPRkkkkkkkk...............',
+    '.......................kRYRGaOOOOXOXadNFOYRZLHHRRkkkkkk.........',
+    '.................kkkkkkaONabbabZYVUTLRNNXZTLJJEEJVGPRPRk........',
+    '................kRYXVPVcYVQQRQJLJIHEJSZacQJIHEEHILcUIEEQk.......',
+    '...............kaMAANYcUQJQSFMIJTIEITTLQLIHJQECCCEJWWQIHRk......',
+    '..............kPXMFMOOVLSTJUYaLIHHUTICCEJQWeddWECCCEJUSQWkk.....',
+    '..............kYNNOOXaSQFAXLULPFPIQEEEHSUccddeZdTECCCDEIITVk....',
+    '..............kaXXYYbTLYMMXLHLXNXEEETWcUQJSUWdEBQcbQECLCEETk....',
+    '.............kbdYacWQTLbaaSEEJWVDDJWWWQLIEELTcLBBTLZccbLEESPk...',
+    '.........kkkkcWWWUTTUTTVUSILTQEDJUWSbWWUIIEETLWIBBBZbUUQcEEUGk..',
+    '.......kkYXYaWWSLTPUSUVMFNRTLHESUbTUUUUSEPECESJSbWbQHEEEECCCUk..',
+    '......kGYFAMXaNPQWSLUOFAAFFNLHSbdcLWWQLCGDCCCCEHEEECCCEEIHIEQk..',
+    '.....kGYMFMOcMFXUJLQXMNFFMMNWSbdcLIITLCCCEIDFDDEEEIJSWVbPbVWVk..',
+    '.....kROMMOabYYbLJLUNNMONOOYdcdWHEECCCEESRMFOYcWVcdcZdRdRRGVkkk.',
+    '.....kaOOXYWWWUQLLLWXXOXXXabWbdEEHCCCEIUYFMadddccddQQdaQSVPkkCCk',
+    '.....kZXOaWWULIQRQLScYXYYbUUJbSEHHECESWYMMadWdWBBcbBBZGJRkkkkBEk',
+    '.....kcZaWUVGLQMAMSJUbccWWPRTbHEHTILUcaMMYdSBESBBSIIUQQUDkCBkEk.',
+    '....kdUUWWURRUVNMXbQTTLQURFMbcJHEJbcbZNFXdSIBEBIIBBAESBBUkEBEkk.',
+    '...kkcUWWLISUTWaaZUWTILSTZXYWWbLHEILWOFFYWBBEBBEBBBBBBBBSkJIGkEk',
+    '..kVZbWWEIQUdWWWWWSSITWTWbcWSTWcSLITaMFFMNGEABJIBBBBBABEEUGkkEBE',
+    '.kVXFNWIJUbcdddccWUQTWUUcbJIEJUcbWWdOMNMFFFFBGFFNPBBBBABBEELkJEI',
+    '.kYMFOVQUcWEEEJcddcWQUWccQHLQIJWYYddYNNOOXYYBQXMMFDBBIBABBBIkkPk',
+    '.kYOOYUbWECEIDEHJUddUUccLJTWUUUUaOXYaaYYaYOOBPXXXXOBDFGBABBBUkk.',
+    'kZaXaWWUIEIQTLIEEIQdbWdLLQHECELcdOMYXYYXONMRAENXXYVBENMHBBBBUk..',
+    'RbUcbbbSUbWVJHCCCEIQdcWISIECCCEJWaNNYOONMFMPBEOOMNRBEaXZBBTITk..',
+    'ZTGVbdccQJECEECCCCEIcdJLLQQECCHHEWYMaOMFMMMMPRNFMXXQRXdZBBRZk...',
+    'cTQWddSECCEHHHCCCCEIWdIQQNAOEHLIEHdXYNNMFFFFXNFFOXXGNYkPBBPk....',
+    'kbTbdECHJTSHHIECCELIUeLQYMFMTRFFPEUcONMFMMNOMFFMONXDNZkkELkkkk..',
+    'kbWdHEHTUUEEIJIIILUIUdWSVXXYQXFFXEQaOONNNOXMFFFOMMOYYk.kELkECEk.',
+    'kbbWEHQUWECHTIJJQUSLdddTQVZLIZXXaEQaOOOOXOMFFFMNFMOZk..kEHkEBHk.',
+    'kRdUHQUWUEHLULTUUUIQddeTIIECEIbWJESaXXYXNMMMMNOFMNOVk..kEEkHLk..',
+    '.kdWJUWSEILTUUUUWJHUeadWHICEEEJJEIcXOONNNMMNNNNNONaZk..kEEkkk...',
+    '.kcdWdTEHLUUUUUUQHIdaYdDFHECCTdWQTaXOOOONNNOXNNXOYbTVkkQBBGk....',
+    '.kPddTILLUUWWWTQIHWdXYRGDPECCCHQbdaXOOOONOXXOOOOYcUJUGkSBBJk....',
+    '.kRbLEJUUUUWWJJLISdYOXdXVUHHECCCEUdYOONXYYXOXOXdcWULLVkkLSk.....',
+    'kVUIHLUUUUSTJLUSWdYXOOYdWUSHHHCCCCQdcaaaXOOXYacWWULLJWk.kk......',
+    'GVHJLUUUUSISWbbddYOXOOOZSTPGIIHEDCCSaXXOOXYcRdWUUUQJJUdk........',
+    'PQJTWbUUUbbddddaYXOOXXOZQUONQPGIEECEWYXXaRPkkPdWUUUSJLWZkk.k....',
+    'RWITUbcdeddRkZcYXXXOOXadUQZZQNFPHHEEQdRRkkk..kAdbWLIIILIWZkDk...',
+    'PcJJLJQWbWdRkkPVaXXXXOOYbLTSJaYQHGGEHbkk....kRVWUWQITSJTTQSTVk..',
+    'kVUIJIHLUSTcZkkkGVaYYXXXYTITJJLHXFMJHWPk...kVPQUWcWIJdQHLWJQDPk.',
+    '.kcLIUIELbLIQbVPkkRVRaaaadSQTQIHZXYIILUVkkkkZPZVVRcRGWWSPPbVDARk',
+    '.kcQEWQEDUbQEEHTZkkkkGGGkGRWSSQHITLEEHIQVRVVGGkkkkVDAcdcGARcVRRk',
+    '.kbECUcSECQbWJELRVVk.kkk.kkPZbTQIHEJHCLUJHEJTZZk.kRPGVkRbGPkkkRk',
+    'kZLQHQbWJEQWbbSVAARk.......kkZQTQHCSUJEEHTUIHPDVk.kRRk.kkVRk..k.',
+    'PTPAPWWbTTADcWbZGDCdk.......kdTSUJECQcTEERRWWGCGPk.kk....kk.....',
+    'PVDAGbcbcRCAZbZVRRDdk.......kRdbcWIJQbWUTCARcbRDZk..............',
+    'PcDDcZkkGcGAbkkkkkVck........kkkVbWGAbccbPDAZkkVZk..............',
+    'kRPGPk..kPRCVk....kk............kkZRARPkkRRDZk.kk...............',
+    '.kRZk....kRVGk....................kVGPk..kkVVk..................',
+    '..kk......kkk......................kZVk....kk...................',
+  ], [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '..............................kkkkkk............................',
+    '.............................kRXNNRRk...........................',
+    '............................kRNAAAMOVkkkk.......................',
+    '........................kkkkVOMMFOMNXZRPRkkkkkkkk...............',
+    '.......................kRYRGaOOOOXOXadNFOYRZLHHRRkkkkkk.........',
+    '.................kkkkkkaONabbabZYVUTLRNNXZTLJJEEJVGPRPRk........',
+    '................kRYXVPVcYVQQRQJLJIHEJSZacQJIHEEHILcUIEEQk.......',
+    '...............kaMAANYcUQJQSFMIJTIEITTLQLIHJQECCCEJWWQIHRk......',
+    '..............kPXMFMOOVLSTJUYaLIHHUTICCEJQWeddWECCCEJUSQWkk.....',
+    '..............kYNNOOXaSQFAXLULPFPIQEEEHSUccddeZdTECCCDEIITVk....',
+    '..............kaXXYYbTLYMMXLHLXNXEEETWcUQJSUWdEBQcbQECLCEETk....',
+    '.............kbdYacWQTLbaaSEEJWVDDJWWWQLIEELTcLBBTLZccbLEESPk...',
+    '.........kkkkcWWWUTTUTTVUSILTQEDJUWSbWWUIIEETLWIBBBZbUUQcEEUGk..',
+    '.......kkYXYaWWSLTPUSUVMFNRTLHESUbTUUUUSEPECESJSbWbQHEEEECCCUk..',
+    '......kGYFAMXaNPQWSLUOFAAFFNLHSbdcLWWQLCGDCCCCEHEEECCCEEIHIEQk..',
+    '.....kGYMFMOcMFXUJLQXMNFFMMNWSbdcLIITLCCCEIDFDDEEEIJSWVbPbVWVk..',
+    '.....kROMMOabYYbLJLUNNMONOOYdcdWHEECCCEESRMFOYcWVcdcZdRdRRGVkkk.',
+    '.....kaOOXYWWWUQLLLWXXOXXXabWbdEEHCCCEIUYFMadddccddQQdaQSVPkkCCk',
+    '.....kZXOaWWULIQRQLScYXYYbUUJbSEHHECESWYMMadWdWBBcbBBZGJRkkkkBEk',
+    '.....kcZaWUVGLQMAMSJUbccWWPRTbHEHTILUcaMMYdSBESBBSIIUQQUDkCBkEk.',
+    '....kdUUWWURRUVNMXbQTTLQURFMbcJHEJbcbZNFXdSIBEBIIBBAESBBUkEBEkk.',
+    '...kkcUWWLISUTWaaZUWTILSTZXYWWbLHEILWOFFYWBBEBBEBBBBBBBBSkJIGkEk',
+    '..kVZbWWEIQUdWWWWWSSITWTWbcWSTWcSLITaMFFMNGEABJIBBBBBABEEUGkkEBE',
+    '.kVXFNWIJUbcdddccWUQTWUUcbJIEJUcbWWdOMNMFFFFBGFFNPBBBBABBEELkJEI',
+    '.kYMFOVQUcWEEEJcddcWQUWccQHLQIJWYYddYNNOOXYYBQXMMFDBBIBABBBIkkPk',
+    '.kYOOYUbWECEIDEHJUddUUccLJTWUUUUaOXYaaYYaYOOBPXXXXOBDFGBABBBUkk.',
+    'kZaXaWWUIEIQTLIEEIQdbWdLLQHECELcdOMYXYYXONMRAENXXYVBENMHBBBBUk..',
+    'RbUcbbbSUbWVJHCCCEIQdcWISIECCCEJWaNNYOONMFMPBEOOMNRBEaXZBBTITk..',
+    'ZTGVbdccQJECEECCCCEIcdJLLQQECCHHEWYMaOMFMMMMPRNFMXXQRXdZBBRZk...',
+    'cTQWddSECCEHHHCCCCEIWdIQQNAOEHLIEHdXYNNMFFFFXNFFOXXGNYkPBBPk....',
+    'kbTbdECHJTSHHIECCELIUeLQYMFMTRFFPEUcONMFMMNOMFFMONXDNZkkELkkkk..',
+    'kbWdHEHTUUEEIJIIILUIUdWSVXXYQXFFXEQaOONNNOXMFFFOMMOYYk.kELkECEk.',
+    'kbbWEHQUWECHTIJJQUSLdddTQVZLIZXXaEQaOOOOXOMFFFMNFMOZk..kEHkEBHk.',
+    'kRdUHQUWUEHLULTUUUIQddeTIIECEIbWJESaXXYXNMMMMNOFMNOVk..kEEkHLk..',
+    '.kdWJUWSEILTUUUUWJHUeadWHICEEEJJEIcXOONNNMMNNNNNONaZk..kEEkkk...',
+    '.kcdWdTEHLUUUUUUQHIdaYdDFHECCTdWQTaXOOOONNNOXNNXOYbTVkkQBBGk....',
+    '.kPddTILLUUWWWTQIHWdXYRGDPECCCHQbdaXOOOONOXXOOOOYcUJUGkSBBJk....',
+    '.kRbLEJUUUUWWJJLISdYOXdXVUHHECCCEUdYOONXYYXOXOXdcWULLVkkLSk.....',
+    'kVUIHLUUUUSTJLUSWdYXOOYdWUSHHHCCCCQdcaaaXOOXYacWWULLJWk.kk......',
+    'GVHJLUUUUSISWbbddYOXOOOZSTPGIIHEDCCSaXXOOXYcRdWUUUQJJUdk........',
+    'PQJTWbUUUbbddddaYXOOXXOZQUONQPGIEECEWYXXaRPkkPdWUUUSJLWZkk.k....',
+    'RWITUbcdeddRkZcYXXXOOXadUQZZQNFPHHEEQdRRkkk..kAdbWLIIILIWZkDk...',
+    'PcJJLJQWbWdRkkPVaXXXXOOYbLTSJaYQHGGEHbkk....kRVWUWQITSJTTQSTVk..',
+    '.kcLIUIELbLIQbVPkkRVRaaaadSQTQIHZXYIILUVkkkkZPZVVRcRGWWSPPbVDARk',
+    '.kcQEWQEDUbQEEHTZkkkkGGGkGRWSSQHITLEEHIQVRVVGGkkkkVDAcdcGARcVRRk',
+    '.kbECUcSECQbWJELRVVk.kkk.kkPZbTQIHEJHCLUJHEJTZZk.kRPGVkRbGPkkkRk',
+    'kZLQHQbWJEQWbbSVAARk.......kkZQTQHCSUJEEHTUIHPDVk.kRRk.kkVRk..k.',
+    'PTPAPWWbTTADcWbZGDCdk.......kdTSUJECQcTEERRWWGCGPk.kk....kk.....',
+    'PVDAGbcbcRCAZbZVRRDdk.......kRdbcWIJQbWUTCARcbRDZk..............',
+    'PcDDcZkkGcGAbkkkkkVck........kkkVbWGAbccbPDAZkkVZk..............',
+    'kRPGPk..kPRCVk....kk............kkZRARPkkRRDZk.kk...............',
+    '.kRZk....kRVGk....................kVGPk..kkVVk..................',
+    '..kk......kkk......................kZVk....kk...................',
+  ]],
+};
+// ===== 33_tut.js : 튜토리얼 판 (사용자 2026-12-16·17) =====
+// - 노말 첫 판 = 튜토리얼 판: 웨이브 15까지, 사령관·유물 없음, 고정 맵. 클리어하면 노말 1단계가 열림(첫 클리어만 정수)
+// - 안내가 떠 있는 동안은 정해진 행동만 할 수 있음 (tutAllow). 할 일은 ★ 칸·버튼 반짝임으로 보여줌
+// - 흐름: 궁수 설치 → 레벨업 → 강화 카드 → Lv3 진화 → 불꽃+빙결 시너지 → 상성 → 곡괭이·곡괭이 판매·타워 판매 → 자유
+// - 메뉴의 '튜토리얼 다시 보기'로 언제든 다시 (정수 없음)
+let runTut = false, tutS = 0, tutBlkT = 0, _tutShown = -1;
+const TUT_ROCKS = [[3, 2, 0], [12, 8, 0], [8, 3, 1], [6, 9, 0], [13, 2, 0], [2, 8, 0], [10, 1, 1]]; // [x, y, 보물]
+const TUT_END = 15;
+// w: 그 웨이브가 끝난 뒤 준비 시간에 나옴 (pick은 보상 창이 떠 있을 때)
+const TUT2 = [
+  { w: 0, need: 'ok', t: '🏰 <b>미로 디펜스</b>는 타워가 곧 벽이에요. 바닥의 <b>자갈길</b>은 적이 지나갈 가장 짧은 길이에요. 타워로 길을 막으면 적이 돌아가고, 자갈길도 저절로 다시 깔려요.' },
+  { need: 'place', k: 'arrow', at: [5, 5], t: '<b>궁수</b> 버튼을 누르고, 반짝이는 <b>★ 칸</b>에 설치해 보세요. 놓기 전에 바뀔 길이 미리 보여요.' },
+  { need: 'place', k: 'arrow', at: [9, 6], t: '자갈길이 휘었죠? 길이 길수록 오래 때릴 수 있어요. <b>★ 칸</b>에 궁수를 하나 더 놓아 길을 더 꼬아 보세요.' },
+  { need: 'up', at: [5, 5], t: '타워를 키워 볼게요. <b>★ 궁수</b>를 눌러 선택하고 <b>레벨업</b>을 누르세요.' },
+  { need: 'start', t: '준비 끝! <b>웨이브 시작</b>을 누르세요. <small>(배속 버튼으로 빠르게 볼 수 있어요)</small>' },
+  { w: 1, pick: 1, need: 'pick', t: '웨이브를 깨면 <b>강화 카드</b>를 하나 골라요. 마음에 드는 걸 고르세요.' },
+  { w: 1, need: 'up3', at: [5, 5], t: '타워가 <b>Lv3</b>이 되면 <b>진화</b>할 수 있어요. <b>★ 궁수</b>를 선택하고 Lv3까지 레벨업하세요. <small>(골드는 튜토리얼이 채워 줘요)</small>' },
+  { need: 'evo', t: '진화 갈래를 하나 고르세요. 한 번 고르면 바꿀 수 없어요.' },
+  { need: 'start', t: '진화 완료! <b>웨이브 시작</b>을 누르세요.' },
+  { w: 2, need: 'place', k: 'fire', at: [7, 4], t: '이번엔 <b>시너지</b>예요. 붙어 있는 타워끼리 힘을 합쳐요. <b>★ 칸</b>에 <b>불꽃</b>을 놓으세요.' },
+  { need: 'place', k: 'frost', at: [8, 4], t: '불꽃 바로 옆 <b>★ 칸</b>에 <b>빙결</b>을 놓아 보세요. 놓기 전에 받을 시너지가 팝업으로 보여요.' },
+  { need: 'ok', t: '<b>💨 증기</b> 시너지! 불꽃과 빙결이 붙으면 맞은 적이 느려져요. 모든 시너지는 메뉴 → 도감 → 시너지에서 볼 수 있어요.' },
+  { need: 'start', t: '<b>웨이브 시작</b>!' },
+  { w: 3, need: 'ok', t: '<b>⚖ 상성</b>: 몬스터마다 약점·저항 속성이 있어요. 약점이면 피해 1.5배(주황 숫자), 저항이면 절반(회색 숫자). <b>다음 웨이브</b> 미리보기에 「약점」이 나오니, 여러 속성 타워를 섞어 두면 안전해요.' },
+  { need: 'start', t: '<b>웨이브 시작</b>!' },
+  { w: 4, need: 'mine', at: [8, 3], t: '⛏ <b>곡괭이</b>로 바위를 부술 수 있어요. 곡괭이 버튼을 누르고 <b>★ 바위</b>를 누르세요. 금색 점이 있는 바위엔 보물 골드가 있어요.' },
+  { need: 'axesell', t: '남는 곡괭이는 팔 수 있어요. <b>곡괭이 버튼을 꾹 누르세요</b> <small>(PC는 오른쪽 클릭)</small>. 값은 웨이브 × 15G예요.' },
+  { need: 'sell', at: [9, 6], t: '타워도 팔 수 있어요. <b>판매</b> 버튼을 켜고 <b>★ 궁수</b>를 누르세요. 쓴 골드의 70%를 돌려받아요.' },
+  { need: 'ok', t: '튜토리얼 끝! 이제 자유롭게 <b>웨이브 15</b>까지 버텨 보세요. 웨이브 10엔 보스가 나와요. 타워를 꾹 누르면 <small>(PC는 오른쪽 클릭)</small> 자세한 정보가 떠요.' },
+];
+const tutNeed = () => !meta.tutDone && !(meta.runs > 0); // 처음 하는 사람만 새 게임 = 튜토리얼 판
+const tutCur = () => runTut && tutS < TUT2.length ? TUT2[tutS] : null;
+// 지금 단계가 화면에 나올 때인가 (w가 있으면 그 웨이브 준비 시간, pick은 보상 창)
+function tutReady(s) {
+  if (!s || over) return false;
+  if (s.pick) return wave == s.w && choosing;
+  if (s.need == 'evo') return true;
+  if (s.w != null) return wave == s.w && !running && !choosing && !endPend;
+  return !running;
+}
+const tutBlocked = () => Date.now() - tutBlkT < 300;
+function tutNo(m) { tutBlkT = Date.now(); say('📘 튜토리얼: ' + m); return false; }
+// 이 행동을 지금 해도 되나? (튜토리얼 판이 아니거나 안내가 없으면 다 됨)
+function tutAllow(kind, x, y, k) {
+  const s = tutCur(); if (!s) return true;
+  const at = s.at && x == s.at[0] && y == s.at[1];
+  if (s.need == 'ok' && tutReady(s)) return tutNo('안내를 읽고 「알겠어요」를 누르세요');
+  if (kind == 'place') return s.need == 'place' && at && k == s.k ? true : tutNo(s.need == 'place' ? '★ 칸에 ' + short(s.k) + '을(를) 놓으세요' : '안내대로 해 보세요');
+  if (kind == 'up') return (s.need == 'up' || s.need == 'up3') && at ? true : tutNo(s.need == 'up' || s.need == 'up3' ? '★ 타워를 레벨업하세요' : '지금은 레벨업할 때가 아니에요');
+  if (kind == 'start') return s.need == 'start' || !tutReady(s) && s.w != null && s.w > wave ? true : tutNo('안내대로 먼저 해 보세요');
+  if (kind == 'sell') return s.need == 'sell' && at ? true : tutNo(s.need == 'sell' ? '★ 궁수를 파세요' : '지금은 팔 때가 아니에요');
+  if (kind == 'mine') return s.need == 'mine' && at ? true : tutNo(s.need == 'mine' ? '★ 바위를 부수세요' : '지금은 곡괭이를 쓸 때가 아니에요');
+  if (kind == 'axesell') return s.need == 'axesell' ? true : tutNo('지금은 곡괭이를 팔 때가 아니에요');
+  if (kind == 'hero') return tutNo('튜토리얼에서는 영웅을 쓸 수 없어요');
+  return true;
+}
+// 행동을 했으면 다음 단계로
+function tutDo(kind, a) {
+  const s = tutCur(); if (!s) return;
+  let ok = false;
+  if (kind == s.need) ok = true;
+  else if (kind == 'up' && s.need == 'up3') ok = a && a.lv >= 3;
+  if (ok) { tutS++; _tutShown = -1; setTimeout(tutShow, 0); }
+}
+// 이 단계에 필요한 골드를 채워 줌
+function tutGold(s) {
+  let need = 0;
+  if (s.need == 'place') need = tc(s.k);
+  else if (s.need == 'up' || s.need == 'up3') {
+    const t = towers.find(u => u.x == s.at[0] && u.y == s.at[1]);
+    if (t) { const lv0 = t.lv; for (let lv = t.lv; lv < (s.need == 'up3' ? 3 : lv0 + 1); lv++) { t.lv = lv; need += uc(t); } t.lv = lv0; }
+  }
+  if (s.need == 'mine' || s.need == 'axesell') axes = Math.max(axes, s.need == 'mine' ? 2 : 1);
+  if (gold < need) { gold = need; ui(); }
+}
+function tutShow() {
+  if (!runTut) return;
+  const s = tutCur(), el = $('tip');
+  if (!s) { if (_tutShown != -2) { _tutShown = -2; tipHide(); } return; }
+  if (!tutReady(s)) { if (el.style.display == 'block') tipHide(); _tutShown = -1; return; }
+  if (_tutShown == tutS) return;
+  _tutShown = tutS; tutGold(s);
+  if (el.classList) el.classList.toggle('over', !!(s.pick || s.need == 'evo')); // 보상·진화 창 위에 띄움
+  el.innerHTML = '<b>📘 튜토리얼 ' + (tutS + 1) + '/' + TUT2.length + '</b><br>' + s.t +
+    '<br>' + (s.need == 'ok' ? '<button id="tipOk">알겠어요</button>' : '') + '<button id="tipSkip">튜토리얼 끄기</button>';
+  el.style.display = 'block';
+  // 폰 세로: ★ 칸을 가리지 않게 맵 아래 미리보기 자리(#mid)에 띄움
+  const md = $('mid'), port = typeof innerHeight != 'undefined' && innerHeight > innerWidth * 1.1 && md && md.getBoundingClientRect;
+  const toMid = !!(port && s.at && el.classList && !el.classList.contains('over'));
+  if (el.classList) el.classList.toggle('mid', toMid);
+  if (toMid) { const r = md.getBoundingClientRect(); Object.assign(el.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', maxHeight: r.height + 'px' }); }
+  else Object.assign(el.style, { top: '', left: '', width: '', maxHeight: '' });
+  if (s.need == 'ok' && $('tipOk')) $('tipOk').onclick = () => { tutS++; _tutShown = -1; tipHide(); tutShow(); ui(); };
+  $('tipSkip').onclick = () => { tutS = TUT2.length; meta.tutDone = 1; Store.write(); tipHide(); say('튜토리얼을 껐어요. 웨이브 ' + TUT_END + '까지 자유롭게!'); ui(); };
+  ui();
+}
+// 판 시작 (init에서 부름): 고정 바위, 사령관·유물 없음
+function tutSetup() {
+  tutS = 0; _tutShown = -1;
+  for (const [x, y, gg] of TUT_ROCKS) if (!grid[y][x]) { grid[y][x] = 2; rocks.push({ x, y, gold: !!gg }); }
+  dist = calc();
+  ui();
+  say('📘 튜토리얼 판: 웨이브 ' + TUT_END + '까지');
+  tutShow();
+}
+// 버튼 반짝임: 지금 눌러야 할 버튼
+function tutBtnHi(b) {
+  const s = tutCur(); if (!s || !tutReady(s)) return false;
+  if (s.need == 'place') return b._tw == s.k && sel != s.k;
+  if (s.need == 'up' || s.need == 'up3') return b._key == 'up' && selT && selT.x == s.at[0] && selT.y == s.at[1];
+  if (s.need == 'start') return b._key == 'wave';
+  if (s.need == 'mine') return b._key == 'axe' && !mine;
+  if (s.need == 'axesell') return b._key == 'axe';
+  if (s.need == 'sell') return b._key == 'sell' && !sell;
+  return false;
+}
+// 맵 위: ★ 칸 강조 (나머지는 살짝 어둡게)
+function tutDraw() {
+  const s = tutCur(); if (!s || !s.at || !tutReady(s)) return;
+  const [x, y] = s.at, a = .55 + .35 * Math.sin(animT * 6);
+  g.save(); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.rect(0, 0, C * S, R * S); g.rect(x * S + S, y * S, -S, S); g.fill('evenodd'); g.restore();
+  g.strokeStyle = 'rgba(255,214,60,' + a + ')'; g.lineWidth = 3; g.strokeRect(x * S + 2, y * S + 2, S - 4, S - 4);
+  g.font = Math.round(S * .4) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,230,120,' + a + ')';
+  g.fillText('★', x * S + S / 2, y * S - S * .25 + Math.sin(animT * 4) * 3);
+}
+// 튜토리얼 판 끝: 처음이면 정수 + 노말 1단계 열림 안내
+function tutFinish(clear) {
+  sfx(clear ? 'win' : 'lose');
+  over = true; runLive = false; savedRun = null;
+  const first = clear && !meta.tutDone, e = first ? earnOf(true) : 0;
+  if (clear) meta.tutDone = 1;
+  meta.ess += e;
+  tipHide(); Store.write(); ui();
+  offer('<h2>' + (clear ? '📘 튜토리얼 완료!' : '패배…') + '</h2>' +
+    (clear ? (first ? '획득 정수 ✦' + e + ' <small>(웨이브×4 + 골드÷40 + 클리어 80)</small><br>보유 정수 ✦' + meta.ess + '<br><br>' : '<small>다시 보기는 연습이라 정수가 없어요</small><br><br>') +
+      '<b>🔥 노말 스테이지가 열렸어요!</b> 30웨이브를 버티면 클리어예요.<br><small>이제부터 판을 시작할 때 <b>사령관</b>(판 전체 능력)과 <b>유물</b>(특별한 효과)을 골라요. 정수로 <b>연구소</b>에서 영구 강화를 살 수 있어요.</small>'
+      : '웨이브 ' + wave + '까지 버텼어요. 튜토리얼을 다시 해 볼까요?'),
+    [clear ? { lab: '▶ 노말 스테이지 시작', cls: 'big go', f: () => init() } : { lab: '📘 튜토리얼 다시', cls: 'big go', f: () => init(false, false, null, true) },
+     { lab: '🔬 연구소', f: lab, noDone: 1 }, { lab: '타이틀로', f: title }]);
+}
 // ===== 09_main.js : 시작 =====
 
 // 시작: 저장 불러오기 → 빈 맵 → 타이틀
