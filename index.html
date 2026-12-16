@@ -569,7 +569,9 @@ const ascR = lv => runAsc >= lv; // 이번 판에 그 규칙이 켜져 있나
 const ascRulesHtml = a => Object.keys(ASC_RULES).filter(lv => a >= lv).map(lv => '⚠️ ' + ASC_RULES[lv].n + ': ' + ASC_RULES[lv].d).join('<br>');
 const ascHp = a => 1 + .2 * a;     // 적 체력
 // 스테이지 1~15 (일반·헬)와 기록 모드, 웨이브 4부터: 체력 +15%, 방어력 증가 2.5웨이브 → 2웨이브마다 +1 (사용자 2026-12-15: 그래도 쉬움. 기본 스테이지와 웨이브 1~3은 그대로)
-const stgUp = () => runAsc >= 1 && wave >= 4; // 기록 모드는 runAsc 15라 함께 적용 (사용자 2026-12-15)
+const stgUp = () => runAsc >= 1 && wave >= 4;
+// 헬 모드 적 강화 (사용자 2026-12-16: 헬이 헬이 아님): 웨이브 5부터 체력 ×1.5, 방어력 +3. 웨이브 1~4는 준비 시간이라 그대로. 보너스 몬스터 제외
+const hellUp = () => runHard && wave >= 5; // 기록 모드는 runAsc 15라 함께 적용 (사용자 2026-12-15)
 const ascSp = a => 1 + .03 * a;    // 적 이동 속도
 const ascEss = a => 1 + .25 * a;   // 정수 보상
 
@@ -763,7 +765,8 @@ function tc(k) {
   const base = TT[k].c * B.disc;
   // 건설 조합: 얻은 시점(B.cgN)까지 지은 타워는 4%, 그 뒤로 짓는 타워부터 2.5% (소급하지 않음)
   const n = towers.length, n0 = rel.cg ? Math.min(n, B.cgN != null ? B.cgN : 0) : n;
-  return Math.round(base * Math.pow(runHard ? 1.05 : 1.04, n0) * Math.pow(1.025, n - n0) * (runCmd == 'arch' ? .85 : 1) * (vetDisc() ? .7 : 1)) + (rel.vet && !vetDisc() ? Math.round(base) : 0);
+  const same = runHard ? Math.pow(1.02, towers.filter(t => t.k == k).length) : 1; // 헬: 같은 종류가 많을수록 그 종류만 더 비쌈 (1개당 +2%, 사용자 2026-12-16)
+  return Math.round(same * base * Math.pow(runHard ? 1.05 : 1.04, n0) * Math.pow(1.025, n - n0) * (runCmd == 'arch' ? .85 : 1) * (vetDisc() ? .7 : 1)) + (rel.vet && !vetDisc() ? Math.round(base) : 0);
 }
 
 const SAGE = () => runCmd == 'sage';
@@ -1038,7 +1041,7 @@ function init(resume, rec, mid) {
   B.tw.aura += .05 * spL('aura'); // 지원탑 전문화(증폭). 다른 타워 전문화는 전투 코드에서 특성별로 적용
   runCmd = null; runNoCmd = false;
   picks = {}; rel = {}; selT = null; over = false; choosing = false; autoCd = 0; wmod = null; nmod = null;
-  hero = null; heroK = null; heroPlace = false; moveT = null;
+  hero = null; heroK = null; heroPlace = false; heroSpot = null; moveT = null;
   rs = RS0(); ws = { t: 0, by: {}, leak: 0 };
   dist = calc();
   fxReset();
@@ -1155,10 +1158,10 @@ function ui() {
   // 상태마다 모양을 다르게: 골드 부족(흐림) / 소환 가능(금색) / 배치 대기(금색 깜빡임) / 배치 후(평범, 선택했을 때만 강조)
   const hImg = hk ? heroIcon(hk) : '';
   const hb = mk(tw, hero ? hImg + HH.n + ' Lv' + hero.lv + (hero.plus ? '+' + hero.plus : '') + '<small>눌러서 정보' + (runRec ? '·강화' : '') + '</small>'
-                     : heroK ? hImg + HH.n + ' 배치<small>' + (heroPlace ? '놓을 곳을 누르세요' : '눌러서 배치') + '</small>'
-                     : '👑 영웅 소환<small>' + (gold >= heroCost() ? fmtN(heroCost()) + 'G' : fmtN(Math.floor(gold)) + ' / ' + fmtN(heroCost()) + 'G') + '</small>',
+                     : heroK ? hImg + HH.n + ' 배치<small>' + (heroPlace ? (heroSpot ? '같은 자리 한 번 더 = 배치' : '놓을 곳을 누르세요') : '눌러서 배치') + '</small>'
+                     : '👑 영웅 소환<small>' + (heroPlace ? (heroSpot ? '같은 자리 한 번 더 = 소환' : '놓을 곳을 누르세요 · 다시 누르면 취소') : gold >= heroCost() ? fmtN(heroCost()) + 'G' : fmtN(Math.floor(gold)) + ' / ' + fmtN(heroCost()) + 'G') + '</small>',
     hero && selT === hero, over, () => hero ? (selT === hero ? (selT = null, ui()) : selectT(hero)) : summonHero(), // 누르면 영웅 선택, 다시 누르면 선택 취소 (정보는 꾹 누르기)
-    'hero' + (hero ? '' : heroK ? (heroPlace ? ' wait' : ' can') : gold >= heroCost() ? ' can' : ' off'), 'Q', '영웅 (Q)');
+    'hero' + (hero ? '' : heroPlace ? ' wait' : heroK ? ' can' : gold >= heroCost() ? ' can' : ' off'), 'Q', '영웅 (Q)');
   hb.style.borderLeftColor = HH ? HH.col : gold >= heroCost() ? '#ffd23f' : '';
   shopHB = hero || heroK ? null : hb; shopG = Math.floor(gold);
   mk(ct, '판매<small>' + Math.round(refundRate() * 100) + '% 환불</small>', sell, false, () => { sell = !sell; if (sell) mine = false; ui(); }, null, 'sell', '판매 모드 (S): 켜고 타워를 누르면 팔아요');
@@ -1290,7 +1293,7 @@ function act(x, y) {
   $('info').textContent = '';
   const prevT = selT;
   if (selT) { selT = null; ui(); }
-  if (heroPlace && !mine && !sell) return placeHero(x, y);
+  if (heroPlace && !mine && !sell) return heroTap(x, y);
   const i = towers.findIndex(t => t.x == x && t.y == y);
   if (mine) {
     if (grid[y][x] == 3) { say('벽돌은 곡괭이로 부술 수 없어요'); return; }
@@ -1390,6 +1393,7 @@ cv.addEventListener('pointerdown', ev => {
   const t = towers.find(t => t.x == x && t.y == y);
   if (t) pc.timer = setTimeout(() => { pc.lp = true; showInfo(t); }, 450);
   else if (heroAt(x, y)) pc.timer = setTimeout(() => { pc.lp = true; showHeroInfo(); }, 450);
+  else if (heroPlace && !sell && !mine) { pc.canDrag = true; pc.hp = true; if (cv.setPointerCapture && ev.pointerId != null) try { cv.setPointerCapture(ev.pointerId); } catch (e) {} } // 영웅 자리: 끌면 미리보기가 따라옴
   else if (sel && !sell && !mine && !heroPlace && !moveT) { // 빈 칸: 누른 채 다른 칸으로 움직이거나 0.2초 꾹 → 끌어서 설치 시작
     pc.canDrag = true;
     pc.timer = setTimeout(() => startDrag(), 200);
@@ -1401,7 +1405,10 @@ cv.addEventListener('pointerup', ev => {
   if (ev.pointerType && ev.pointerType != 'mouse') hover = null; // 터치: 설치 실패해도 사거리 원이 남지 않게
   if (!pc) return;
   clearTimeout(pc.timer);
-  if (pc.drag) { // 끌어서 설치: 필드 안이면 그 칸에, 밖이면 취소
+  if (pc.drag && pc.hp) { // 영웅 자리 끌기: 놓은 칸을 자리로 고름 (한 번 더 누르면 소환)
+    const [x, y] = pos(ev);
+    if (!(pc.out || x < 0 || y < 0 || x >= C || y >= R) && !over && !choosing) { const hx = Math.min(x, C - 2), hy = Math.min(y, R - 2), e = heroSpotErr(hx, hy); if (e) { heroSpot = null; say(e); } else { heroSpot = [hx, hy]; say('👑 이 자리에 소환할까요? 같은 자리를 한 번 더 누르면 소환'); } }
+  } else if (pc.drag) { // 끌어서 설치: 필드 안이면 그 칸에, 밖이면 취소
     const [x, y] = pos(ev);
     if (pc.out || x < 0 || y < 0 || x >= C || y >= R) say('설치 취소');
     else if (!over && !choosing) place(x, y);
@@ -2040,12 +2047,12 @@ function bleedTick(e, dt) {
 }
 
 function makeEnemy(k, x, y, tx, ty) {
-  const s = ET[k], rb = rebalK(k), m = (rb ? REBAL.hp : 1) * Math.pow(1.18, wave - 1) * Math.pow(1.025, Math.max(0, wave - 15)) * ascHp(runAsc) * (wmod == 'swarm' ? .7 : 1) * (s.bonus ? 1 : zigMul().hp) * (stgUp() ? 1.15 : 1); // ㄹ자 맵: 단계별 체력
+  const s = ET[k], rb = rebalK(k), m = (rb ? REBAL.hp : 1) * Math.pow(1.18, wave - 1) * Math.pow(1.025, Math.max(0, wave - 15)) * ascHp(runAsc) * (wmod == 'swarm' ? .7 : 1) * (s.bonus ? 1 : zigMul().hp) * (stgUp() ? 1.15 : 1) * (hellUp() && !s.bonus ? 1.5 : 1); // ㄹ자 맵: 단계별 체력
   return {
     k, gm: rb ? REBAL.g : 1, fly: !!s.fly, hp: s.hp * m, max: s.hp * m, born: .35, hitT: 0, id: Math.random() * 10,
     x, y, tx, ty, vis: !s.ghost,
     slow: 0, shock: 0, frz: 0, burn: 0, bd: 0, pois: 0, pdb: 0, ppc: 0, pst: 1,
-    ar: Math.max(0, s.ar + Math.floor(wave / (stgUp() ? 2 : 2.5)) + (wmod == 'armor' ? 5 : 0) + (ascR(11) ? 2 : 0) - (B.arD || 0) - (s.bonus && wave < 50 ? 5 : 0)), // 황금 고블린·드래곤: 50웨이브 전엔 방어력 -5 (사용자 2026-12-15)
+    ar: Math.max(0, s.ar + Math.floor(wave / (stgUp() ? 2 : 2.5)) + (wmod == 'armor' ? 5 : 0) + (ascR(11) ? 2 : 0) + (hellUp() && !s.bonus ? 3 : 0) - (B.arD || 0) - (s.bonus && wave < 50 ? 5 : 0)), // 황금 고블린·드래곤: 50웨이브 전엔 방어력 -5 (사용자 2026-12-15)
   };
 }
 
@@ -2439,10 +2446,10 @@ function draw() {
   if (hero && selT === hero) { // 영웅 사거리
     g.fillStyle = 'rgba(255,255,255,.06)'; g.strokeStyle = HEROES[hero.hk].col; g.lineWidth = 2; g.setLineDash([6, 4]);
     g.beginPath(); g.arc((hero.x + 1) * S, (hero.y + 1) * S, heroRng(hero) * S, 0, 7); g.fill(); g.stroke(); g.setLineDash([]);
-  } else if (heroPlace && hover && hover[0] >= 0 && hover[1] >= 0 && hover[0] < C && hover[1] < R) { // 영웅 놓을 자리 미리보기 (2x2)
-    const hx = Math.min(hover[0], C - 2), hy = Math.min(hover[1], R - 2);
-    g.strokeStyle = HEROES[heroK].col; g.lineWidth = 3; g.strokeRect(hx * S + 2, hy * S + 2, 2 * S - 4, 2 * S - 4);
-    g.beginPath(); g.arc((hx + 1) * S, (hy + 1) * S, HEROES[heroK].r * S, 0, 7); g.lineWidth = 1; g.stroke();
+  } else if (heroPlace && !hero) { // 영웅 놓을 자리 미리보기 (2x2): 고른 자리 + 손가락·마우스가 있는 자리
+    const okH = hover && hover[0] >= 0 && hover[1] >= 0 && hover[0] < C && hover[1] < R;
+    if (heroSpot) heroGhost(heroSpot[0], heroSpot[1], true);
+    if (okH) { const hx = Math.min(hover[0], C - 2), hy = Math.min(hover[1], R - 2); if (!heroSpot || hx != heroSpot[0] || hy != heroSpot[1]) heroGhost(hx, hy, false); }
   }
   if (insp) {
     g.fillStyle = 'rgba(255,255,255,.06)'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([6, 4]);
@@ -2659,6 +2666,20 @@ function draw() {
   drawFx();
 }
 
+// 영웅 자리 미리보기: 반투명 영웅(아직 안 뽑았으면 물음표 실루엣) + 2×2 틀. picked = 고른 자리(밝게·깜빡임, '한 번 더 누르면 소환')
+function heroGhost(hx, hy, picked) {
+  const bad = typeof heroSpotErr == 'function' && heroSpotErr(hx, hy), col = bad ? '#ff6a5a' : heroK ? HEROES[heroK].col : '#ffd23f';
+  const x = hx * S, y = hy * S, pul = picked ? .75 + .25 * Math.sin(animT * 6) : .5;
+  g.save(); g.globalAlpha = picked ? .85 : .55;
+  g.fillStyle = hexA(col, .14); g.fillRect(x + 2, y + 2, 2 * S - 4, 2 * S - 4);
+  g.strokeStyle = col; g.lineWidth = 3; g.setLineDash(picked ? [] : [8, 5]); g.strokeRect(x + 2, y + 2, 2 * S - 4, 2 * S - 4); g.setLineDash([]);
+  g.globalAlpha = (picked ? .8 : .5) * pul;
+  if (heroK) { const im = heroStill(heroK, heroLabLv(heroK) >= 5); if (im) g.drawImage(im, x, y - S * .2, 2 * S, 2 * S); }
+  else { g.fillStyle = hexA('#ffffff', .55); g.font = 'bold ' + Math.round(S * 1.1) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('👑', x + S, y + S * .8); g.font = 'bold ' + Math.round(S * .55) + 'px sans-serif'; g.fillStyle = '#fff'; g.fillText('?', x + S * 1.55, y + S * 1.45); }
+  g.globalAlpha = 1;
+  if (picked && !bad) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x - S * .4, y + 2 * S + 2, 2.8 * S, 18); g.fillStyle = '#ffd23f'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('한 번 더 누르면 소환', x + S, y + 2 * S + 11); }
+  g.restore();
+}
 // 정예 테두리용: 그림 모양 그대로 한 색으로 칠한 캔버스 (그림·색마다 한 번만 만듦)
 const _eSil = new Map();
 function eliteSil(im, col) {
@@ -4285,20 +4306,49 @@ const heroIv = h => HEROES[h.hk].rate / B.rate / wallSp() / (1 + heroAura(h).sp)
 const heroAt = (x, y) => !!hero && x >= hero.x && x <= hero.x + 1 && y >= hero.y && y <= hero.y + 1;
 
 // 소환 버튼: 2,000골드를 내고 무작위 영웅 1명. 이미 소환했으면 놓기 모드만 켜고 끔
+// 영웅 소환 (사용자 2026-12-16): 버튼 = 놓을 자리 고르기 모드 → 칸을 한 번 누르면(끌어서 놓아도) 자리 선택 → 같은 자리를 한 번 더 누르면 그때 골드를 내고 무작위 소환
+let heroSpot = null; // 고른 자리 [x, y] (2×2의 왼쪽 위)
 function summonHero() {
   if (hero) return say('영웅은 한 판에 한 명만 소환할 수 있어요');
-  if (!heroK) {
-    if (gold < heroCost()) return say('영웅 소환에는 ' + heroCost() + 'G가 필요해요');
-    const ks = Object.keys(HEROES);
-    heroK = ks[Math.floor(Math.random() * ks.length)];
-    gold -= heroCost(); heroPaid = heroCost();
-    showBanner(HEROES[heroK].ic + ' 영웅 ' + HEROES[heroK].n + ' 소환!', HEROES[heroK].col);
-    sfx('win');
-    heroPlace = true;
-  } else heroPlace = !heroPlace;
+  if (!heroK && !heroPlace && gold < heroCost()) return say('영웅 소환에는 ' + heroCost() + 'G가 필요해요');
+  heroPlace = !heroPlace; heroSpot = null;
   sel = null; sell = false; mine = false; selT = null; $('info').textContent = ''; // 타워 선택도 풀기 (사용자 2026-12-15)
-  say(heroPlace ? HEROES[heroK].ic + ' ' + HEROES[heroK].n + ': 놓을 곳을 누르세요 (2×2, 누른 칸이 왼쪽 위)' : '영웅 배치를 잠시 미뤘어요 (버튼을 다시 누르면 배치)');
+  say(heroPlace ? (heroK ? HEROES[heroK].ic + ' ' + HEROES[heroK].n + ': ' : '👑 ') + '놓을 자리를 누르세요 (2×2, 누른 칸이 왼쪽 위) · 같은 자리를 한 번 더 누르면 소환' : '영웅 소환 취소');
   ui();
+}
+// 자리를 고르기만 할 때의 검사 (골드·영웅은 아직)
+function heroSpotErr(x, y) {
+  x = Math.min(x, C - 2); y = Math.min(y, R - 2);
+  const cells = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]];
+  for (const [cx, cy] of cells) {
+    if (grid[cy][cx] || isSpawn(cx, cy) || isGoal(cx, cy) || terAt(cx, cy) != '.') return '영웅은 빈 땅 2×2에만 놓을 수 있어요';
+    if (noBuild(cx, cy)) return '출발 지점 근처에는 놓을 수 없어요';
+  }
+  if (enemies.some(e => !e.fly && e.x > x - .5 && e.x < x + 2.5 && e.y > y - .5 && e.y < y + 2.5)) return '적이 근처에 있어요';
+  for (const [cx, cy] of cells) grid[cy][cx] = 1;
+  const d = calc(), blocked = spawnBlocked(d) || enemies.some(e => !e.fly && d[Math.round(e.y - .5)][Math.round(e.x - .5)] >= 1e9);
+  for (const [cx, cy] of cells) grid[cy][cx] = 0;
+  return blocked ? '길을 완전히 막을 수는 없어요' : null;
+}
+// 골드를 내고 무작위 영웅을 뽑음 (이미 뽑았으면 그대로). 골드가 모자라면 false
+function heroRoll() {
+  if (hero || heroK) return true;
+  if (gold < heroCost()) return false;
+  const ks = Object.keys(HEROES);
+  heroK = ks[Math.floor(Math.random() * ks.length)];
+  gold -= heroCost(); heroPaid = heroCost();
+  showBanner(HEROES[heroK].ic + ' 영웅 ' + HEROES[heroK].n + ' 소환!', HEROES[heroK].col);
+  sfx('win');
+  return true;
+}
+// 필드를 눌렀을 때 (영웅 자리 고르기 모드)
+function heroTap(x, y) {
+  x = Math.min(x, C - 2); y = Math.min(y, R - 2);
+  const err = heroSpotErr(x, y); if (err) { heroSpot = null; return say(err); }
+  if (!heroSpot || heroSpot[0] != x || heroSpot[1] != y) { heroSpot = [x, y]; sfx('pick'); return say('👑 이 자리에 소환할까요? 같은 자리를 한 번 더 누르면 소환' + (heroK ? '' : ' (' + fmtN(heroCost()) + 'G)')); }
+  if (!heroRoll()) { heroPlace = false; heroSpot = null; ui(); return say('영웅 소환에는 ' + heroCost() + 'G가 필요해요'); }
+  heroSpot = null;
+  placeHero(x, y);
 }
 
 // 2x2 배치. 바위·벽돌·타워·출발/도착·금지 구역·길 완전 차단·근처 적은 거부
@@ -4316,7 +4366,7 @@ function placeHero(x, y) {
   if (blocked) { for (const [cx, cy] of cells) grid[cy][cx] = 0; return say('길을 완전히 막을 수는 없어요'); }
   dist = d;
   hero = { k: 'hero', hk: heroK, x, y, lv: heroLabLv(heroK), plus: 0, cd: 0, cd2: 3, cmdCd: CMD_CD, cmdOn: 0, rd: 0, wd: 0, paid: heroPaid, hero: true };
-  heroPlace = false;
+  heroPlace = false; heroSpot = null;
   sfx('place');
   say(HEROES[heroK].ic + ' ' + HEROES[heroK].n + ' 배치 완료!');
   ui();
@@ -5044,6 +5094,8 @@ const HELP = {
       ['😈 헬 모드', '일반 스테이지 5 해금 시 열림', [
         '벽돌 장애물 · 판매 환급 <b>0</b> · 정수 <b>×1.5</b>',
         '타워를 지을 때마다 오르는 설치비 <b>5%</b> (일반 4%)',
+        '같은 종류 타워가 많을수록 그 종류만 더 비싸요 (1개당 <b>+2%</b>)',
+        '웨이브 5부터 적 체력 <b>×1.5</b>, 방어력 <b>+3</b>',
         '사령관은 무작위 3명 + 없음 중에서']],
       ['👤 사령관 없음 (도전)', '판이 끝날 때 정수 +15%', [
         '업적 「맨손의 지휘관」도 있어요']],
@@ -5937,6 +5989,7 @@ function towerIcon(k) {
 // 선택 취소 (Esc·오른쪽 클릭): 조합 고르기 → 판매/곡괭이/상점 선택 → 필드 선택 순
 function cancelSel() {
   if (fzPick) { fzPick = null; say('조합 취소'); ui(); return true; }
+  if (heroPlace && !hero) { heroPlace = false; heroSpot = null; say('영웅 소환 취소'); ui(); return true; }
   if (sell || mine || sel || selT || moveT) { sell = false; mine = false; sel = null; selT = null; moveT = null; $('info').textContent = ''; ui(); return true; }
   return false;
 }
@@ -6056,8 +6109,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.85';
+const VER = '0.86';
 const PATCH_NOTES = [
+  { v: '0.86', d: '12/16', l: ['헬 모드: 웨이브 5부터 적 체력 ×1.5·방어력 +3', '헬 모드: 같은 종류 타워가 많을수록 그 종류만 더 비쌈 (1개당 +2%)', '영웅 소환: 버튼 → 자리 고르기 → 같은 자리를 한 번 더 누르면 그때 골드를 내고 소환', '영웅 자리 고를 때 끌면 반투명 미리보기가 따라옴'] },
   { v: '0.85', d: '12/15', l: ['유물 19종 그림 새로 (32칸)', '정예 몬스터를 놓치면 생명 2', '헬 모드: 타워를 지을 때마다 오르는 설치비 4% → 5%', '기사: 한 번에 여러 마리를 베면 1마리당 피해 감소 (최소 60%, 불꽃과 같음), 비행 적에게는 절반'] },
   { v: '0.84', d: '12/15', l: ['영웅 업데이트: 연구소 Lv10 영웅에게 영웅 색 오라', '각성 궁수왕 색 정리 (금색 덩어리 → 짙은 초록 옷 + 금 장식)', '검성·암살자가 적 반대쪽을 보던 문제', '스킬 이펙트 강화: 검성 대지 가르기 검기, 궁수왕 화살·화살비, 암살자 베기·처형', '검성 돌격 명령: 기사 출혈 피해 2배', '대마법사: 메테오 공격력 300 → 360·불꽃 상성 적용, 마법진은 정예 최대 체력 35%·보스 20% (즉사는 일반 적만)', '암살자 Lv5 설명 정정'] },
   { v: '0.83', d: '12/15', l: ['타이틀 화면 캐릭터가 들어올 때마다 무작위로 바뀜', '도움말 정리: 제목·한 줄 요약만 보이고 누르면 펼쳐짐, 숫자 강조, 도감과 겹치는 몬스터 항목 정리', '도감 영웅 탭 글 줄이기 (규칙은 접어 둠)'] },
