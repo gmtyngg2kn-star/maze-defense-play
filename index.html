@@ -2452,6 +2452,7 @@ function step(dt) {
     t.cd += T.rate / B.rate * (t.k == 'snip' && max5 ? .625 : 1) / (t.k == 'arrow' && br(t, 'A') ? (U ? 2 : 1.6) : 1) / (t.k == 'snip' && br(t, 'A') ? (U ? 1.8 : 1.5) : 1) / (1 + (t.auraSp || 0)) / (t.k == 'arrow' ? 1 + .05 * spL('arrow') : 1) / (T.melee ? 1 + .04 * spL(t.k) : 1) / wallSp() / (cmdAct(t.k) ? (t.k == 'knight' ? 2 : t.k == 'snip' ? 1.5 : 1) : 1) * (t.roar > 0 ? 1 + (SIN_ROAR.sp - 1) * sealK() : 1); // 백호 포효 (봉인술 -30%) // 기사·함정 전문화: 공속 // 화살 전문화: 공격속도, 철벽
     const d = T.d * B.dmg * twMul(t.k) * mulOf(t) * (t.k == 'arrow' && br(t, 'B') ? (U ? 1.45 : 1.3) : 1) * (t.k == 'snip' && br(t, 'B') ? (U ? 1.8 : 1.6) : 1) * (t.k == 'knight' && br(t, 'A') ? (U ? 1.3 : 1.15) : 1) * (t.k == 'arrow' && cmdAct('arrow') ? 2.5 : 1) * (t.syn || 1) * (1 + (t.auraDm || 0)) * alchMul() * logiMul() * fzDm(t) * (t.rain > 0 ? 1 - (1 - SIN_RAIN.dm) * sealK() : 1) * blessDm(t.k); // fzDm: 조합 타워 ×4, 청룡 비구름 -20%, 사신 가호
     const dmg = (e, x) => {
+      if (x !== x) return; // 안전장치: NaN 피해는 무시 (체력이 NaN이 되면 적이 영영 안 죽음)
       if (t.k == 'fire' && ET[e.k].fr) x *= ET[e.k].fr;
       x *= statusMul(e); // 서리 공명(둔화)·급소 공격(정지)·업화(화상)
       if (!t.fe && EL_ICO[t.k]) x *= elemMul(e, t.k); // 속성 상성
@@ -2521,7 +2522,7 @@ function step(dt) {
           if (dd < nd) { nd = dd; nx = e; }
         }
         if (!nx) break;
-        dmg(nx, d * (fall[j] + (1 - fall[j]) * .06 * spL('bolt'))); // 번개 전문화: 연쇄 감소 완화
+        const fj = fall[Math.min(j, fall.length - 1)]; dmg(nx, d * (fj + (1 - fj) * .06 * spL('bolt'))); // 연쇄가 8번을 넘으면 마지막 감소율 유지 (2026-12-17 버그: 극진화 폭풍 연쇄 +4로 배열 밖 → 피해 NaN, 적이 안 죽음) // 번개 전문화: 연쇄 감소 완화
         if (shockAll) nx.shock = 1.5 * blessSt('bolt');
         if (U && br(t, 'B')) nx.shkU = nx.shock;
         shots.push({ a: [cur.x, cur.y], b: [nx.x, nx.y], t: .32, max: .32, k: 'bolt', col: T.col, jag: jag() });
@@ -6527,8 +6528,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.94';
+const VER = '0.95';
 const PATCH_NOTES = [
+  { v: '0.95', d: '12/17', l: ['🐞 버그 수정: 번개 폭풍 극진화로 연쇄가 많아지면 적이 죽지 않던 문제'] },
   { v: '0.94', d: '12/17', l: ['연구소 목록 칸 정렬: 진행 막대를 아래 한 줄로 옮겨 길이를 맞추고, 긴 이름도 잘리지 않게'] },
   { v: '0.93', d: '12/17', l: ['👤 신규 사령관: 🧭 군수관(타워 종류마다 공격력 +4%) · ⚔ 퇴마사(사신·리더 피해 +40%, 골드 3배) · 🧬 진화학자(헬·기록 전용, 진화한 타워 Lv6 → 🌟 극진화)', '🌟 극진화 20종: 고른 진화 갈래가 한 단계 더 강해짐 (헬 Lv6 · 기록 Lv15, 기본 공격력은 그대로)', '⛏ 광부장 상향: 부순 바위 자리가 광맥, 그 위 타워 공격력 +15% (광부 유물과 합산 +35%)', '🔬 고급 연구 개편: 불사조 삭제(구매했다면 정수 2000 환불), 부사령관 · 봉인술 · 속성 적응 · 조기 진화 추가 (해금 조건 있음)', '용어 통일: 레벨업 → 업그레이드'] },
   { v: '0.92', d: '12/17', l: ['영웅 소환 버튼과 아래 조작 버튼 사이를 띄워 잘못 누르지 않게'] },
