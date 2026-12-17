@@ -197,10 +197,10 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov button.labi{display:flex;align-items:center;gap:10px;width:min(560px,92vw);height:64px;padding:6px 12px;text-align:left;margin:4px auto;flex:none}
 #ov button.labi .lic{width:36px;height:36px;flex:none;image-rendering:pixelated;border-radius:6px;background:rgba(0,0,0,.25);margin:0}
 #ov button.labi .lic.e{display:flex;align-items:center;justify-content:center;font-size:20px}
-#ov button.labi .lm{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;row-gap:2px}
+#ov button.labi .lm{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:2px}
 #ov button.labi .lm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ov button.labi .lbar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#ov button.labi .lbar i{display:block;height:100%;background:#7fe0b0}
-#ov button.labi .lv{font-size:12px;opacity:.75}
+#ov button.labi .lbar{display:block;grid-column:1/-1;order:9;margin-top:2px;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#ov button.labi .lbar i{display:block;height:100%;background:#7fe0b0}
+#ov button.labi .lv{font-size:12px;opacity:.75;text-align:right;white-space:nowrap}
 #ov button.labi .ld{grid-column:1/-1;font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ov button.labi .lc{flex:none;font-weight:700;font-size:14px;color:#ffe680;min-width:56px;text-align:right}#ov button.labi .lc.no{color:#ff7a7a}
 #ov button.labi.mx{opacity:.5}#ov button.labi.dis{background:#2a2a2e;color:#8a8a90}#ov button.labi.dis .lc{color:#ff7a7a}#ov button.dis:not(.labi){opacity:.45}
@@ -6527,8 +6527,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.93';
+const VER = '0.94';
 const PATCH_NOTES = [
+  { v: '0.94', d: '12/17', l: ['연구소 목록 칸 정렬: 진행 막대를 아래 한 줄로 옮겨 길이를 맞추고, 긴 이름도 잘리지 않게'] },
   { v: '0.93', d: '12/17', l: ['👤 신규 사령관: 🧭 군수관(타워 종류마다 공격력 +4%) · ⚔ 퇴마사(사신·리더 피해 +40%, 골드 3배) · 🧬 진화학자(헬·기록 전용, 진화한 타워 Lv6 → 🌟 극진화)', '🌟 극진화 20종: 고른 진화 갈래가 한 단계 더 강해짐 (헬 Lv6 · 기록 Lv15, 기본 공격력은 그대로)', '⛏ 광부장 상향: 부순 바위 자리가 광맥, 그 위 타워 공격력 +15% (광부 유물과 합산 +35%)', '🔬 고급 연구 개편: 불사조 삭제(구매했다면 정수 2000 환불), 부사령관 · 봉인술 · 속성 적응 · 조기 진화 추가 (해금 조건 있음)', '용어 통일: 레벨업 → 업그레이드'] },
   { v: '0.92', d: '12/17', l: ['영웅 소환 버튼과 아래 조작 버튼 사이를 띄워 잘못 누르지 않게'] },
   { v: '0.91', d: '12/17', l: ['📜 세계관 「봉인의 미궁」: 도움말에 세계관 탭, 도감 몬스터마다 이야기 (특수 보스·사신·마왕은 조건을 채우면 더 열림)', '💰 금고지기 상향: 남은 골드 500마다 +5% (최대 +50%), 웨이브 끝 남은 골드 3% 이자', '저항 웨이브 첫 바퀴 완화: 3·6·9웨이브는 리더 체력·저항 몬스터 비율이 낮아요 (헬은 3·6)', '도움말·도감 겹치는 설명 정리 (도움말 = 규칙, 도감 = 몬스터 정보)', '보너스 타임은 처음 만나기 전까지 비밀'] },
