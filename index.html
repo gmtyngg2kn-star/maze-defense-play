@@ -256,6 +256,7 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov button{min-width:220px;max-width:90vw;font-size:17px}#ov h2{margin:0 0 4px}#ov>.ovb{margin:4px 0;padding:0 12px;box-sizing:border-box;width:100%;text-align:center;line-height:1.5;flex:0 1 auto;min-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch}#ov>button{flex:none}
 #tpop .pbox.ask{width:min(330px,100%);text-align:center} #tpop .ask .askT{display:block;font-size:16px;margin:2px 0 8px} #tpop .ask .askB{font-size:15px;line-height:1.5} #tpop .ask .pbt>button{flex:1} /* 판매 확인 창 */
 #towers button{touch-action:none} /* 상점 타워 버튼에서 끌어오기: 끄는 동안 화면이 스크롤되지 않게 */
+.ugl{font-size:.8em;letter-spacing:-.04em;white-space:nowrap} /* 하단 업그레이드 버튼: 글자가 길어 줄임 (2026-12-17) */
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
@@ -381,7 +382,7 @@ function sinBlock(e, src) {
   return false;
 }
 // 현무 수호: 주변 2칸 다른 몬스터가 받는 피해 -30% (겹치지 않음). 막히면 0
-const sinMul = (e, src) => sinBlock(e, src) ? 0 : (e.grd ? .7 : 1) * ldMul(e, src); // 리더 저항도 여기서
+const sinMul = (e, src) => sinBlock(e, src) ? 0 : (e.grd ? 1 - .3 * sealK() : 1) * ldMul(e, src); // 리더 저항도 여기서
 // 현무: 상태이상 전부 지우기 (매 프레임)
 function sinClear(e) {
   e.frz = 0; e.stn = 0; e.root = 0; e.slow = 0; e.shock = 0; e.stm = 0; e.shd = 0; e.sm = 0;
@@ -412,7 +413,7 @@ function srcEl(src) {
 function ldMul(e, src) {
   const el = srcEl(src); if (!el) return 1;
   if (ET[e.k].ld == el) return .25;
-  if (e.ldA == el && !(MON_EL[e.k] && MON_EL[e.k].r == el) && !(el == 'fire' && (ET[e.k].fr || e.fly))) return .5;
+  if (e.ldA == el && !(MON_EL[e.k] && MON_EL[e.k].r == el) && !(el == 'fire' && (ET[e.k].fr || e.fly))) return resV();
   return 1;
 }
 // 빙결 저항: 둔화 세기·시간 배율 (저항·오라 절반, 서리 정령 1/4, 약점은 시간만 1.5배)
@@ -460,7 +461,7 @@ function elemMul(e, el) { // 배율을 돌려주고, 피해 숫자 색을 위해
   const m = el && MON_EL[e.k]; if (!m) return 1;
   const own = EL_OWN[e.k] && EL_OWN[e.k][el];
   if (m.w == el) { e.ew = .4; return own ? 1 : 1.5; }
-  if (m.r == el) { e.er = .4; return own ? 1 : .5; }
+  if (m.r == el) { e.er = .4; return own ? 1 : resV(); }
   return 1;
 }
 const elTxt = k => MON_EL[k] ? '약점 ' + EL_ICO[MON_EL[k].w] + EL_NM[MON_EL[k].w] + ' · 저항 ' + EL_ICO[MON_EL[k].r] + EL_NM[MON_EL[k].r] : '';
@@ -592,6 +593,19 @@ const EVO = {
   mort:  { A: { n: '충격탄', d: '맞은 적 기절 0.6초 (Lv5 0.8초, 보스 1/4). 기절이 풀린 뒤 1초 동안은 다시 기절 안 함 (Lv5는 0.5초)' }, B: { n: '소이탄', d: '맞은 적에게 3초 화상 + 착탄 범위 +0.5칸' } },
   aura:  { A: { n: '공명', d: '이웃 공격속도 보너스 +20%p 추가' }, B: { n: '증폭', d: '이웃 공격력 +25%' } },
 };
+// 극진화 (진화학자 사령관, 헬 Lv6 · 기록 Lv15): 고른 갈래가 더 강해짐 (2026-12-17)
+const ULTRA = {
+  arrow: { A: '공격속도 +100%', B: '방어력 -8, 피해 +45%' },
+  fire: { A: '화상 피해 2.5배, 화상 중인 적 방어력 -2', B: '폭발 범위 +1.0칸, 폭발 피해 +20%' },
+  frost: { A: '둔화가 주변 1칸 적에게도 걸림, 둔화 시간 +1초', B: '정지 확률 22%, 파쇄 최대 체력 3% (보스 0.5%)' },
+  knight: { A: '베기 범위 2칸, 피해 +30%', B: '베인 적 이동 속도 -25%, 1초 동안 받는 피해 +10%' },
+  trap: { A: '밟을 때마다 출혈 2중첩', B: '1초 묶기 (보스 1/4)' },
+  bolt: { A: '연쇄 +4', B: '첫 대상 피해 +100%, 감전 이동 속도 -30%' },
+  pois: { A: '독이 2.2칸까지 번짐', B: '독 걸린 적이 받는 모든 피해 +35%' },
+  snip: { A: '공격속도 +80%', B: '피해 +80%, 주변 1칸에 60% 범위 피해' },
+  mort: { A: '기절 1초 (보스 1/4)', B: '5초 화상, 착탄 범위 +0.8칸' },
+  aura: { A: '이웃 공격속도 보너스 +35%p', B: '이웃 공격력 +40%' },
+};
 const br = (t, b) => t.br == b; // 타워 t가 갈래 b로 진화했는가
 const BLEED_D = '출혈: 맞을 때마다 1중첩(최대 5, 선혈 유물 8), 중첩마다 4초 동안 초당 그 한 방 피해의 15%, 방어력 무시. 기사·톱날 함정·검성이 중첩을 함께 씀';
 
@@ -613,7 +627,7 @@ const SYN = {
 // 지원탑 하나가 이웃에게 주는 공격속도(sp)·공격력(dm) 보너스 (지원탑 전문화 연구 포함)
 function auraOf(a) {
   const am = typeof B != 'undefined' && B && B.tw ? twMul('aura') : 1;
-  return { sp: ((.2 + .05 * (a.lv - 1)) * (a.lv >= 5 ? 2 : 1) + (br(a, 'A') ? .2 : 0)) * am, dm: br(a, 'B') ? .25 * am : 0 };
+  return { sp: ((.2 + .05 * ((typeof effLv == 'function' ? effLv(a) : a.lv) - 1)) * (a.lv >= 5 ? 2 : 1) + (br(a, 'A') ? (ultra(a) ? .35 : .2) : 0)) * am, dm: br(a, 'B') ? (ultra(a) ? .4 : .25) * am : 0 }; // 극진화: 공명 +35%p, 증폭 +40%
 }
 // 보스처럼 다루는 적 (체력 비례·즉사·처형·정지 시간 감소 등): 보스, 황금 고블린, 드래곤
 const isBoss = e => e.k == 'B' || !!ET[e.k].bonus || !!ET[e.k].sb;
@@ -624,6 +638,7 @@ const hasFx = (t, f) => t.sx && t.sx.includes(f);
 function neighbors(t) { return towers.filter(u => u !== t && Math.abs(u.x - t.x) + Math.abs(u.y - t.y) == 1); }
 // 모든 타워의 시너지 배율(t.syn)과 이름(t.synN)을 다시 계산
 function recalcSyn() {
+  logiN = Math.min(8, new Set(towers.map(t => t.k)).size); // 군수관: 지은 타워 종류 수
   for (const t of towers) {
     t.syn = 1; t.synN = []; t.sx = []; t.auraSp = 0; t.auraDm = 0; t.barr = 0;
     if (t.k == 'trap') continue; // 함정은 길 위라 시너지·지원탑 효과 없음
@@ -634,7 +649,7 @@ function recalcSyn() {
       if (!c) continue;
       const times = table[k2].stack ? Math.min(c, table[k2].max || 99) : 1;
       if (table[k2].fx == 'barr') t.barr = times; // 집중 포화: 폭발 범위용 이웃 포병 수
-      const v1 = table[k2].v * (1 + .3 * L('synr')) * (typeof runCmd != 'undefined' && runCmd == 'sage' ? 2 : 1), m = Math.pow(1 + v1, times); // 시너지끼리도 곱 (협공·방진은 이웃마다 곱)
+      const v1 = table[k2].v * (1 + .3 * L('synr')) * (typeof cm == 'function' ? 1 + cm('sage') : 1), m = Math.pow(1 + v1, times); // 시너지끼리도 곱 (협공·방진은 이웃마다 곱)
       t.syn *= m;
       t.sx.push(table[k2].fx);
       t.synN.push(table[k2].n + '(' + table[k2].d + ', 공격력 +' + Math.round((m - 1) * 100) + '%)');
@@ -716,12 +731,16 @@ const META_UP = [
   { k: 'arch', n: '👤 사령관: 건축가', d: () => '타워 설치비 -15%, 판매 환급 +15%p (영웅 소환비는 -10%)', max: 1, cost: () => 100 },
   { k: 'alch', n: '👤 사령관: 금고지기', d: () => '남은 골드 500마다 모든 타워·영웅 공격력 +5% (최대 +50%) · 웨이브가 끝나면 남은 골드 3% 이자 (최대 웨이브×10)', max: 1, cost: () => 100 },
   { k: 'strat', n: '👤 사령관: 전략가', d: () => '강화 선택지 4개', max: 1, cost: () => 100 },
-  { k: 'minec', n: '👤 사령관: 광부장', d: () => '시작 곡괭이 +3, 모든 바위가 금광석', max: 1, cost: () => 100 },
-  { k: 'eng', n: '👤 사령관: 공병', d: () => '타워 레벨업 비용 -25% (기록 모드 영웅 강화 -10%)', max: 1, cost: () => 150 },
+  { k: 'minec', n: '👤 사령관: 광부장', d: () => '시작 곡괭이 +3, 모든 바위가 금광석, 부순 자리는 광맥: 그 위 타워 공격력 +15% (광부 유물과 합산)', max: 1, cost: () => 100 },
+  { k: 'eng', n: '👤 사령관: 공병', d: () => '타워 업그레이드 비용 -25% (기록 모드 영웅 강화 -10%)', max: 1, cost: () => 150 },
   { k: 'gen', n: '👤 사령관: 장군', d: () => '모든 타워 공격속도 +15%, 시작 생명 -3', max: 1, cost: () => 150 },
   { k: 'sage', n: '👤 사령관: 현자', d: () => '시너지 공격력 2배 + 고유 효과 강화 (도감 시너지 탭 참고)', max: 1, cost: () => 150 },
   { k: 'hunt', n: '👤 사령관: 사냥꾼', d: () => '마왕·돌 골렘·갑옷 기사·특수 보스·짤랑이·아우룸에게 피해 +30%', max: 1, cost: () => 150 },
   { k: 'merc', n: '👤 사령관: 상인', d: () => '시작 유물을 2개 고름', max: 1, cost: () => 150 },
+  // 신규 사령관 (2026-12-17)
+  { k: 'logi', n: '👤 사령관: 군수관', d: () => '지은 타워 종류 1개마다 모든 타워 공격력 +4% (최대 8종 +32%)', max: 1, cost: () => 200 },
+  { k: 'exor', n: '👤 사령관: 퇴마사', d: () => '사신·리더에게 피해 +40%, 처치 골드 3배', max: 1, cost: () => 200 },
+  { k: 'evol', n: '👤 사령관: 진화학자', d: () => '😈 헬·기록 모드 전용. 진화한 타워 Lv6까지 업그레이드 (기록 모드는 Lv15에) → 극진화: 고른 갈래가 더 강해짐 (기본 공격력은 그대로)', max: 1, cost: () => 200 },
 ];
 // 타워 전문화: 타워마다 공격력 +5%/Lv (포병·지원탑은 연구 후). 연구소 '타워' 탭
 // 타워 전문화: 타워 역할에 맞는 특성을 강화 (Lv10까지)
@@ -744,10 +763,24 @@ for (const k in SPEC)
 META_UP.push(
   { k: 'relic2', tab: 'adv', n: '🌟 유물 감정 II', d: () => '유물 선택지 +1 (유물 감정과 합산)', max: 1, cost: () => 1500 },
   { k: 'pick4', tab: 'adv', n: '🌟 전술 교본', d: () => '강화 선택지 +1', max: 1, cost: () => 2500 },
-  { k: 'phoenix', tab: 'adv', n: '🌟 불사조', d: () => '생명이 0이 되면 한 판에 한 번 생명 5로 부활', max: 1, cost: () => 2000 },
   { k: 'rageInh', tab: 'adv', n: '🌟 광폭화 억제제', d: l => '기록 모드 광폭화한 적의 이동 속도 +' + (50 - 10 * l) + '% (기본 +50%, 레벨마다 -10%p)', max: 3, cost: l => 1500 + 1000 * l },
   { k: 'vet2', tab: 'adv', n: '🌟 숙련 건축', d: () => '모든 타워를 Lv2로 설치 (추가 비용 없음). 숙련병 유물을 얻으면 설치비 -30%', max: 1, cost: () => 3000 },
+  // 2026-12-17 추가 (불사조 삭제): 해금 조건이 있는 고급 연구. lock()이 문자열이면 잠김 (진행도 표시)
+  { k: 'vice', tab: 'adv', n: '🌟 부사령관', d: () => '판 시작 때 사령관을 한 명 더 고름 (효과 절반 · 전략가·상인·광부장·진화학자·연금술사 제외)', max: 1, cost: () => 5000,
+    lock: () => { const ks = CMD_LAB.filter(k => !L(k)); return ks.length ? '사령관 9종 구매 (' + (CMD_LAB.length - ks.length) + '/' + CMD_LAB.length + ')' : null; } },
+  { k: 'seal', tab: 'adv', n: '🌟 봉인술', d: () => '사신 기술 효과 -30% (포효·비구름·불사 부활·수호)', max: 1, cost: () => 2000,
+    lock: () => { const sk = meta.sk || {}; return SIN_K.every(k => (sk[k] || 0) >= 5) ? null : '사신 각 5마리 처치 ' + SIN_K.map(k => SIN_INFO[k].ic + Math.min(5, sk[k] || 0)).join(' ') + ' /5'; } },
+  { k: 'resad', tab: 'adv', n: '🌟 속성 적응', d: () => '저항하는 적에게 주는 피해 50% → 65% (리더 오라 포함)', max: 1, cost: () => 2500, lock: () => specLock() },
+  { k: 'early', tab: 'adv', n: '🌟 조기 진화', d: () => '타워 진화가 Lv3 → Lv2에서 열림 (튜토리얼 제외)', max: 1, cost: () => 2000, lock: () => specLock() },
 );
+// 타워 전문화 10종 모두 Lv10이면 열림
+function specLock() { const ks = Object.keys(SPEC), n = ks.filter(k => spL(k) >= 10).length; return n >= ks.length ? null : '타워 전문화 모두 Lv10 (' + n + '/' + ks.length + ')'; }
+let logiN = 0;
+const logiMul = () => 1 + .04 * logiN * cm('logi');       // 군수관
+const exorOn = e => ET[e.k].sin || ET[e.k].ld;           // 퇴마사 대상: 사신·리더
+const sealK = () => L('seal') ? .7 : 1;                 // 봉인술: 사신 기술 세기
+const resV = () => L('resad') ? .65 : .5;               // 속성 적응: 저항 배율
+const EVO_LV = () => L('early') && !runTut ? 2 : 3;     // 조기 진화
 // 영웅 연구 (영웅별 Lv10, 정수). 1,000부터 레벨마다 +800, Lv5·Lv10으로 올리는 단계는 2배
 const HERO_N = { blade: '검성', archer: '궁수왕', mage: '대마법사', assassin: '암살자' };
 const heroLabCost = l => (1000 + 800 * l) * (l + 2 == 5 || l + 2 == 10 ? 2 : 1); // l: 지금 연구 레벨(0 = 영웅 Lv1)
@@ -758,10 +791,12 @@ for (const hk in HERO_N)
 for (const u of META_UP) if (!u.tab) u.tab = ['mort', 'aura'].includes(u.k) ? 'tw' : u.n.startsWith('👤') ? 'cmd' : 'base';
 
 // 사령관: 판 시작 때 하나 고른다 (연구로 해금). 없음 = 기본
-const CMDS = { arch: '건축가', alch: '금고지기', strat: '전략가', minec: '광부장', eng: '공병', gen: '장군', sage: '현자', hunt: '사냥꾼', merc: '상인', fuse: '연금술사' }; // fuse: 기록 모드 전용, 일반 15단계 클리어로 해금 (연구소에서 사지 않음)
+const CMD_LAB = ['arch', 'alch', 'strat', 'minec', 'eng', 'gen', 'sage', 'hunt', 'merc']; // 부사령관 해금 조건 (2026-12-17 기준 9종. 신규 3종은 조건에 넣지 않음)
+const CMDS = { arch: '건축가', alch: '금고지기', strat: '전략가', minec: '광부장', eng: '공병', gen: '장군', sage: '현자', hunt: '사냥꾼', merc: '상인', logi: '군수관', exor: '퇴마사', evol: '진화학자', fuse: '연금술사' };
+const CMD_NO2 = ['strat', 'merc', 'minec', 'evol', 'fuse']; // 부사령관으로 못 고름 (절반으로 나눌 수 없는 효과) // fuse: 기록 모드 전용, 일반 15단계 클리어로 해금 (연구소에서 사지 않음)
 // ===== 02_save.js : 영구 기록(정수·연구)과 진행 중인 판 저장 =====
 
-let rel = {}, mine = false, axes = 0, rerolls = 0, runLive = false, runAsc = 0, runCmd = null, runNoCmd = false, runHard = false, runRec = false; // runNoCmd: 사령관 '없음 (도전)'을 고름 // runRec: 기록 모드(끝없는 웨이브)
+let rel = {}, mine = false, axes = 0, rerolls = 0, runLive = false, runAsc = 0, runCmd = null, runCmd2 = null, runNoCmd = false, runHard = false, runRec = false; // runNoCmd: 사령관 '없음 (도전)'을 고름 // runRec: 기록 모드(끝없는 웨이브)
 
 const META0 = () => ({ ess: 0, up: {}, best: 0, clears: 0, runs: 0, asc: 0, ascMax: 0, tut: 0,
                        hard: false, bestH: 0, clearsH: 0, ascH: 0, ascMaxH: 0, ach: {}, kills: 0, opt: { dmg: 'all', shake: true } }); // H = 헬모드 기록
@@ -804,6 +839,7 @@ const Store = {
       meta = Object.assign(META0(), o.meta);
       if (!hadTut && meta.runs > 0) meta.tut = 99; // 이미 플레이해 본 사람은 튜토리얼 건너뜀
       if (!meta.autoW && (meta.recU || meta.spd5)) meta.autoW = 1;
+      if (meta.up && meta.up.phoenix) { delete meta.up.phoenix; meta.ess = (meta.ess || 0) + 2000; meta.phxR = 1; } // 불사조 연구 삭제 (2026-12-17): 정수 2000 환불
       if (!meta.alchU && meta.recU) meta.alchU = 1; // 이미 일반 15를 깬 저장: 연금술사 해금 // 자동 웨이브는 일반 15 클리어로 해금 (예전엔 헬 15에 묶여 있었음)
       savedRun = o.run || null;
       saveT = o.t || 0;
@@ -837,7 +873,7 @@ const Store = {
 function snapRun() {
   if (!runLive || over || runTut) return; // 튜토리얼 판은 저장 안 함 (끄면 처음부터)
   savedRun = {
-    wave, gold, lives, axes, rerolls, B, picks, rel, rs, map: mapId, asc: runAsc, nm: nmod, cmd: runCmd, noc: runNoCmd, hard: runHard, rec: runRec,
+    wave, gold, lives, axes, rerolls, B, picks, rel, rs, map: mapId, asc: runAsc, nm: nmod, cmd: runCmd, cmd2: runCmd2, noc: runNoCmd, hard: runHard, rec: runRec,
     towers: towers.map(t => ({ x: t.x, y: t.y, k: t.k, lv: t.lv, paid: t.paid, tm: tmOf(t), br: t.br || null, rd: Math.round(t.rd || 0), ...(t.fe ? { fe: t.fe } : {}) })),
     hero: hero ? { hk: hero.hk, x: hero.x, y: hero.y, lv: hero.lv, plus: hero.plus || 0, legacy: hero.legacy || 0, rd: Math.round(hero.rd || 0), paid: hero.paid } : null, heroK,
     rocks: rocks.map(r => ({ x: r.x, y: r.y, gold: r.gold })), veins: [...veins],
@@ -890,14 +926,17 @@ function tc(k) {
   // 건설 조합: 얻은 시점(B.cgN)까지 지은 타워는 4%, 그 뒤로 짓는 타워부터 2.5% (소급하지 않음)
   const n = towers.length, n0 = rel.cg ? Math.min(n, B.cgN != null ? B.cgN : 0) : n;
   const same = runHard ? Math.pow(1.02, towers.filter(t => t.k == k).length) : 1; // 헬: 같은 종류가 많을수록 그 종류만 더 비쌈 (1개당 +2%, 사용자 2026-12-16)
-  return Math.round(same * base * Math.pow(runHard ? 1.05 : 1.04, n0) * Math.pow(1.025, n - n0) * (runCmd == 'arch' ? .85 : 1) * (vetDisc() ? .7 : 1)) + (rel.vet && !vetDisc() ? Math.round(base) : 0);
+  return Math.round(same * base * Math.pow(runHard ? 1.05 : 1.04, n0) * Math.pow(1.025, n - n0) * (1 - .15 * cm('arch')) * (vetDisc() ? .7 : 1)) + (rel.vet && !vetDisc() ? Math.round(base) : 0);
 }
 
-const SAGE = () => runCmd == 'sage';
+// 사령관 효과 세기: 주 사령관 1, 부사령관(고급 연구) 0.5, 아니면 0 (2026-12-17)
+const ultra = t => runCmd == 'evol' && !!t.br && t.lv >= (runRec ? 15 : 6); // 극진화 (진화학자)
+const cm = k => runCmd == k ? 1 : runCmd2 == k ? .5 : 0;
+const SAGE = () => runCmd == 'sage'; // 현자 고유 효과 강화는 주 사령관일 때만 (부사령관 현자는 시너지 ×1.5만)
 const wallSp = () => rel.wall && lives <= 10 ? 1.2 : 1;                                       // 철벽: 생명 10 이하일 때 공속 +20%
-const alchMul = () => runCmd == 'alch' ? 1 + Math.min(.5, .05 * Math.floor(gold / 500)) : 1;  // 금고지기(키 alch): 남은 골드 500당 +5% (최대 +50%, 5,000에서 상한) — 2026-12-17 상향 (예전 1,000당·최대 40%)
+const alchMul = () => cm('alch') ? 1 + cm('alch') * Math.min(.5, .05 * Math.floor(gold / 500)) : 1;  // 금고지기(키 alch): 남은 골드 500당 +5% (최대 +50%, 5,000에서 상한) — 2026-12-17 상향 (예전 1,000당·최대 40%)
 // 근접(기사·함정)은 사거리 강화·망원경·안개 영향 없음. reachOf: 칸 중심에서 몇 칸까지 (정사각형)
-function reachOf(t) { return t.k == 'knight' ? (br(t, 'A') ? 1.5 : 1) : t.k == 'trap' ? (t.lv >= 5 ? 1 : 0) : 0; }
+function reachOf(t) { return t.k == 'knight' ? (br(t, 'A') ? (ultra(t) ? 2 : 1.5) : 1) : t.k == 'trap' ? (t.lv >= 5 ? 1 : 0) : 0; }
 function rngOf(k) { if (TT[k].melee) return TT[k].r; return Math.max(1, TT[k].r + B.rng + (k == 'snip' ? .2 * spL('snip') : 0) + (rel.rg ? 1 : 0) - (running && wmod == 'fog' ? 1 : 0)); }
 
 function shuf(a) {
@@ -914,7 +953,7 @@ function unlocked(k) { return researched(k) && wave >= (TT[k].u || 1) - 1; }
 function twMul(k) { return (B.tw && B.tw[k]) || 1; } // 옛 저장에 새 타워 키가 없어도 안전
 // 판매 환급 비율: 헬모드 0, 완전 환불 100%, 기본 70% + 재활용 + 건축가
 // 연금술사: 판매 환급 +10%p (헬에서도 0% → 10%)
-function refundRate() { const al = runCmd == 'fuse' ? .1 : 0; return rel.ref ? 1 : runHard ? al : Math.min(1, .7 + .05 * L('recy') + (runCmd == 'arch' ? .15 : 0) + al); }
+function refundRate() { const al = runCmd == 'fuse' ? .1 : 0; return rel.ref ? 1 : runHard ? al : Math.min(1, .7 + .05 * L('recy') + .15 * cm('arch') + al); }
 // 전장 아래쪽에 잠깐 뜨는 알림 (4초 뒤 사라짐)
 let sayT = null;
 function say(m) {
@@ -1006,15 +1045,16 @@ const TM = { first: '선두', strong: '최대 체력', close: '가장 가까운'
 const TM_ORDER = ['first', 'strong', 'close'];
 function tmOf(t) { return t.tm || (t.k == 'snip' ? 'strong' : 'first'); }
 
-function mulOf(t) { return 1 + .8 * (t.lv - 1); }
+const effLv = t => runRec ? t.lv : Math.min(5, t.lv); // 진화학자 헬 Lv6: 능력치는 Lv5 그대로 (극진화만)
+function mulOf(t) { return 1 + .8 * (effLv(t) - 1); }
 const speedList = () => meta.spd5 ? [1, 2, 3, 5] : [1, 2, 3]; // 5배속은 헬 난이도 15 클리어로 해금
-const lvCap = () => runRec ? 99 : 5; // 기록 모드 상한 99 (사용자 확정 2026-12-14: 출시 후 도달하는 사람이 나오면 올림)
-// 레벨업 비용. 고레벨일수록 더 비싸게: Lv3→4 ×1.3, Lv4→5 이상 ×1.6 (초반 Lv1→3은 그대로)
+const lvCap = t => runRec ? 99 : runCmd == 'evol' && t && t.br ? 6 : 5; // 진화학자(헬): 진화한 타워 Lv6 // 기록 모드 상한 99 (사용자 확정 2026-12-14: 출시 후 도달하는 사람이 나오면 올림)
+// 업그레이드 비용. 고레벨일수록 더 비싸게: Lv3→4 ×1.3, Lv4→5 이상 ×1.6 (초반 Lv1→3은 그대로)
 const UP_W = lv => lv >= 4 ? 1.6 : lv == 3 ? 1.3 : 1;
 function uc(t) {
   if (t.hero) return heroPlusCost(t.plus || 0); // 영웅(기록 모드 골드 강화): 공병 -10%, 정비공 -30%
   return Math.round((TT[t.k].c + (t.fe ? TT[t.fe].c : 0)) * t.lv * 2 * UP_W(t.lv) * // 조합 타워는 두 재료 기본가 합 기준
-     B.disc * (rel.upd ? .7 : 1) * (runCmd == 'eng' ? .75 : 1));
+     B.disc * (rel.upd ? .7 : 1) * (1 - .25 * cm('eng')));
 }
 function upgrade(t) {
   if (!t.hero && !tutAllow('up', t.x, t.y)) return false;
@@ -1023,12 +1063,13 @@ function upgrade(t) {
     if (!runRec || gold < c) return false;
     gold -= c; t.plus = (t.plus || 0) + 1; t.paid += c; sfx('up'); burst(t.x + 1, t.y + .8, '#ffd23f', 10); shots.push({ ring: [t.x + 1, t.y + 1, 1.3], t: .4, max: .4, col: HEROES[t.hk].col }); return true;
   }
-  if (t.lv >= lvCap() || gold < c) return false;
+  if (t.lv >= lvCap(t) || gold < c) return false;
   gold -= c; t.lv++; t.paid += c;
   sfx('up');
-  burst(t.x + .5, t.y + .3, '#ffd23f', 6); shots.push({ ring: [t.x + .5, t.y + .5, .7], t: .35, max: .35, col: '#ffd23f' }); // 레벨업 반짝임
+  burst(t.x + .5, t.y + .3, '#ffd23f', 6); shots.push({ ring: [t.x + .5, t.y + .5, .7], t: .35, max: .35, col: '#ffd23f' }); // 업그레이드 반짝임
   recalcSyn();
-  if (t.lv == 3 && !t.br && !t.fe && EVO[t.k]) evoOffer(t); // 조합 타워는 진화 없음
+  if (ultra(t) && t.lv == (runRec ? 15 : 6)) { showBanner('🌟 극진화! ' + short(t.k) + ' · ' + EVO[t.k][t.br].n, '#7affc0'); say('🌟 극진화: ' + ULTRA[t.k][t.br]); shots.push({ ring: [t.x + .5, t.y + .5, 1.4], t: .6, max: .6, col: '#7affc0' }); }
+  if (t.lv == EVO_LV() && !t.br && !t.fe && EVO[t.k]) evoOffer(t); // 조합 타워는 진화 없음
   tutDo('up', t);
   return true;
 }
@@ -1036,7 +1077,7 @@ function upgrade(t) {
 // 진화 갈래 선택창
 function evoOffer(t) {
   const E = EVO[t.k];
-  offer('<b>' + short(t.k) + ' 타워 진화!</b><br><small>Lv3이 되어 갈래를 하나 고를 수 있어요 (되돌릴 수 없음)</small>',
+  offer('<b>' + short(t.k) + ' 타워 진화!</b><br><small>Lv' + t.lv + (t.lv == 2 ? '가' : '이') + ' 되어 갈래를 하나 고를 수 있어요 (되돌릴 수 없음)</small>',
     ['A', 'B'].map(b => ({ lab: (b == 'A' ? '🔷 ' : '🔶 ') + E[b].n + ' — ' + E[b].d, f: () => { t.br = b; recalcSyn(); say(short(t.k) + ' 타워가 ' + josa(E[b].n, '으로') + ' 진화했어요'); if (selT === t) refreshInfo(t); tutDo('evo'); } })));
 }
 // ===== 04_run.js : 판 시작, 화면 UI, 선택창, 설치·입력 =====
@@ -1114,7 +1155,7 @@ function relicOffer(titleText, done) {
       if (r.k == 'ref' && runCmd == 'fuse') hiddenClass();
       if (r.k == 'wall') lives += 5;
       let m = '유물 획득: ' + r.n;
-      if (r.k == 'cg') { // 건설 조합: 지금까지 지은 타워 수를 기록 + 타워에 쓴 돈(설치+레벨업)의 10% 환급 (기록 모드 5%)
+      if (r.k == 'cg') { // 건설 조합: 지금까지 지은 타워 수를 기록 + 타워에 쓴 돈(설치+업그레이드)의 10% 환급 (기록 모드 5%)
         B.cgN = towers.length;
         const back = Math.round(towers.reduce((a, t) => a + (t.paid || 0), 0) * (runRec ? .05 : .1));
         if (back > 0) { gold += back; m += ' (환급 ' + back + 'G)'; }
@@ -1166,7 +1207,7 @@ function init(resume, rec, mid, tutRun) {
   // 🐉 용의 분노: 공격력 +10%
   B = { dmg: (1 + .04 * L('dmg')) * (meta.leg && meta.leg.an ? 1.1 : 1), rng: 0, rate: 1, disc: 1, tw: { arrow: 1, fire: 1, frost: 1, knight: 1, bolt: 1, pois: 1, snip: 1, mort: 1, trap: 1, aura: 1 } };
   B.tw.aura += .05 * spL('aura'); // 지원탑 전문화(증폭). 다른 타워 전문화는 전투 코드에서 특성별로 적용
-  runCmd = null; runNoCmd = false;
+  runCmd = null; runCmd2 = null; runNoCmd = false;
   picks = {}; rel = {}; selT = null; over = false; choosing = false; autoCd = 0; wmod = null; nmod = null;
   hero = null; heroK = null; heroPlace = false; heroSpot = null; moveT = null;
   rs = RS0(); ws = { t: 0, by: {}, leak: 0 };
@@ -1179,7 +1220,7 @@ function init(resume, rec, mid, tutRun) {
   if (resume && savedRun) {
     const r = JSON.parse(JSON.stringify(savedRun));
     wave = r.wave; gold = r.gold; lives = r.lives; axes = r.axes; rerolls = r.rerolls;
-    B = r.B; picks = r.picks; rel = r.rel; runAsc = r.asc || 0; nmod = r.nm || null; runCmd = r.cmd || null; runNoCmd = !!r.noc; runHard = !!r.hard; runRec = !!r.rec;
+    B = r.B; picks = r.picks; rel = r.rel; runAsc = r.asc || 0; nmod = r.nm || null; runCmd = r.cmd || null; runCmd2 = r.cmd2 || null; runNoCmd = !!r.noc; runHard = !!r.hard; runRec = !!r.rec;
     if (r.rs) rs = Object.assign(RS0(), r.rs);
     if (!r.rs || !r.rs.built) { rs.built = {}; for (const t of r.towers || []) rs.built[t.k] = (rs.built[t.k] || 0) + 1; } // 예전 저장: 지금 있는 타워로 채움
     for (const k of r.rocks) { grid[k.y][k.x] = 2; rocks.push(k); }
@@ -1206,21 +1247,30 @@ function init(resume, rec, mid, tutRun) {
     // 상인 사령관은 시작 유물을 두 번 고른다
     const startRelic = () => relicOffer(runCmd == 'merc' ? '상인: 시작 유물 1/2' : r1, () => runCmd == 'merc' ? relicOffer('상인: 시작 유물 2/2', () => tut('start')) : tut('start'));
     // 헬 모드: 연구한 사령관 중 무작위 3명만 후보 (+ 없음)
-    let cmds = Object.keys(CMDS).filter(k => k == 'fuse' ? runRec && meta.alchU : L(k)); // 연금술사: 기록 모드 + 해금
+    let cmds = Object.keys(CMDS).filter(k => k == 'fuse' ? runRec && meta.alchU : k == 'evol' ? (runHard || runRec) && L(k) : L(k)); // 연금술사: 기록 모드 + 해금, 진화학자: 헬·기록
+    const all = cmds.slice();
     if (runHard && cmds.length > 3) cmds = shuf(cmds).slice(0, 3);
-    if (cmds.length) offer('사령관을 고르세요' + (runHard ? '<br><small>😈 헬 모드: 무작위 후보 중에서 골라요</small>' : ''), [{ lab: '없음 (도전) — 판이 끝날 때 정수 +15%', cls: 'opt', f: () => { runNoCmd = true; say('사령관 없이 도전! (정수 +15%)'); } }].concat(cmds.map(k => ({
-      lab: CMDS[k] + ' — ' + cmdDesc(k), html: cardHtml(CMDS[k], cmdDesc(k)), img: iconUrl('cmd', k), cls: 'opt pick card',
-      f: () => {
-        runCmd = k;
-        if (k == 'minec') { axes += 3; for (const r of rocks) r.gold = true; } // 모든 바위가 금광석
-        if (k == 'gen') { B.rate *= 1.15; lives = Math.max(1, lives - 3); }
-        say('사령관: ' + CMDS[k]);
-      },
-    }))), startRelic);
+    const card = (k, w, f) => ({ lab: CMDS[k] + ' — ' + cmdDesc(k), html: cardHtml(CMDS[k] + (w < 1 ? ' (절반)' : ''), cmdDesc(k)), img: iconUrl('cmd', k), cls: 'opt pick card', f: () => { cmdStart(k, w); f && f(); } });
+    // 부사령관 (고급 연구): 주 사령관을 고른 뒤 한 명 더 (효과 절반, 일부 제외)
+    const vice = () => {
+      let c2 = all.filter(k => k != runCmd && !CMD_NO2.includes(k));
+      if (runHard && c2.length > 3) c2 = shuf(c2).slice(0, 3);
+      if (!L('vice') || !runCmd || !c2.length) return startRelic();
+      offer('부사령관을 고르세요<br><small>효과는 절반 · 전략가·상인·광부장·진화학자·연금술사는 못 골라요</small>', [{ lab: '없음', cls: 'opt', f: () => {} }].concat(c2.map(k => card(k, .5))), startRelic);
+    };
+    if (cmds.length) offer('사령관을 고르세요' + (runHard ? '<br><small>😈 헬 모드: 무작위 후보 중에서 골라요</small>' : ''), [{ lab: '없음 (도전) — 판이 끝날 때 정수 +15%', cls: 'opt', f: () => { runNoCmd = true; say('사령관 없이 도전! (정수 +15%)'); } }].concat(cmds.map(k => card(k, 1))), vice);
     else startRelic();
   }
 }
 
+// 사령관 시작 효과. w: 1 = 주 사령관, .5 = 부사령관
+function cmdStart(k, w) {
+  if (w < 1) runCmd2 = k; else runCmd = k;
+  if (k == 'minec') { axes += 3; for (const r of rocks) r.gold = true; } // 모든 바위가 금광석 (주 사령관만)
+  if (k == 'gen') { B.rate *= 1 + .15 * w; lives = Math.max(1, lives - Math.floor(3 * w)); }
+  recalcSyn();
+  say((w < 1 ? '부사령관: ' : '사령관: ') + CMDS[k]);
+}
 // 웨이브 중 상점 버튼 실시간 갱신 (사용자 2026-12-11): 버튼을 새로 만들지 않고 영웅 소환 버튼 글자·색만 바꿈 (누르는 중 터치가 씹히지 않게)
 let shopHB = null, shopG = -1, shopT = 0;
 function shopTick(rdt) {
@@ -1240,7 +1290,7 @@ function ui() {
   if (app.classList) app.classList.toggle('ti', !!onTitle); // 타이틀에서는 HUD·버튼을 숨기고 데모 장면만
   // 유물(아이콘)·사령관·강화 줄. 내용은 모두 게임 데이터라 그대로 HTML로 넣어도 안전
   const rn = RELICS.filter(r => rel[r.k]).map(r => '<span class="rl">' + iconImg('relic', r.k) + r.n + '</span>');
-  $('buffs').innerHTML = (runCmd ? '<span class="rl">' + iconImg('cmd', runCmd) + CMDS[runCmd] + '</span> ' : runNoCmd ? '<span class="rl">👤 사령관 없음 (+15%)</span> ' : '') + (rn.length ? rn.join(' ') + '<br>' : '') +
+  $('buffs').innerHTML = (runCmd ? '<span class="rl">' + iconImg('cmd', runCmd) + CMDS[runCmd] + '</span> ' + (runCmd2 ? '<span class="rl">' + iconImg('cmd', runCmd2) + CMDS[runCmd2] + '(½)</span> ' : '') : runNoCmd ? '<span class="rl">👤 사령관 없음 (+15%)</span> ' : '') + (rn.length ? rn.join(' ') + '<br>' : '') +
     (!Object.keys(picks).length ? '강화: 없음' : '강화: ' + Object.entries(picks).map(([k, v]) => '<span class="rl">' + k + ' ×' + v + '</span>').join(' '));
   if ($('buffs').style) $('buffs').style.display = selT ? 'none' : ''; // 타워를 고르면 유물·강화 줄 대신 고른 타워 간단 정보 (☰ 메뉴에서 유물·강화 볼 수 있음)
   const pick = selT && (towers.includes(selT) || selT === hero) ? selT : null;
@@ -1319,9 +1369,9 @@ function ui() {
   const hasT = selT && (towers.includes(selT) || (hero && selT === hero));
   const isH = hasT && selT === hero; // 영웅: 레벨은 연구소, 판 안 골드 강화는 기록 모드만
   const upHtml = isH ? (runRec ? '강화 +' + ((hero.plus || 0) + 1) + '<small>' + fmtN(uc(hero)) + 'G</small>' : '영웅 레벨<small>연구소에서</small>')
-               : hasT ? (selT.lv >= lvCap() ? '최대 레벨<small>★MAX</small>' : '레벨업<small>' + uc(selT) + 'G</small>')
-                      : '레벨업<small>타워 선택</small>';
-  mk(ct, upHtml, false, !hasT || (isH ? !runRec : selT.lv >= lvCap()), () => { if (upgrade(selT)) refreshInfo(selT); else if (!tutBlocked()) say('골드가 부족해요'); }, null, 'up', '레벨업 (U): 선택한 타워');
+               : hasT ? (selT.lv >= lvCap(selT) ? '최대 레벨<small>★MAX</small>' : '<span class="ugl">업그레이드</span><small>' + uc(selT) + 'G</small>')
+                      : '<span class="ugl">업그레이드</span><small>타워 선택</small>';
+  mk(ct, upHtml, false, !hasT || (isH ? !runRec : selT.lv >= lvCap(selT)), () => { if (upgrade(selT)) refreshInfo(selT); else if (!tutBlocked()) say('골드가 부족해요'); }, null, 'up', '업그레이드 (U): 선택한 타워');
   mk(ct, over ? '타이틀로' : (running ? '진행 중…' : '웨이브 ' + (wave + 1) + '<small>' + (autoCd > 0 ? '⏩ ' + Math.ceil(autoCd) + '초 뒤 시작' : '시작 ▶') + '</small>'), false, running && !over,
      () => over ? title() : start(), 'wide', over ? null : 'wave', '웨이브 시작 (Space)');
 
@@ -1354,6 +1404,7 @@ function place(x, y) {
   sfx('place');
   burst(x + .5, y + .8, '#b8a888', 5); shots.push({ ring: [x + .5, y + .5, .6], t: .25, max: .25, col: TT[sel].col }); // 설치: 먼지 + 고리
   recalcSyn();
+  { const t0 = towers[towers.length - 1]; if (t0.lv >= EVO_LV() && EVO[t0.k] && !choosing && !runTut) evoOffer(t0); } // 조기 진화 + Lv2 설치: 바로 진화 창
   // 새로 붙은 시너지 이름과 효과를 한 번씩만 (같은 시너지가 여러 타워에 생겨도 한 줄)
   const nt = towers[towers.length - 1], seen = new Set(), gained = [];
   for (const u of towers.filter(u => u === nt || neighbors(nt).includes(u))) for (const k2 in SYN[u.k] || {})
@@ -1491,10 +1542,10 @@ function infoBody(t) {
     (T.d ? ichip('⚡', (B.rate / T.rate * (t.k == 'snip' && t.lv >= 5 ? 1.6 : 1) * (T.melee ? 1 + .04 * spL(t.k) : 1)).toFixed(2) + '/초', '공격속도') : '') + ichip('💰', Math.floor(t.paid * refundRate()) + 'G', '판매가') + '</div>' +
     (t.fe ? iline('⚗', '조합 타워 (' + short(t.k) + ' + ' + short(t.fe) + '): 같은 레벨 ' + short(t.k) + '의 ' + FZ_K + '배 공격력 · ' + FZ_FX[t.fe] + (FZ_SP[t.k + '-' + t.fe] ? ' · ★ ' + FZ_SP[t.k + '-' + t.fe] : '') + ' · 진화 없음 · 두 계열 시너지·영웅 명령', 'on') : '') +
     iline('📜', DESC[t.k]) + iline('⭐', (t.lv >= 5 ? '' : 'Lv5: ') + L5[t.k], t.lv >= 5 ? 'on' : 'off') +
-    (t.br ? iline('🔀', EVO[t.k][t.br].n + ': ' + EVO[t.k][t.br].d) : t.lv < 3 && EVO[t.k] && !t.fe ? iline('🔀', 'Lv3에 진화: ' + EVO[t.k].A.n + ' / ' + EVO[t.k].B.n, 'off') : '') +
+    (t.br ? iline('🔀', EVO[t.k][t.br].n + ': ' + EVO[t.k][t.br].d) + (runCmd == 'evol' && ULTRA[t.k] ? iline('🌟', (ultra(t) ? '극진화: ' : 'Lv' + (runRec ? 15 : 6) + '에 극진화: ') + ULTRA[t.k][t.br], ultra(t) ? 'on' : 'off') : '') : t.lv < EVO_LV() && EVO[t.k] && !t.fe ? iline('🔀', 'Lv' + EVO_LV() + '에 진화: ' + EVO[t.k].A.n + ' / ' + EVO[t.k].B.n, 'off') : '') +
     ((t.k == 'knight' && t.lv >= 5) || (t.k == 'trap' && t.br == 'A') ? iline('🩸', BLEED_D) : '') +
     (t.synN && t.synN.length ? t.synN.map(n => iline('🔗', n)).join('') : '') +
-    (rel.miner && veinAt(t.x, t.y) ? iline('⛏', '광맥 위: 공격력 +20%') : '') + (t.seal > 0 ? iline('⛓', '봉인됨: ' + t.seal.toFixed(1) + '초 동안 공격 못 함', 'warn') : '') +
+    ((rel.miner || runCmd == 'minec') && veinAt(t.x, t.y) ? iline('⛏', '광맥 위: 공격력 +' + ((rel.miner ? 20 : 0) + (runCmd == 'minec' ? 15 : 0)) + '%') : '') + (t.seal > 0 ? iline('⛓', '봉인됨: ' + t.seal.toFixed(1) + '초 동안 공격 못 함', 'warn') : '') +
     dmgBox(t);
 }
 // 고른 타워 간단 정보: 정보 팝업 첫 두 줄(이름·레벨, 능력치 칩) + 안내
@@ -1716,7 +1767,7 @@ function endWave() {
   let axeMsg = '';
   if (rocks.length && Math.random() < (rel.miner ? .4 : .2)) { axes++; axeMsg = '곡괭이 획득! '; } // 남은 바위가 없으면 안 나옴
   if (rel.int) gold += Math.min(50 + wave * 15, Math.floor(gold * .2)); // 이자: 20%, 상한 50+웨이브×15
-  if (runCmd == 'alch') { const it = Math.min(wave * 10, Math.floor(gold * .03)); if (it > 0) { gold += it; axeMsg += '💰 금고 이자 +' + it + 'G · '; } } // 금고지기 이자 3% (최대 웨이브×10, 2026-12-17)
+  if (cm('alch')) { const it = Math.floor(cm('alch') * Math.min(wave * 10, Math.floor(gold * .03))); if (it > 0) { gold += it; axeMsg += '💰 금고 이자 +' + it + 'G · '; } } // 금고지기 이자 3% (최대 웨이브×10, 2026-12-17)
   if (rel.miner && Math.random() < .25) minerRock(); // 광부: 빈칸에 바위가 가끔 새로 생김
   if (wave >= (runTut ? TUT_END : 30) && !runRec) { finishRun(true); return; } // 기록 모드는 끝없이 계속, 튜토리얼 판은 15
   sfx('clear');
@@ -1750,7 +1801,7 @@ const TUT = [
   { on: 'start', t: '<b>미로 디펜스</b>는 타워가 곧 벽이에요. 바닥의 <b>자갈길</b>은 적이 지금 지나갈 가장 짧은 길이에요. 타워를 놓아 길을 막으면 적이 돌아가고, 자갈길도 새 길을 따라 <b>저절로 다시 깔려요</b>.<br>아래 타워 버튼을 고르고 빈 칸을 눌러 설치해 보세요. 같은 버튼을 다시 누르면 선택이 풀려요.' },
   { on: 'placed', t: '자갈길이 바뀐 게 보이나요? 적은 초록 칸에서 빨간 문으로 가요. 타워로 벽을 세워 자갈길을 길고 구불구불하게 만들수록 오래 때릴 수 있어요. 길을 완전히 막는 칸에는 못 놓아요. 준비되면 <b>웨이브 시작</b>!' },
   { on: 'waveEnd', t: '웨이브를 깰 때마다 강화를 하나 골라요. 다음 웨이브의 적 구성은 <b>웨이브 시작 버튼 위</b>에 미리 보여요. 박쥐 같은 비행 적은 길을 무시하고 날아오고, 불꽃은 비행 적에게 절반만 들어가요.' },
-  { on: 'wave3', t: '타워를 <b>꾹 누르면</b>(PC는 오른쪽 클릭) 정보 창이 떠요. 레벨업·판매·조준 방식도 거기서 바로 할 수 있어요. 바위는 ⛏ 곡괭이로 부술 수 있고, 금색 점이 있는 바위엔 보물이 있어요.' },
+  { on: 'wave3', t: '타워를 <b>꾹 누르면</b>(PC는 오른쪽 클릭) 정보 창이 떠요. 업그레이드·판매·조준 방식도 거기서 바로 할 수 있어요. 바위는 ⛏ 곡괭이로 부술 수 있고, 금색 점이 있는 바위엔 보물이 있어요.' },
 ];
 function tipHide() { $('tip').style.display = 'none'; }
 function tut(ev) {
@@ -1890,7 +1941,7 @@ function title() {
 }
 
 // 자동 웨이브 (일반 15 클리어로 해금): 강화를 고르면 5초 카운트다운 뒤 다음 웨이브 시작
-// 세는 동안 설치·레벨업 가능, 시작 버튼을 누르면 바로 시작. 실제 시간으로 셈 (배속 무관), 선택 창이 떠 있으면 멈춤
+// 세는 동안 설치·업그레이드 가능, 시작 버튼을 누르면 바로 시작. 실제 시간으로 셈 (배속 무관), 선택 창이 떠 있으면 멈춤
 const AUTO_CD = 5;
 let autoCd = 0;
 function autoWave() {
@@ -1953,7 +2004,7 @@ function menu() {
   const pk = Object.entries(picks);
   const h = '<h2>☰ 메뉴</h2><div class="gd"><b>유물</b><br>' + (rn.length ? rn.map(r => iconImg('relic', r.k) + r.n + ' — ' + r.d).join('<br>') : '없음') +
     '<br><br><b>강화</b><br>' + (pk.length ? pk.map(([k, v]) => ((POOL.find(p => p.k == k) || {}).nm || k) + ' ×' + v).join(' · ') : '없음') +
-    (runCmd ? '<br><br><b>사령관</b> ' + iconImg('cmd', runCmd) + CMDS[runCmd] + ' — ' + cmdDesc(runCmd) : runNoCmd ? '<br><br><b>사령관</b> 없음 (도전: 정수 +15%)' : '') + (hero || heroK ? '<br><br><b>영웅</b> ' + heroIcon((hero && hero.hk) || heroK, 'ico') + HEROES[(hero && hero.hk) || heroK].n + (hero ? ' Lv' + hero.lv + (hero.plus ? ' +' + hero.plus : '') : ' (배치 전)') : '') + '</div>' + (running ? '' : dpsHtml()) + runStatHtml();
+    (runCmd ? '<br><br><b>사령관</b> ' + iconImg('cmd', runCmd) + CMDS[runCmd] + ' — ' + cmdDesc(runCmd) + (runCmd2 ? '<br><b>부사령관</b> ' + iconImg('cmd', runCmd2) + CMDS[runCmd2] + ' (효과 절반) — ' + cmdDesc(runCmd2) : '') : runNoCmd ? '<br><br><b>사령관</b> 없음 (도전: 정수 +15%)' : '') + (hero || heroK ? '<br><br><b>영웅</b> ' + heroIcon((hero && hero.hk) || heroK, 'ico') + HEROES[(hero && hero.hk) || heroK].n + (hero ? ' Lv' + hero.lv + (hero.plus ? ' +' + hero.plus : '') : ' (배치 전)') : '') + '</div>' + (running ? '' : dpsHtml()) + runStatHtml();
   offer(h, [
     { lab: '▶ 계속하기', f: () => {} },
     { lab: '📖 도감', f: () => guide('mon', menu) },
@@ -2055,23 +2106,23 @@ function guide(tab, back) {
   for (const k in GT) { const b = $('g_' + k); if (b) b.onclick = () => { $('ov').style.display = 'none'; choosing = false; guide(k, back); }; }
 }
 
-const LAB_IC = { gold: '💰', life: '🧱', axe: '⛏', dmg: '⚔', reroll: '🎲', relic: '💎', recy: '♻️', tres: '🗝', synr: '🔗', essb: '✦', relic2: '💎', pick4: '🃏', phoenix: '🔥', vet2: '🎖' };
+const LAB_IC = { gold: '💰', life: '🧱', axe: '⛏', dmg: '⚔', reroll: '🎲', relic: '💎', recy: '♻️', tres: '🗝', synr: '🔗', essb: '✦', relic2: '💎', pick4: '🃏', vet2: '🎖', vice: '🎖', seal: '⛓', resad: '🧪', early: '🧬' };
 function lab(tab) {
   tab = tab || 'base';
   const TABS = { base: '기본', tw: '타워', cmd: '사령관', hero: '👑 영웅', adv: '🌟 고급' };
   const items = META_UP.filter(u => u.tab == tab && (!u.tw || !TT[u.tw].res || L(u.tw))).map(u => { // 연구로 여는 타워(포병·지원탑)만 연구 후
-    const l = L(u.k), mx = l >= u.max, c = mx ? 0 : u.cost(l);
+    const l = L(u.k), mx = l >= u.max, c = mx ? 0 : u.cost(l), lk = !mx && u.lock ? u.lock() : null; // lk: 해금 조건 (진행도)
     const nm = u.tw ? short(u.tw) + ' 전문화 · ' + u.n : u.hk ? '영웅 ' + u.n : u.n;
     // 모든 칸 같은 크기: 아이콘 / 이름 + 레벨 막대 + 효과 한 줄 / 비용
     const ic = u.hk ? heroIcon(u.hk, 'lic') : u.tw ? twIcon(u.tw, 1, null).replace('class="tic"', 'class="lic"') : CMDS[u.k] ? iconImg('cmd', u.k, 'lic') : '<span class="lic e">' + (LAB_IC[u.k] || '🔬') + '</span>';
     const nm2 = nm.replace(/^👤 사령관: /, '').replace(/^✨ /, '');
     return {
-      lab: nm + (u.hk ? ' Lv' + (l + 1) + '/10' : ' Lv' + l + '/' + u.max) + ' — ' + (mx ? u.d(l) + ' (최대)' : u.d(l + 1) + ' · ✦' + c),
+      lab: nm + (u.hk ? ' Lv' + (l + 1) + '/10' : ' Lv' + l + '/' + u.max) + ' — ' + (mx ? u.d(l) + ' (최대)' : lk ? '🔒 ' + lk : u.d(l + 1) + ' · ✦' + c),
       html: ic + '<span class="lm"><b>' + nm2 + '</b><i class="lbar"><i style="width:' + Math.round(l / u.max * 100) + '%"></i></i><small class="lv">' + (u.hk ? 'Lv' + (l + 1) + '/10' : l + '/' + u.max) + '</small>' +
-        '<small class="ld">' + (mx ? u.d(l) : (l ? '다음: ' : '') + u.d(l + 1)) + '</small></span>' +
-        '<span class="lc' + (!mx && meta.ess < c ? ' no' : '') + '">' + (mx ? '최대' : '✦' + fmtN(c)) + '</span>',
+        '<small class="ld">' + (mx ? u.d(l) : lk ? '🔒 ' + lk : (l ? '다음: ' : '') + u.d(l + 1)) + '</small></span>' +
+        '<span class="lc' + (!mx && (lk || meta.ess < c) ? ' no' : '') + '">' + (mx ? '최대' : lk ? '🔒' : '✦' + fmtN(c)) + '</span>',
       cls: 'labi' + (mx ? ' mx' : ''),
-      dis: mx || meta.ess < c,
+      dis: mx || !!lk || meta.ess < c,
       f: () => { meta.ess -= c; meta.up[u.k] = l + 1; Store.write(); achCheck('lab'); lab(tab); },
       hold: () => { $('ov').style.display = 'none'; choosing = false; labMap(u, tab); },
     };
@@ -2102,7 +2153,7 @@ function labMap(u, tab) {
   let h = '<h2>' + ic + ' ' + nm + '</h2><div class="lmp"><div class="lmh"><b>' + cur + '</b><i class="lbar"><i style="width:' + Math.round(l / u.max * 100) + '%"></i></i>' +
     '<span>' + (left ? '끝까지 ✦' + cm(left) + ' · 보유 ✦' + cm(meta.ess) : '모두 완료') + '</span></div>';
   if (u.max > 1 || u.hk) h += '<table class="gtb lmt"><tr><th>단계</th><th>효과</th><th>비용</th><th>누적</th></tr>' + rows + '</table>';
-  else h += '<div class="gd">' + u.d(0) + '<br>비용 ✦' + cm(u.cost(0)) + (l ? ' · 연구 완료' : '') + '</div>';
+  else h += '<div class="gd">' + u.d(0) + '<br>비용 ✦' + cm(u.cost(0)) + (l ? ' · 연구 완료' : u.lock && u.lock() ? '<br>🔒 ' + u.lock() : '') + '</div>';
   if (H) h += '<div class="gd">📜 ' + H.desc + '<br>⭐ Lv5: ' + H.l5 + '<br>👑 Lv10 지휘 명령 "' + H.cmd.n + '": 20초마다 5초 동안 ' + H.cmd.d + ' (자동)</div>';
   offer(h + '</div>', [{ lab: '← 연구소로', f: () => lab(tab) }]);
 }
@@ -2167,7 +2218,7 @@ function addBurnStack(e, t, bd, dur) {
 // 빙결 정지: 이미 얼어 있는 적이 다시 얼면 '파쇄' (최대 체력 2%, 보스 0.5%, 방어 무시). 광폭화한 적은 안 얼음
 function freezeHit(e, t, dur) {
   if (e.rage || e.el == 'imm' || ET[e.k].bonus == 2 || e.k == 'M') return;
-  if (e.frz > 0) { const v = e.max * (isBoss(e) ? .005 : .02) * (e.shell > 0 ? SHELL_M : 1) * sinMul(e, 'shat'); e.hp -= v; e.acc = (e.acc || 0) + v; addDmg('frost', v, t, e); e.shat = .25; }
+  if (e.frz > 0) { const v = e.max * (isBoss(e) ? .005 : t && t.k == 'frost' && ultra(t) ? .03 : .02) * (e.shell > 0 ? SHELL_M : 1) * sinMul(e, 'shat'); e.hp -= v; e.acc = (e.acc || 0) + v; addDmg('frost', v, t, e); e.shat = .25; }
   e.frz = Math.max(e.frz || 0, dur * (ET[e.k].ld == 'frost' ? .25 : 1)); // 서리 정령: 빙결 1/4
 }
 
@@ -2228,7 +2279,7 @@ function sinSkills(dt) {
 }
 // 주작 불사: 체력 40%로 부활 + 반짝임 + 주변 2칸 몬스터 이동속도 +25% (3초)
 function sinRevive(e) {
-  e.rev = 1; e.hp = e.max * SIN_REV.hp; e.acc = 0; e.revF = .8; e.hitT = 0;
+  e.rev = 1; e.hp = e.max * SIN_REV.hp * sealK(); e.acc = 0; e.revF = .8; e.hitT = 0;
   for (const o of enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) <= SIN_REV.r) o.hst = Math.max(o.hst || 0, SIN_REV.dur);
   shots.push({ ring: [e.x, e.y, SIN_REV.r], t: .6, max: .6, col: '#ffb040' }); shots.push({ ring: [e.x, e.y, 1], t: .4, max: .4, col: '#fff080' });
   burst(e.x, e.y, '#ffd040', 16); burst(e.x, e.y, '#ff6a2a', 10);
@@ -2312,7 +2363,7 @@ function step(dt) {
       for (const o of e.bst) { const bv = o.bd * Math.min(dt, o.left) * dotMul(e) * elemMul(e, 'fire') * sinMul(e, 'burn'); o.left -= dt; e.hp -= bv; e.acc = (e.acc || 0) + bv; addDmg(o.t ? o.t.k : 'fire', bv, o.t, e); }
       e.bst = e.bst.filter(o => o.left > 0); if (!e.bst.length) e.bst = null;
     }
-    if (e.shd > 0) e.shd -= dt; if (e.shat > 0) e.shat -= dt;
+    if (e.shd > 0) e.shd -= dt; if (e.shdA > 0) e.shdA -= dt; if (e.lav > 0) e.lav -= dt; if (e.shkU > 0) e.shkU -= dt; if (e.shat > 0) e.shat -= dt;
     if (e.k == 'M') sinClear(e);
     if (e.rage || e.el == 'imm') { e.frz = 0; e.stn = 0; e.root = 0; e.slow = 0; e.shock = 0; e.stm = 0; e.shd = 0; } // 광폭화: 둔화·정지 무시
     if (e.k == 'B') healE(e, e.max * ET.B.rg * dt);
@@ -2332,7 +2383,7 @@ function step(dt) {
     if (e.slow <= 0) e.sm = 0;
     if (e.stm > 0) e.stm -= dt; if (e.cor > 0) e.cor -= dt; if (e.mark > 0) e.mark -= dt;
     // 둔화: 같은 종류끼리는 가장 센 것 하나, 서로 다른 둔화(빙결·감전·증기·방패)는 곱해서 겹침
-    const slowM = (e.slow > 0 ? (e.sm || .5) : 1) * (e.shock > 0 ? .8 : 1) * (e.stm > 0 ? e.stmV || .8 : 1) * (e.shd > 0 ? .85 : 1);
+    const slowM = (e.slow > 0 ? (e.sm || .5) : 1) * (e.shock > 0 ? (e.shkU > 0 ? .7 : .8) : 1) * (e.stm > 0 ? e.stmV || .8 : 1) * (e.shd > 0 ? (e.shdA > 0 ? .75 : .85) : 1);
     const mv = e.frz > 0 || e.stn > 0 || e.root > 0 || e.shell > 0 ? 0 : slowM;
     const bk = ET[e.k].bonus;
     let mv2 = bk == 2 ? 1 : bk == 1 ? 1 - (1 - mv) / 2 : mv; // 고블린 둔화 절반, 드래곤 면역
@@ -2340,7 +2391,7 @@ function step(dt) {
     else if (mv2 > 0) mv2 = Math.max(.25, mv2);        // 일반 몬스터: 둔화를 다 겹쳐도 25% 아래로 안 느려짐 (2026-12-15)
     if (e.rage) mv2 = rageSp();
     if (e.el == 'rage' && e.hp < e.max / 2) mv2 *= 1.6; // 분노 정예
-    if (e.hst > 0) mv2 *= SIN_REV.sp; // 주작 부활: 주변 몬스터 이동속도 +25%
+    if (e.hst > 0) mv2 *= 1 + (SIN_REV.sp - 1) * sealK(); // 주작 부활: 주변 몬스터 이동속도 +25%
     let sp = ET[e.k].sp * (1 + wave * .012) * ascSp(runAsc) * (wmod == 'rush' ? 1.4 : 1) * (bk ? 1 : B.slw || 1) * (bk ? 1 : zigMul().sp) * (!e.fly && terAt(e.tx, e.ty) == 'M' ? .7 : 1) * mv2 * dt; // ㄹ자 맵 이동 강화, 진흙 -30%
 
     if (e.fly) { // 비행: 도착 지점으로 직진
@@ -2385,7 +2436,7 @@ function step(dt) {
     t.cd -= dt;
     // 밀린 공격은 이번에 몰아서 처리 (화면 갱신이 느린 기기에서도 공격속도가 같게). 대상이 없으면 쌓아 두지 않음
     for (let shotN = 0; t.cd <= 0 && shotN < 30; shotN++) {
-    const T = TT[t.k], rg = rngOf(t.k), max5 = t.lv >= 5;
+    const T = TT[t.k], rg = rngOf(t.k), max5 = t.lv >= 5, U = ultra(t); // U: 극진화 (진화학자)
     const mode = tmOf(t);
     const prio = e => mode == 'strong' ? -e.hp
                     : mode == 'close' ? Math.hypot(e.x - t.x - .5, e.y - t.y - .5)
@@ -2398,8 +2449,8 @@ function step(dt) {
     }
     if (!tg) { t.cd = 0; break; }
 
-    t.cd += T.rate / B.rate * (t.k == 'snip' && max5 ? .625 : 1) / (t.k == 'arrow' && br(t, 'A') ? 1.6 : 1) / (t.k == 'snip' && br(t, 'A') ? 1.5 : 1) / (1 + (t.auraSp || 0)) / (t.k == 'arrow' ? 1 + .05 * spL('arrow') : 1) / (T.melee ? 1 + .04 * spL(t.k) : 1) / wallSp() / (cmdAct(t.k) ? (t.k == 'knight' ? 2 : t.k == 'snip' ? 1.5 : 1) : 1) * (t.roar > 0 ? SIN_ROAR.sp : 1); // 백호 포효 // 기사·함정 전문화: 공속 // 화살 전문화: 공격속도, 철벽
-    const d = T.d * B.dmg * twMul(t.k) * mulOf(t) * (t.k == 'arrow' && br(t, 'B') ? 1.3 : 1) * (t.k == 'snip' && br(t, 'B') ? 1.6 : 1) * (t.k == 'knight' && br(t, 'A') ? 1.15 : 1) * (t.k == 'arrow' && cmdAct('arrow') ? 2.5 : 1) * (t.syn || 1) * (1 + (t.auraDm || 0)) * alchMul() * fzDm(t) * (t.rain > 0 ? SIN_RAIN.dm : 1) * blessDm(t.k); // fzDm: 조합 타워 ×4, 청룡 비구름 -20%, 사신 가호
+    t.cd += T.rate / B.rate * (t.k == 'snip' && max5 ? .625 : 1) / (t.k == 'arrow' && br(t, 'A') ? (U ? 2 : 1.6) : 1) / (t.k == 'snip' && br(t, 'A') ? (U ? 1.8 : 1.5) : 1) / (1 + (t.auraSp || 0)) / (t.k == 'arrow' ? 1 + .05 * spL('arrow') : 1) / (T.melee ? 1 + .04 * spL(t.k) : 1) / wallSp() / (cmdAct(t.k) ? (t.k == 'knight' ? 2 : t.k == 'snip' ? 1.5 : 1) : 1) * (t.roar > 0 ? 1 + (SIN_ROAR.sp - 1) * sealK() : 1); // 백호 포효 (봉인술 -30%) // 기사·함정 전문화: 공속 // 화살 전문화: 공격속도, 철벽
+    const d = T.d * B.dmg * twMul(t.k) * mulOf(t) * (t.k == 'arrow' && br(t, 'B') ? (U ? 1.45 : 1.3) : 1) * (t.k == 'snip' && br(t, 'B') ? (U ? 1.8 : 1.6) : 1) * (t.k == 'knight' && br(t, 'A') ? (U ? 1.3 : 1.15) : 1) * (t.k == 'arrow' && cmdAct('arrow') ? 2.5 : 1) * (t.syn || 1) * (1 + (t.auraDm || 0)) * alchMul() * logiMul() * fzDm(t) * (t.rain > 0 ? 1 - (1 - SIN_RAIN.dm) * sealK() : 1) * blessDm(t.k); // fzDm: 조합 타워 ×4, 청룡 비구름 -20%, 사신 가호
     const dmg = (e, x) => {
       if (t.k == 'fire' && ET[e.k].fr) x *= ET[e.k].fr;
       x *= statusMul(e); // 서리 공명(둔화)·급소 공격(정지)·업화(화상)
@@ -2409,14 +2460,16 @@ function step(dt) {
       if (t.k == 'fire' && e.fly) x *= .5;  // 불꽃: 비행 적에게는 절반
       if (rel.rg && Math.hypot(e.x - t.x - .5, e.y - t.y - .5) >= 3) x *= 1.25; // 망원경 (30% → 25%)
       if (rel.po && e.pois > 0) x *= 1.15; // 맹독: 독 걸린 적이 받는 피해 +15%
-      if (rel.miner && veinAt(t.x, t.y)) x *= 1.2; // 광부: 광맥 칸 위 타워
-      if (e.nv && e.pois > 0) x *= 1.25; // 신경독
+      if ((rel.miner || runCmd == 'minec') && veinAt(t.x, t.y)) x *= 1 + (rel.miner ? .2 : 0) + (runCmd == 'minec' ? .15 : 0); // 광맥 칸 위 타워: 광부 유물 +20%, 광부장 +15% (합산, 2026-12-17)
+      if (e.nv && e.pois > 0) x *= e.nv == 2 ? 1.35 : 1.25; // 신경독 (극진화 +35%)
+      if (e.shdA > 0) x *= 1.1; // 방패 기사 극진화: 받는 피해 +10%
       if (t.k == 'arrow' && e.mark > 0) x *= 1 + (e.markV || .15); // 협공 표식 (현자 +25%)
       if (isBoss(e) && B.bossDm) x *= B.bossDm; // 전리품: 사냥 허가
-      if (runCmd == 'hunt' && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1.3; // 사냥꾼 사령관
+      if (cm('hunt') && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1 + .3 * cm('hunt'); // 사냥꾼 사령관
+      if (cm('exor') && exorOn(e)) x *= 1 + .4 * cm('exor'); // 퇴마사
       const sm = sinMul(e, t); if (!sm) { sinImmTxt(e); return; } x *= sm; // 사신 면역·현무 수호
       if (eliteBlock(e)) return; // 방패 정예
-      const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0) - (t.k == 'arrow' && br(t, 'B') ? PIERCE_AR : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반. 궁수 관통: 방어력 -5 (예전엔 완전 무시, 사용자 2026-12-16)
+      const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0) - (t.k == 'arrow' && br(t, 'B') ? (U ? 8 : PIERCE_AR) : 0) - (e.lav > 0 ? 2 : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반. 궁수 관통: 방어력 -5 (예전엔 완전 무시, 사용자 2026-12-16)
       const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? SHELL_M : 1); // 방어력: 피해에서 빼되 최소 10%는 들어감. 거북 껍질 -90%
       e.hitT = .09; // 피격 번쩍임
       e.hp -= dealt;
@@ -2438,27 +2491,29 @@ function step(dt) {
     sfx(t.k);
 
     if (t.k == 'fire') {
-      const rad = ((max5 ? 1.8 : 1.1) + (br(t, 'B') ? .6 : 0)) * (cmdAct('fire') ? 2 : 1); // 대마법사 화염 폭풍: 폭발 범위 2배
+      const rad = ((max5 ? 1.8 : 1.1) + (br(t, 'B') ? (U ? 1 : .6) : 0)) * (cmdAct('fire') ? 2 : 1); // 대마법사 화염 폭풍: 폭발 범위 2배
       const hit = enemies.filter(e => !e.dead && e.vis !== false && Math.hypot(e.x - tg.x, e.y - tg.y) <= rad);
       const f = Math.max(.6, 1 - .1 * (hit.length - 1)); // 많이 맞힐수록 1마리당 피해 감소 (최소 60%)
       for (const e of hit) {
-        dmg(e, d * f * (e.slow > 0 ? 1.5 : 1));
+        dmg(e, d * f * (e.slow > 0 ? 1.5 : 1) * (U && br(t, 'B') ? 1.2 : 1)); // 대폭발 극진화 +20%
         if (hasFx(t, 'steam')) { e.stm = SAGE() ? 2 : 1; e.stmV = SAGE() ? .7 : .8; } // 현자: 2초·30%
         // 화상: 방어력 무시 지속 피해 (화염저항은 줄어듦). 만렙은 2배·3초
         if (e.fly) continue; // 비행 적에는 화상이 붙지 않음
-        const bdv = d * (max5 ? .4 : .2) * (br(t, 'A') ? 2 : 1) * (ET[e.k].fr || 1) * (1 + .12 * spL('fire')) * (cmdAct('fire') ? 2 : 1), bdur = br(t, 'A') ? 4 : max5 ? 3 : 2; // 불꽃 전문화: 화상
+        const bdv = d * (max5 ? .4 : .2) * (br(t, 'A') ? (U ? 2.5 : 2) : 1) * (ET[e.k].fr || 1) * (1 + .12 * spL('fire')) * (cmdAct('fire') ? 2 : 1), bdur = br(t, 'A') ? 4 : max5 ? 3 : 2; // 불꽃 전문화: 화상
         const bdur2 = bdur * blessSt('fire'); // 주작 가호: 화상 시간
+        if (U && br(t, 'A')) e.lav = bdur2; // 용암 극진화: 화상 중 방어력 -2
         if (max5) addBurnStack(e, t, bdv, bdur2); // Lv5 이상: 다른 불꽃 타워의 화상과 겹침 (최대 3, 업화 5)
         else { e.burn = Math.max(e.burn, bdur2); e.bd = Math.max(e.bd, bdv); e.bt = t; }
       }
       if (max5 || br(t, 'B') || cmdAct('fire')) shots.push({ ring: [tg.x, tg.y, rad], t: .2, max: .2, col: T.col });
     } else if (t.k == 'bolt') {
-      const fall = [1, .85, .7, .55, .45, .35, .3, .25], n = (max5 ? 5 : 3) + (rel.ch ? 2 : 0) + (br(t, 'A') ? 2 : 0) + (hasFx(t, 'supc') ? (SAGE() ? 2 : 1) : 0);
+      const fall = [1, .85, .7, .55, .45, .35, .3, .25], n = (max5 ? 5 : 3) + (rel.ch ? 2 : 0) + (br(t, 'A') ? (U ? 4 : 2) : 0) + (hasFx(t, 'supc') ? (SAGE() ? 2 : 1) : 0);
       const shockAll = max5 || br(t, 'B');
       let cur = tg;
       const hs = [tg];
-      dmg(tg, d * (br(t, 'B') ? 1.6 : 1));
-      if (shockAll) tg.shock = 1.5 * blessSt('bolt'); // 감전: 이동 속도 -20% (2026-12-15 30 → 20%, 모든 감전)
+      dmg(tg, d * (br(t, 'B') ? (U ? 2 : 1.6) : 1));
+      if (shockAll) tg.shock = 1.5 * blessSt('bolt');
+      if (U && br(t, 'B')) tg.shkU = tg.shock; // 과전류 극진화: 감전 -30% // 감전: 이동 속도 -20% (2026-12-15 30 → 20%, 모든 감전)
       for (let j = 1; j < n; j++) {
         let nx = null, nd = 2.6;
         for (const e of enemies) if (!e.dead && e.vis !== false && !hs.includes(e)) {
@@ -2468,6 +2523,7 @@ function step(dt) {
         if (!nx) break;
         dmg(nx, d * (fall[j] + (1 - fall[j]) * .06 * spL('bolt'))); // 번개 전문화: 연쇄 감소 완화
         if (shockAll) nx.shock = 1.5 * blessSt('bolt');
+        if (U && br(t, 'B')) nx.shkU = nx.shock;
         shots.push({ a: [cur.x, cur.y], b: [nx.x, nx.y], t: .32, max: .32, k: 'bolt', col: T.col, jag: jag() });
         shots.push({ spark: [nx.x, nx.y, j + 1], t: .35, max: .35, col: '#ffe066' });
         hs.push(nx); cur = nx;
@@ -2476,12 +2532,12 @@ function step(dt) {
       dmg(tg, d);
       const base = 10 * B.dmg * twMul('pois') * mulOf(t);
       // 최대 체력 비례 피해 (보스는 1/3). 레벨마다 +25%
-      const pctOf = o => poisPct(o) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')); // 독 전문화
+      const pctOf = o => poisPct(o) * (1 + .25 * (effLv(t) - 1)) * twMul('pois') * (1 + .1 * spL('pois')); // 독 전문화
       const dur = (rel.po ? 8 : 4) * blessSt('pois'); // 청룡 가호: 독 시간
       addPois(tg, t, base, pctOf(tg), dur);
       if (max5) addPoisStack(tg, t, dur); // 중첩은 Lv5만
-      if (br(t, 'A')) tg.plg = 1; // 역병: 죽으면 주변에 옮음
-      if (br(t, 'B')) tg.nv = 1;  // 신경독: 받는 피해 +25%
+      if (br(t, 'A')) tg.plg = U ? 2 : Math.max(tg.plg || 0, 1); // 역병: 죽으면 주변에 옮음 (극진화 2.2칸)
+      if (br(t, 'B')) tg.nv = U ? 2 : Math.max(tg.nv || 0, 1);  // 신경독: 받는 피해 +25% (극진화 +35%)
       if (hasFx(t, 'toxic')) for (const o of enemies) if (o !== tg && !o.dead && o.vis !== false && Math.hypot(o.x - tg.x, o.y - tg.y) <= (SAGE() ? 1.3 : .8)) {
         addPois(o, t, base, pctOf(o), dur);
       }
@@ -2491,7 +2547,8 @@ function step(dt) {
       tg.slow = (2 + .2 * spL('frost') + (B.slT || 0)) * (MON_EL[tg.k] && MON_EL[tg.k].w == 'frost' ? 1.5 : frR) * blessSt('frost'); // 빙결 전문화·둔화 강화: 둔화 시간 (약점 1.5배), 현무 가호
       if (hasFx(t, 'corr')) { tg.cor = SAGE() ? 5 : 3; tg.corV = SAGE() ? 5 : 3; } // 현자: 5초·방어 -5
       tg.sm = Math.min(tg.slow > 0 && tg.sm ? tg.sm : 1, 1 - (1 - Math.max(.2, (br(t, 'A') ? .4 : .6) - .02 * spL('frost'))) * frR); // 둔화 세기 40% (혹한 60%, 전문화 +2%/Lv, 최대 80%) (2026-12-15 하향)
-      if (br(t, 'B') && Math.random() < .15) freezeHit(tg, t, isBoss(tg) ? .3 : 1);
+      if (br(t, 'B') && Math.random() < (U ? .22 : .15)) freezeHit(tg, t, isBoss(tg) ? .3 : 1);
+      if (U && br(t, 'A')) { tg.slow += 1; for (const o of enemies) if (o !== tg && !o.dead && o.vis !== false && Math.hypot(o.x - tg.x, o.y - tg.y) <= 1) { const r2 = frostRes(o); o.slow = Math.max(o.slow || 0, tg.slow * (MON_EL[o.k] && MON_EL[o.k].w == 'frost' ? 1 : r2)); o.sm = Math.min(o.slow > 0 && o.sm ? o.sm : 1, 1 - (1 - Math.max(.2, .4 - .02 * spL('frost'))) * r2); } } // 혹한 극진화: 주변 1칸 범위 둔화, +1초
       if (max5) {
         t.cnt = (t.cnt || 0) + 1;
         if (t.cnt % 3 == 0) {
@@ -2511,12 +2568,12 @@ function step(dt) {
         if (t2) { dmg(t2, d); shots.push({ a: [t.x + .5, t.y + .3], b: [t2.x, t2.y], t: .16, max: .16, k: 'arrow', col: T.col }); }
       }
     } else if (t.k == 'mort') { // 포병: 착탄 지점 범위 피해 (지상만)
-      const rad = (1.3 * (max5 ? 2 : 1) + (br(t, 'B') ? .5 : 0)) * (1 + .06 * spL('mort')) * (1 + .08 * (t.barr || 0) * (SAGE() ? 2 : 1)); // 포병 전문화: 범위, 소이탄 +0.5칸, 집중 포화: 이웃 포병마다 +8%
+      const rad = (1.3 * (max5 ? 2 : 1) + (br(t, 'B') ? (U ? .8 : .5) : 0)) * (1 + .06 * spL('mort')) * (1 + .08 * (t.barr || 0) * (SAGE() ? 2 : 1)); // 포병 전문화: 범위, 소이탄 +0.5칸, 집중 포화: 이웃 포병마다 +8%
       for (const e of enemies) if (!e.dead && !e.fly && e.vis !== false && Math.hypot(e.x - tg.x, e.y - tg.y) <= rad) {
         dmg(e, d);
-        if (br(t, 'B')) { e.burn = Math.max(e.burn, 3); e.bd = Math.max(e.bd, d * .15); e.bt = t; }
+        if (br(t, 'B')) { e.burn = Math.max(e.burn, U ? 5 : 3); e.bd = Math.max(e.bd, d * .15); e.bt = t; }
         if (br(t, 'A') && !(e.sti > 0) && !(ET[e.k].bonus == 2)) { // 충격탄: 기절 (드래곤 면역, 보스 1/4), 풀린 뒤 1초 재기절 방지
-          const st = (max5 ? .8 : .6) * (isBoss(e) ? .25 : 1) * blessSt('phys'); e.stn = st; e.sti = st + (max5 ? .5 : 1); // Lv5: 재기절 방지 0.5초
+          const st = (U ? 1 : max5 ? .8 : .6) * (isBoss(e) ? .25 : 1) * blessSt('phys'); e.stn = st; e.sti = st + (max5 ? .5 : 1); // Lv5: 재기절 방지 0.5초
         }
       }
       if (t.fe == 'fire' || t.fe == 'frost') fzZone(t, tg.x, tg.y, rad * .8, d); // 화염 포병 불바다 / 서리 포병 얼음 장판
@@ -2531,7 +2588,7 @@ function step(dt) {
         const v = d * f * (e.fly ? .5 : 1); // 비행 적에게는 절반 (대공은 번개·궁수 몫)
         dmg(e, v);
         if (max5 || cmdAct('knight')) addBleed(e, t, v); // 검성 돌격 명령: 확정 출혈
-        if (br(t, 'B') && ET[e.k].bonus != 2) e.shd = Math.max(e.shd || 0, 1); // 방패: 1초 -15% (증기와 따로 겹침, 2026-12-15 25 → 15%)
+        if (br(t, 'B') && ET[e.k].bonus != 2) { e.shd = Math.max(e.shd || 0, 1); if (U) e.shdA = 1; } // 방패: 1초 -15% (증기와 따로 겹침, 2026-12-15 25 → 15%)
       }
       t.swT = animT; // 360도 베기 그림 시작 (29_anim.js)
       shots.push({ kslash: [cx, cy, rc], t: .22, max: .22, col: br(t, 'A') ? '#ff8a8a' : '#e8ecf4', r0: Math.random() * 7 });
@@ -2539,15 +2596,15 @@ function step(dt) {
       const rc = reachOf(t) + .5, cx = t.x + .5, cy = t.y + .5;
       for (const e of enemies) if (!e.dead && e.hp > 0 && !e.fly && Math.abs(e.x - cx) <= rc && Math.abs(e.y - cy) <= rc) {
         dmg(e, d);
-        if (br(t, 'A')) addBleed(e, t, d);
-        if (br(t, 'B') && !(e.sti > 0) && ET[e.k].bonus != 2) { const st = .8 * (isBoss(e) ? .25 : 1); e.root = st; e.sti = st + 1; } // 끈끈이: 기절과 재기절 방지 공유
+        if (br(t, 'A')) { addBleed(e, t, d); if (U) addBleed(e, t, d); } // 톱날 극진화: 2중첩
+        if (br(t, 'B') && !(e.sti > 0) && ET[e.k].bonus != 2) { const st = (U ? 1 : .8) * (isBoss(e) ? .25 : 1); e.root = st; e.sti = st + 1; } // 끈끈이: 기절과 재기절 방지 공유
       }
       t.spk = .35; t.fl = 0;
       if (max5) shots.push({ ring: [cx, cy, 1.5], t: .2, max: .2, col: br(t, 'A') ? '#ff6a6a' : br(t, 'B') ? '#b07aff' : '#e6e0d0' });
     } else if (t.k == 'snip' && br(t, 'B')) {
       dmg(tg, d);
-      for (const e of enemies) if (e !== tg && !e.dead && e.vis !== false && Math.hypot(e.x - tg.x, e.y - tg.y) <= .8) dmg(e, d * .4);
-      shots.push({ ring: [tg.x, tg.y, .8], t: .2, max: .2, col: T.col });
+      for (const e of enemies) if (e !== tg && !e.dead && e.vis !== false && Math.hypot(e.x - tg.x, e.y - tg.y) <= (U ? 1 : .8)) dmg(e, d * (U ? .6 : .4)); // 파괴포 극진화: 1칸 60%
+      shots.push({ ring: [tg.x, tg.y, U ? 1 : .8], t: .2, max: .2, col: T.col });
     } else dmg(tg, d);
     }
   }
@@ -2563,12 +2620,12 @@ function step(dt) {
     if (e.k == 'J' && !e.rev) { sinRevive(e); continue; } // 주작 불사: 한 번 부활
     e.dead = 1; meta.kills = (meta.kills || 0) + 1; rs.kk[e.k] = (rs.kk[e.k] || 0) + 1;
     if (ET[e.k].sin) sinKill(e.k);
-    const gg = Math.ceil(ET[e.k].g * (e.gm || 1) * (1 + wave * .03) * (rel.bn ? 1.25 : 1) * (wmod == 'gold' ? 2 : 1));
+    const gg = Math.ceil(ET[e.k].g * (e.gm || 1) * (1 + wave * .03) * (rel.bn ? 1.25 : 1) * (wmod == 'gold' ? 2 : 1) * (cm('exor') && exorOn(e) ? 1 + 2 * cm('exor') : 1)); // 퇴마사: 사신·리더 골드 3배 (부사령관 2배)
     gold += gg;
     fxKill(e, gg);
     if (ET[e.k].bonus) bonusKill(e);
-    if (e.plg && e.pois > 0) for (const o of enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) <= 1.5) {
-      addPois(o, e.pt || null, e.pdb || 0, e.ppc || 0, 4); o.plg = 1; o.nv = o.nv || e.nv;
+    if (e.plg && e.pois > 0) for (const o of enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) <= (e.plg == 2 ? 2.2 : 1.5)) {
+      addPois(o, e.pt || null, e.pdb || 0, e.ppc || 0, 4); o.plg = Math.max(o.plg || 0, e.plg); o.nv = Math.max(o.nv || 0, e.nv || 0);
     }
     if (e.el == 'summon') for (let i = 0; i < 3; i++) { // 소환 정예: 아기 슬라임 3마리
       const c = makeEnemy('m', e.x + (i - 1) * .2, e.y, e.tx, e.ty);
@@ -2583,7 +2640,6 @@ function step(dt) {
   }
   enemies = enemies.filter(e => !e.dead).concat(born);
 
-  if (lives <= 0 && L('phoenix') && !rs.rev) { rs.rev = 1; lives = 5; showBanner('🔥 불사조! 생명 5로 부활', '#ffb347'); sfx('clear'); } // 고급 연구: 한 판에 한 번 부활
   if (lives <= 0) { lives = 0; running = false; finishRun(false); return; }
   if (!q.length && !enemies.length) {
     if (bonusQ.length && !bonusOn) startBonus(); // 웨이브를 깬 직후 보너스 타임
@@ -2679,7 +2735,7 @@ function draw() {
   }
 
   // 광맥 (광부 유물): 바위를 부순 자리, 금빛 광석 조각이 박힌 바닥
-  if (rel.miner) for (const v of veins) {
+  if (rel.miner || runCmd == 'minec') for (const v of veins) {
     const [vx, vy] = v.split(',').map(Number), x = vx * S, y = vy * S, a = .55 + .25 * Math.sin(animT * 2 + vx + vy);
     g.fillStyle = 'rgba(201,162,74,.16)'; g.fillRect(x + 1, y + 1, S - 2, S - 2);
     g.fillStyle = 'rgba(255,210,63,' + a + ')';
@@ -2785,6 +2841,7 @@ function draw() {
       g.fillStyle = t.br == 'A' ? '#5ec8f2' : '#ff9a2e'; g.fillRect(x + S - 12, y + S - 16, 7, 7);
       g.fillStyle = '#fff'; g.fillRect(x + S - 11, y + S - 15, 2, 2);
     }
+    if (ultra(t)) { const a = .55 + .35 * Math.sin(animT * 3 + t.x + t.y); g.strokeStyle = 'rgba(122,255,192,' + a + ')'; g.lineWidth = 2; g.strokeRect(x + 2, y + 2, S - 4, S - 4); g.fillStyle = '#7affc0'; g.fillRect(x + 3, y + 3, 4, 4); } // 극진화: 빛나는 초록 테두리 (정식 그림은 출시 전)
     if (t === insp) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(x + 1, y + 1, S - 2, S - 2); }
   }
 
@@ -4610,8 +4667,8 @@ const HEROES = {
 };
 const HERO_COST = 2500;
 // 건축가: 영웅 소환비 -10%. 기록 모드 골드 강화: 3,000부터 1.5배씩, 공병 -10%·정비공 -30%
-const heroCost = () => Math.round(HERO_COST * (runCmd == 'arch' ? .9 : 1));
-const heroPlusCost = n => Math.round(3000 * Math.pow(1.5, n) * (runCmd == 'eng' ? .9 : 1) * (rel.upd ? .7 : 1));
+const heroCost = () => Math.round(HERO_COST * (1 - .1 * cm('arch')));
+const heroPlusCost = n => Math.round(3000 * Math.pow(1.5, n) * (1 - .1 * cm('eng')) * (rel.upd ? .7 : 1));
 const heroLabLv = hk => 1 + L('h_' + hk); // 연구소 영웅 레벨 (1~10)
 const CMD_CD = 20, CMD_ON = 5;           // Lv10 지휘 명령: 20초마다 5초 동안 (자동)
 const cmdAct = k => !!hero && hero.cmdOn > 0 && HERO_PAIR[hero.hk] == k;
@@ -4709,10 +4766,12 @@ function heroHit(e, x, ign) {
   const sm = sinMul(e, hero); if (!sm) { sinImmTxt(e); return 0; } x *= sm; // 사신 면역·현무 수호
   if (eliteBlock(e)) return 0; // 방패 정예
   x *= statusMul(e); // 서리 공명·급소 공격·업화
-  if (e.nv && e.pois > 0) x *= 1.25;
+  if (e.nv && e.pois > 0) x *= e.nv == 2 ? 1.35 : 1.25;
+  if (e.shdA > 0) x *= 1.1;
   if (rel.po && e.pois > 0) x *= 1.15;
   if (isBoss(e) && B.bossDm) x *= B.bossDm;
-  if (runCmd == 'hunt' && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1.3;
+  if (cm('hunt') && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1 + .3 * cm('hunt');
+  if (cm('exor') && exorOn(e)) x *= 1 + .4 * cm('exor');
   const ar = ign ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0));
   const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? SHELL_M : 1);
   e.hitT = .09; e.hp -= dealt; e.acc = (e.acc || 0) + dealt;
@@ -5005,7 +5064,7 @@ function histRecord(clear, earned) {
   }));
   const rec = {
     id: Date.now(), d: new Date().toISOString().slice(0, 16).replace('T', ' '),
-    hard: !!runHard, rec: !!runRec, asc: runAsc, clear: !!clear, wave: clear ? 30 : wave - 1, cmd: runCmd || null, noc: !!runNoCmd,
+    hard: !!runHard, rec: !!runRec, asc: runAsc, clear: !!clear, wave: clear ? 30 : wave - 1, cmd: runCmd || null, cmd2: runCmd2 || null, noc: !!runNoCmd,
     rel: Object.keys(rel), picks: { ...picks }, by: Object.fromEntries(Object.entries(rs.by).map(([k, v]) => [k, Math.round(v)])),
     t: Math.round(rs.t), tot: Math.round(tot), top, deck,
     evo: [...new Set(towers.filter(t => t.br).map(t => short(t.k) + '·' + EVO[t.k][t.br].n))],
@@ -5144,6 +5203,9 @@ const CMD_ART = {
   arch: face('#6a4a2a').concat([[4, 2, 8, 3, '#ffd23f'], [3, 4, 10, 1, '#e0a800'], [3, 11, 10, 5, '#ff8a2a'], [7, 11, 2, 5, '#e8e8ee'], [11, 12, 3, 1, '#9aa'], [12, 10, 1, 5, '#8a5a2a']]),
   fuse: face().concat([[4, 2, 8, 3, '#6a3aa0'], [4, 4, 2, 7, '#6a3aa0'], [10, 4, 2, 7, '#6a3aa0'], [3, 11, 10, 5, '#5a2a90'], [11, 9, 3, 1, '#ccc'], [11, 10, 3, 4, '#5be07a'], [12, 9, 1, 1, '#fff']]),
   strat: face('#3a2a1a').concat([[4, 3, 8, 2, '#2a4a8a'], [3, 4, 10, 1, '#1a2a5a'], [3, 11, 10, 5, '#2a4a8a'], [8, 6, 3, 3, '#ffd23f'], [9, 7, 1, 1, '#9be'], [4, 12, 2, 1, '#ffd23f'], [10, 12, 2, 1, '#ffd23f']]),
+  logi: face('#3a2a1a').concat([[4, 2, 8, 3, '#5a6a32'], [3, 11, 10, 5, '#5a6a32']]), // 신규 (32칸 그림이 실제로 쓰임)
+  exor: face('#15151c').concat([[4, 4, 8, 1, '#f0f0f4'], [3, 11, 10, 5, '#1e2a5a'], [12, 6, 3, 6, '#ffd23f']]),
+  evol: face('#7a5a3a').concat([[3, 11, 10, 5, '#e8e8ee'], [12, 6, 2, 2, '#3ae08a']]),
   minec: face('#5a3a1a').concat([[4, 2, 8, 3, '#e0a800'], [7, 1, 2, 2, '#fff7b0'], [3, 11, 10, 5, '#4a5a6a'], [12, 8, 1, 8, '#8a5a2a'], [10, 7, 5, 2, '#aab']]),
   eng: face('#3a3a3a').concat([[4, 2, 8, 3, '#8a9aa8'], [3, 4, 10, 1, '#6a7a88'], [3, 11, 10, 5, '#3a6aa0'], [11, 9, 2, 6, '#ccd'], [10, 8, 4, 2, '#ccd'], [11, 8, 2, 1, '#3a6aa0']]),
   gen: face().concat([[4, 2, 8, 3, '#b02a2a'], [7, 0, 2, 3, '#ff4a4a'], [4, 4, 8, 1, '#ffd23f'], [3, 11, 10, 5, '#7a1a1a'], [3, 11, 3, 2, '#ffd23f'], [10, 11, 3, 2, '#ffd23f'], [7, 13, 2, 2, '#ffd23f']]),
@@ -5174,7 +5236,7 @@ const RELIC_ART = {
   ign: [[6, 1, 3, 3, '#ffd23f'], [4, 4, 8, 4, '#ff9f43'], [3, 7, 10, 5, '#ff6b2a'], [4, 12, 8, 2, '#c8341a'], [6, 8, 4, 4, '#ffd23f'], [7, 9, 2, 3, '#ffffff']],
 };
 // ── 사령관 32칸 그림 (2026-12-15, tools/icon32/cmd32.py → apply.py). 있으면 위 16칸 그림 대신 사용 ──
-const CMD32_PAL = {"arch": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#ff8a2a", "o": "#ffb060", "Q": "#b85a10", "P": "#ffd23f", "B": "#3a7ad0", "b": "#7ab0f0", "N": "#1a3a7a"}, "alch": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a3a44", "o": "#5a5a66", "Q": "#22222a", "G": "#2a2a32", "g": "#4a4a56", "K": "#15151c"}, "strat": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a2a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#2a4a8a", "o": "#4a6ab0", "Q": "#1a2a5a", "K": "#15151c"}, "minec": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#4a5a6a", "o": "#6a7a8a", "Q": "#2a3440", "W": "#e8e8ee", "K": "#aab0bc"}, "eng": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a3a3a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a6aa0", "o": "#5a8ac8", "Q": "#1f3f6a", "M": "#9aa4b0", "D": "#d0d6de", "N": "#4a525e", "G": "#7fe8ff", "g": "#c8f6ff"}, "gen": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#7a1a1a", "o": "#a02a2a", "Q": "#4a0c0c", "R": "#c42d2d", "r": "#ff6a5a", "q": "#7a1a14"}, "sage": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a5ab0", "o": "#5a7ad8", "Q": "#1f3070", "W": "#e8e8ee", "V": "#a8a8b8", "G": "#7fe8ff", "g": "#ffffff"}, "hunt": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#d8d8c8", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3f7a3a", "o": "#5fa050", "Q": "#24502a", "G": "#2f6a3a", "g": "#4a8a50", "E": "#1f4a28"}, "merc": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#a0702a", "o": "#c89050", "Q": "#6a4418", "V": "#5a3a14", "R": "#c8344a"}, "fuse": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#6a3aa0", "o": "#8a5ac8", "Q": "#3a1a60", "W": "#d8e8f0", "F": "#5be07a", "f": "#d0ffd8"}};
+const CMD32_PAL = {"arch": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#ff8a2a", "o": "#ffb060", "Q": "#b85a10", "P": "#ffd23f", "B": "#3a7ad0", "b": "#7ab0f0", "N": "#1a3a7a"}, "alch": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a3a44", "o": "#5a5a66", "Q": "#22222a", "G": "#2a2a32", "g": "#4a4a56", "K": "#15151c"}, "strat": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a2a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#2a4a8a", "o": "#4a6ab0", "Q": "#1a2a5a", "K": "#15151c"}, "minec": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#4a5a6a", "o": "#6a7a8a", "Q": "#2a3440", "W": "#e8e8ee", "K": "#aab0bc"}, "eng": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a3a3a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a6aa0", "o": "#5a8ac8", "Q": "#1f3f6a", "M": "#9aa4b0", "D": "#d0d6de", "N": "#4a525e", "G": "#7fe8ff", "g": "#c8f6ff"}, "gen": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#7a1a1a", "o": "#a02a2a", "Q": "#4a0c0c", "R": "#c42d2d", "r": "#ff6a5a", "q": "#7a1a14"}, "sage": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3a5ab0", "o": "#5a7ad8", "Q": "#1f3070", "W": "#e8e8ee", "V": "#a8a8b8", "G": "#7fe8ff", "g": "#ffffff"}, "hunt": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#d8d8c8", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#3f7a3a", "o": "#5fa050", "Q": "#24502a", "G": "#2f6a3a", "g": "#4a8a50", "E": "#1f4a28"}, "merc": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#a0702a", "o": "#c89050", "Q": "#6a4418", "V": "#5a3a14", "R": "#c8344a"}, "fuse": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#5a3a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#6a3aa0", "o": "#8a5ac8", "Q": "#3a1a60", "W": "#d8e8f0", "F": "#5be07a", "f": "#d0ffd8"}, "logi": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#3a2a1a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#5a6a32", "o": "#7a8a4a", "Q": "#3a4420", "C": "#e8dcc0", "c": "#b8a888", "M": "#9aa4b0", "G": "#3ac05a", "R": "#d84a3a"}, "exor": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#15151c", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#1e2a5a", "o": "#34448a", "Q": "#101838", "W": "#f0f0f4", "R": "#c8202a"}, "evol": {"k": "#15151c", "p": "#15151c", "m": "#8a4a3a", "S": "#f1c9a5", "s": "#ffe0c8", "T": "#c89a7a", "H": "#7a5a3a", "w": "#ffffff", "Y": "#ffd23f", "y": "#fff0a0", "Z": "#c89020", "U": "#8a5a2a", "u": "#b07a40", "O": "#e8e8ee", "o": "#ffffff", "Q": "#a8a8b8", "B": "#3a5a8a", "F": "#3ae08a", "f": "#c8ffe0", "L": "#c8d0dc"}};
 const CMD32 = {
   arch: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "...............kk...............", "........kkkkkkkYYkkkkkkk........", ".......kyyyyyyyyyyyyyyyyk.......", ".......kyYYYYYYYYYYYYYYZk.......", ".......kyYYYYYYYYYYYYYYZk.......", ".......kyYYYYYYYYYYYYYYZk.......", "......kkyZZZZZZZZZZZZZZPkk......", ".....kZZZZZZZZZZZZZZZZZPZZk.....", "......kkkHHHHHHHHHHHHHHkPk......", "........kHSSSSSSSSSSSSHkkPk.....", "........kHSSSSSSSSSSSSHkkPk.....", "........ksSSHHSSSSHHSSTk.k......", "........ksSSSSSSSSSSSSTk........", "........ksSSppSSSSppSSTk........", "........ksSSppSSSSppSSTk......k.", "........ksSSSSSTSSSSSSTk....kkbk", "........ksSSSSSSTSSSSSTk.kkkbbNk", ".........ksSSSSSSSSSSTkkkbbbBwNk", "..........ksSSmmmSSSTkkbbBBwBBNk", "....kkkkkkkksTTTTTTTkkbBBwBBBBNk", "...kooooooooooowwooooobwBBBBNNk.", "..koOOOOOOOOOOOwwOOOOObBBNNNok..", ".koOOOOOOOOOOOOwwOOOOObNNOOOQk..", ".koOOOOOOOOOOOOwwOOOOObOOOOOOok.", "koQQQQQQQQQQQQQwwQQQQQQQQQQQQQok"],
   alch: ["................................", "..........kkkkkkkkkkkk..........", ".........kggggggggggggk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kgGGGGGGGGGGKk.........", ".........kYYYYYYYYYYYYYk........", "......kkkkgKKKKKKKKKKKkkkk......", ".....kggggggggggggggggggggk.....", ".....kgKKKKKKKKKKKKKKKKKKKk.....", "......kkkHHHHHHHHHHHHHHkkk......", "........kHSSSSSSSSSSSSHk........", "........kHSSSSSSSSSSSSHk.kkkk...", "........ksSSHHSSSSHHSSTkkYYYYk..", "........ksSSSSSSSSSSSSTkYYYYYYk.", "........ksSSppSSSSppSSTkYYYYYYk.", "........ksSSppSSSSppSSTkYYYGYYk.", "........ksSSSSSTSSSSSSTkYYYYYYk.", "........ksSSSSSSTSSSSSTkkYYYYk..", ".........ksSSSSSSSSSSTk..kYYk...", "..........ksSSmmmSSSTk...kYYk...", "....kkkkkkkksTTTTTTTkkkkkkYYk...", "...koooooooooowYYwooooooooYYkk..", "..koOOOOOOOOOOwYYwOOOOOOOOYYZZk.", ".koOOOOOOOOOOOwYYwOOOOOOOOYYZk..", ".koOOOOOOOOOOOwYYwOOOOOOOOYYZZk.", "koQQQQQQQQQQQQwYYwQQQQQQQQQQQQok"],
@@ -5186,6 +5248,9 @@ const CMD32 = {
   hunt: ["................................", "................................", "................................", "...........................k....", "..........................kUk...", "..........................kwk...", "..........................kwk...", ".......kkkkkkkkkkkkkkkkkk.kwUk..", "......kggggggggggggggggggkkwUk..", "......kgGGGGGGGGGGGGGGGGEkkwUk..", "......kgGGGGGGGGGGGGGGGGEkkwUk..", "......kgGGGGGGGGGGGGGGGGEkkwkUk.", "......kgGGGGGGGGGGGGGGGGEkkwkUk.", "......kgGEEEEEEEEEEEEEEGEkkwkUk.", "......kgEHHHHHHHHHHHHHHgEkkwkUk.", "......kgEHHHHHHHHHHHHHHgEkkwkUk.", "....kkkgEHSSSSSSSSSSSSHgEkkwkUk.", "...kwwgGEHSSSSSSSSSSSSHgEkkwkUk.", "..kwkkgGEsSSHHSSSSHHSSTgGgkwkUk.", "..kwkkgGEsSSSSSSSSSSSSTgGEkwkUk.", "...kkUgGEsSSppSSSSppSSTgGEkwkUk.", "...kUUgGEsSSppSSSSppSSTgGEkwkUk.", "...kUUgGEsSSSSSTSSSSSSTgGEkwkUk.", "...kUUgGEsSSSSSSTSSSSSTgGEkwkUk.", "...kUUgGEksSSSSSSSSSSTkgGEkwkUk.", "..kUUUgGEkksSSmmmSSSTkkgGEkwUk..", "..kUUkgEEkkksTTTTTTTkkkgEEkwUk..", "..kUooooooooooooooooooooooowUk..", ".kUoOOOOOOOOOOOOOOOOOOOOOOOwUk..", ".koOOOOOOOOOOOOOOOOOOOOOOOOwQk..", ".koOOOOOOOOOOOOOOOOOOOOOOOOUOok.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
   merc: ["................................", "................................", "................................", "................................", "................................", "..........kkkkkkkkkkkk..........", ".........kuuuuuuuuuuuuk.........", ".........kuUUUUUUUUUUVk.........", ".........kuUUUUUUUUUUVk.........", "........kuUUUUUUUUUUUUuk........", "........kuUUUUUUUUUUUUVk........", "...kkkkkkRRRRRRRRRRRRRRRkkkkk...", "..kuuuuuuuuuuuuuuuuuuuuuuuuuuk..", "...kuUUUUUUUUUUUUUUUUUUUUUUVk...", "....kuVVVVVVVVVVVVVVVVVVVVVk....", ".....kkkkHHHHHHHHHHHHHHkkkk.....", "........kHSSSSSSSSSSSSHk........", "........kHSSSSSSSSSSSSHk........", "........ksSSHHSSSSHHSSTk........", "........ksSSSSSSSSSSSSTk........", "........ksSSppSSSSppSSTkkkkk....", "........ksSSppSSSSppSSTkUUUUkk..", "........ksSSSSSTSSSSSSyyyyyyyyk.", "........ksSSSSSSTSSSSSyYYYYYYZk.", ".........ksSHHHHHHHHSTyYYYYYYZk.", "..........kHSSmmmSHSTkyYYZZYYZk.", "....kkkkkkkksTTTTTTTkyYYYZYYYZk.", "...koooooooooooooooooyYYYYZYYYyk", "..koOOOOOOOOOOOOOOOOOyYYYZZYYYZk", ".koOOOOOOOOOOOOOOOOOOyYYYYYYYYZk", ".koOOOOOOOOOOOOOOOOOOyZZZZZZZZZk", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
   fuse: ["................................", "................................", "...............kk...............", "..............kook..............", ".............koOOok.............", "...........kkoOOOOok............", "..........kooOOOOOOokk..........", ".........koOOOOOOOOOook.........", "........koOOOOOOOOOOOOok........", ".......koOOOOOOOOOOOOOOok.......", "......koOOOOOOOOOOOOOOOOok......", "......koOOOOOOOOOOOOOOOOQk......", "......koOOOOOOOOOOOOOOOOQk......", "......koOQQQQQQQQQQQQQQOQk......", "......koQHHHHHHHHHHHHHHoQk......", "......koQHHHHHHHHHHHHHHoQk......", "......koQHSSSSSSSSSSSSHoQkk.....", "......koQHSSSSSSSSSSSSHoQUUk....", ".....koOQsSSHHSSSSHHSSToQWWk....", ".....koOQsSSSSSSSSSSSSToOWWk....", ".....koOQsSSppSSSSppSSToWFFWk...", ".....koOQsSSppSSSSppSSToFFFFk...", ".....koOQsSSSSSTSSSSSSToFfFFk...", ".....koOQsSSSSSSTSSSSSToFFFFk...", ".....koOQksSSSSSSSSSSTkoOFFk....", ".....koOQkksSSmmmSSSTkkoOQk.....", "....kkoQQkkksTTTTTTTkkkoQQkk....", "...kooooooooooooooooooooooook...", "..koOOOOOOOOOOOOOOOOOOOOOOOOok..", ".koOOOOOOOOOOOOOOOOOOOOOOOOOQk..", ".koOOOOOOOOOOOOOOOOOOOOOOOOOOok.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+  logi: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "........kkkkkkkkkkkkkkkk........", ".......kooooooooooooooook.......", ".......koOOOOOYYOOOOOOOQk.......", ".......koOOOOOYYOOOOOOOQk.......", "......koOOOOOOOOOOOOOOOOok......", "......koOOOOOOOOOOOOOOOOQk......", "......kQQQQQQQQQQQQQQQQQQQk.....", ".......kkHHHHHHHHHHHHHHkkk......", "........kHSSSSSSSSSSSSHk........", "........kHSSSSSSSSSSSSHkkkkk....", "........ksSSHHSSSSHHSSTkMMMMkk..", "........ksSSSSSSSSSSSCCCCCCCCCk.", "........ksSSppSSSSppSCCCCCCCCck.", "........ksSSppSSSSppSCCCCCCCCck.", "........ksSSSSSTSSSSSCGkCkkkkck.", "........ksSSSSSSTSSSSCCCCCCCCck.", ".........ksSSSSSSSSSSCCCCCCCCck.", "..........ksSSmmmSSSTCGkCkkkkck.", "....kkkkkkkksTTTTTTTkCCCCCCCCck.", "...koooooooooooooooooCCCCCCCCck.", "..koOOOOOOOOOOOYYOOOOCRCCkkkkck.", ".koOOOOOOOOOOOOOOOOOOCCCCCCCCck.", ".koOOOOOOOOOOOOYYOOOOCcccccccck.", "koQQQQQQQQQQQQQQQQQQQQQQQQQQQQok"],
+  exor: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", ".........kkkkkkkkkkkkkk.........", "........kWWWWWWWWWWWWWWkkkkkk...", ".......kWWWWWWWWWWWWWWWyyyyyyk..", "......kWkHSSSSSSSSSSSSHyYYYYZk..", "......kWkHSSSSSSSSSSSSHyYYRYZk..", ".......kksSSHHSSSSHHSSTyYYYYZk..", "........ksSSSSSSSSSSSSTyYRRYZk..", "........ksSSppSSSSppSSTyYYYYZk..", "........ksSSppSSSSppSSTyYYRYZk..", "........ksSSSSSTSSSSSSTyYYYYZk..", "........ksSSSSSSTSSSSSTyYYRRZk..", ".........ksSSSSSSSSSSTkyYYYYZk..", "..........ksSSmmmSSSTkkyYRRYZk..", "....kkkkkkkksTTTTTTTkkkyYYYYZk..", "...kooooooooWooooooWoooyYYRYZk..", "..koOOOOOOOOOWOOOOWOOOOyZZZZZk..", ".koOOOOOOOOOOOWOOWOOOOOOOOOOQk..", ".koOOOOOOOOOOOOWWOOOOOOOOOOOOok.", "koQQQQQQQQQQQQQWWQQQQQQQQQQQQQok"],
+  evol: ["................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "..............k..k..............", "...........k.kHkkHk.k...........", "........k.kHk.k..k.kHk.k........", ".......kHkkk........k.kHk.......", "........kkHkkkkkkkkkkkHk........", "........kHHHHHHHHHHHHHHk........", "........kHHHHHHHHHHHHHHk..k.....", "........kHSSSSSSSSSSSSHk.kfk....", "........kHSSSSSSSSSSSSHk..k.....", "........ksSSHHSSSSHHSSTk.kFk....", "........ksSLLLLSSLLLLSTkkFfFkk..", "........ksSLppLLLLppLSTfFFfFFfk.", "........ksSLppLSSLppLSTkkFFFkk..", "........ksSLLLLTSLLLLSTk.kFk....", "........ksSSSSSSTSSSSSTk..k.....", ".........ksSSSSSSSSSSTk.........", "..........ksSSmmmSSSTk..........", "....kkkkkkkksTTTTTTTkkkkkkkk....", "...koooooooooooBBoooooooooook...", "..koOOOOOOOOOOOBBOOOOOOOOOOOok..", ".koOOOOOOOOOOOOBBOOOOOOOOOOOQk..", ".koOOOOOOOOOOOOBBOOOOOOOOOOOOok.", "koQQQQQQQQQQQQQBBQQQQQQQQQQQQQok"],
 };
 // ── 끝 ──
 // ── 유물 32칸 그림 (2026-12-15, tools/icon32/relic32.py → apply.py). 있으면 위 16칸 그림 대신 사용 ──
@@ -5247,14 +5312,15 @@ const HELP = {
         '가장 많은 <b>약점 속성</b>과 <b>정예 비율</b>도 함께 나와요',
         '박쥐·유령·용암 슬라임처럼 대처가 필요한 적이 오면 미리 준비하세요']],
       ['👆 타워 누르기', '짧게 = 선택, 꾹(PC 오른쪽 클릭) = 정보 창', [
-        '짧게 누르기: 선택 (아래 레벨업·판매 대상)',
+        '짧게 누르기: 선택 (아래 업그레이드·판매 대상)',
         '<b>0.5초</b> 꾹 누르기: 정보 창이 뜨고 게임이 잠시 멈춤',
-        '정보 창에서 레벨업·판매·🎯 조준 방식(선두 / 최대 체력 / 가장 가까운)',
+        '정보 창에서 업그레이드·판매·🎯 조준 방식(선두 / 최대 체력 / 가장 가까운)',
         '기사·가시 함정은 범위 안 적을 다 때려서 조준 방식이 없어요']],
-      ['⭐ 레벨업', 'Lv3에 진화, Lv5에 각성', [
+      ['⭐ 업그레이드', 'Lv3에 진화, Lv5에 각성', [
         '<b>Lv3</b>: 진화 갈래를 하나 골라요 (되돌릴 수 없음)',
         '<b>Lv5</b>: 각성 효과가 생겨요',
-        'Lv4·Lv5 레벨업은 비싸요']],
+        'Lv4·Lv5 업그레이드는 비싸요',
+        '🌟 <b>극진화</b>: 진화학자 사령관(헬·기록)으로 진화한 타워를 Lv6(기록 Lv15)까지 키우면 고른 갈래가 더 강해져요']],
       ['👑 정예 몬스터', '왕관 달린 몬스터는 체력 3배·능력 하나', [
         '웨이브 5부터 <b>10%</b>, 웨이브 30에 <b>20%</b>',
         '1.25배 크기, 능력 색 테두리와 왕관. 체력 <b>3배</b>, 골드 <b>2배</b>, 놓치면 생명 <b>2</b>',
@@ -5287,7 +5353,7 @@ const HELP = {
         '<b>1.6배</b> 이상이면 타워 레벨, <b>2.2배</b> 이상이면 공격력도 보여요',
         '왼쪽 위 「원래대로」로 1배']],
       ['⌨ PC 단축키', '1~0 타워 · Space 시작 · Esc 취소', [
-        '1~0 타워 · Q 영웅 · Space 웨이브 시작 · U 레벨업 · S 판매 · E 곡괭이 · F 배속',
+        '1~0 타워 · Q 영웅 · Space 웨이브 시작 · U 업그레이드 · S 판매 · E 곡괭이 · F 배속',
         'Esc: 선택 취소 (없으면 메뉴) · 정보 창 닫기',
         '타워에 오른쪽 클릭 = 정보 창 · 빈 칸에 오른쪽 클릭 = 선택 취소 · 휠 = 확대',
         '보상·유물 창: 1~9로 고르고 Esc로 돌아가기']],
@@ -5306,7 +5372,7 @@ const HELP = {
         '공격 타워 자리에 Lv1로 생기고, 같은 레벨 공격 타워의 <b>4배</b> 공격력 + 매 공격 속성 효과',
         '화염포는 불바다, 빙결포는 얼음 장판 (장판 위에서 얼어 있으면 1초마다 파쇄)',
         '진화는 없고, 두 계열의 시너지·영웅 짝 보너스·Lv10 지휘 명령을 모두 받아요',
-        '재료가 Lv11부터 쓴 레벨업 비용의 <b>50%</b>를 돌려받아요. 보통 Lv5쯤이면 재료 두 개보다 세져요']]]
+        '재료가 Lv11부터 쓴 업그레이드 비용의 <b>50%</b>를 돌려받아요. 보통 Lv5쯤이면 재료 두 개보다 세져요']]]
         : [['⚗ 연금술사', '일반 스테이지 15를 깨면 열리는 기록 모드 사령관', [
         '판매 환급 <b>+10%p</b>',
         '❓ 숨겨진 능력이 있다는 소문이…']]]),
@@ -5392,7 +5458,7 @@ const HELP = {
         '포병·저격수처럼 한 방이 센 타워로 빨리 잡으세요']],
       ['15 돌파', '놓친 적의 생명 피해 2배', [
         '출구 바로 앞에도 타워를 두세요',
-        '위험하면 0.5배속 · 철벽 유물 · 불사조 연구']],
+        '위험하면 0.5배속 · 철벽 유물']],
       ['💡 결과 화면 읽기', '가장 위험했던 순간과 피해 비중을 보세요', [
         '몇 웨이브에 출구 몇 칸 앞까지 왔는지 나와요',
         '전적에서 지난 판을 다시 볼 수 있어요']],
@@ -5409,7 +5475,9 @@ const HELP = {
         '칸 색과 글자 배지로 표시']],
       ['👤 사령관', '판을 시작할 때 하나 골라요', [
         '어디서나 좋음: 장군(공속) · 사냥꾼(보스) · 전략가(강화 선택지) · 상인(유물 2개)',
-        '현자는 시너지 덱, 금고지기는 골드를 많이 남길 때',
+        '현자는 시너지 덱, 금고지기는 골드를 많이 남길 때, 광부장은 광맥(부순 바위 자리) 위에 짓기',
+        '군수관은 여러 종류를 섞는 덱, 퇴마사는 사신·리더가 힘들 때, 진화학자는 헬·기록 전용 극진화',
+        '🌟 고급 연구 부사령관: 사령관을 한 명 더 (효과 절반)',
         '기록 모드 전용 연금술사: ' + (meta.hidU ? '완전 환불 유물을 얻으면 히든 전직' : '숨겨진 능력이 있다는 소문이…')]],
       ['🔬 연구 추천 순서', '타워 연구 → 초기 자금 → 주력 전문화', [
         '타워 연구(모든 공격력) → 초기 자금 → 주력 타워 전문화 → 시너지 연구 → 고급 연구',
@@ -5931,7 +5999,7 @@ function mapSelect(go) {
 //  - 공격 방식·사거리·공격 속도는 공격 타워 그대로, 매 공격에 속성 효과가 붙음. 진화 분기 없음
 //  - 공격력 = 같은 레벨 공격 타워의 4배 (FZ_K). 시너지·영웅 짝 보너스·Lv10 지휘 명령은 두 계열 모두
 //  - 화염 포병(포병+불꽃) 착탄 지점 불바다 3초 / 서리 포병(포병+빙결) 얼음 장판 3초, 장판 위에서 얼어 있으면 1초마다 파쇄
-//  - 재료가 Lv11부터 쓴 레벨업 비용의 50%를 골드로 돌려줌
+//  - 재료가 Lv11부터 쓴 업그레이드 비용의 50%를 골드로 돌려줌
 const FZ_EL = ['fire', 'frost', 'bolt', 'pois'], FZ_AT = ['knight', 'arrow', 'mort', 'snip'], FZ_K = 4, FZ_LV = 10;
 const FZ_NAME = { knight: { fire: '화염 기사', frost: '서리 기사', bolt: '뇌전 기사', pois: '독검 기사' }, arrow: { fire: '화염 궁수', frost: '서리 궁수', bolt: '뇌전 궁수', pois: '독화살 궁수' },
   mort: { fire: '화염 포병', frost: '서리 포병', bolt: '뇌전 포병', pois: '역병 포병' }, snip: { fire: '화염 저격수', frost: '서리 저격수', bolt: '뇌전 저격수', pois: '독침 저격수' } };
@@ -5945,7 +6013,7 @@ const fzKinds = t => t.fe ? [t.k, t.fe] : [t.k];                         // 조�
 const isKind = (t, k) => t.k == k || t.fe == k;
 // 조합 타워 공격력 배율 (공격 타워 기준 ×4, 속성 쪽 특화도 곱함)
 const fzDm = t => t.fe ? FZ_K * twMul(t.fe) : 1;
-// 재료가 Lv11부터 쓴 레벨업 비용 (지금 할인 기준으로 계산)
+// 재료가 Lv11부터 쓴 업그레이드 비용 (지금 할인 기준으로 계산)
 function fzSpent(t) { let s = 0; for (let l = FZ_LV; l < t.lv; l++) s += uc({ k: t.k, lv: l }); return s; }
 
 // 히든 전직: 연금술사 + 완전 환불
@@ -5970,7 +6038,7 @@ function fuseTap(u) {
   if (!fzPair(a, u)) { say('속성 타워 하나 + 공격 타워 하나, 둘 다 Lv' + FZ_LV + ' 이상이어야 해요'); ui(); return; }
   const el = FZ_EL.includes(a.k) ? a : u, at = el === a ? u : a, nm = FZ_NAME[at.k][el.k], back = Math.round((fzSpent(el) + fzSpent(at)) * .5);
   offer('<h2>⚗ ' + nm + '</h2>' + short(at.k) + ' Lv' + at.lv + ' + ' + short(el.k) + ' Lv' + el.lv + ' → <b>' + nm + ' Lv1</b><br><small>' + FZ_FX[el.k] + (FZ_SP[at.k + '-' + el.k] ? '<br>★ ' + FZ_SP[at.k + '-' + el.k] : '') +
-    '<br>공격력: 같은 레벨 ' + short(at.k) + '의 ' + FZ_K + '배 · 진화 없음 · 두 계열 시너지·영웅 명령</small><br>' + short(at.k) + ' 자리에 생기고 ' + short(el.k) + ' 칸은 비워져요<br>환급 <b>+' + fmtN(back) + 'G</b> <small>(Lv11부터 쓴 레벨업 비용의 50%)</small>', [
+    '<br>공격력: 같은 레벨 ' + short(at.k) + '의 ' + FZ_K + '배 · 진화 없음 · 두 계열 시너지·영웅 명령</small><br>' + short(at.k) + ' 자리에 생기고 ' + short(el.k) + ' 칸은 비워져요<br>환급 <b>+' + fmtN(back) + 'G</b> <small>(Lv11부터 쓴 업그레이드 비용의 50%)</small>', [
     { lab: '⚗ 조합하기', cls: 'big go', f: () => doFuse(at, el, back) },
     { lab: '취소', cls: 'opt', f: () => { say('조합 취소'); } },
   ]);
@@ -6309,7 +6377,7 @@ if (typeof cv != 'undefined' && cv.addEventListener) {
 }
 // ===== 23_pc.js : PC 가로 화면 정리 (9차) =====
 // - 해상도별 UI 배율 (--uz): 1366×768 ≈ 0.95, 1920×1080 ≈ 1.3, 2560×1440 ≈ 1.7. 폰(세로·좁은 화면)은 1 그대로
-// - 단축키: 1~0 타워 · Q 영웅 · Space 웨이브 시작 · U 레벨업 · S 판매 · E 곡괭이 · F 배속 · Esc 취소/메뉴 · 선택 창에서는 1~9로 고르기
+// - 단축키: 1~0 타워 · Q 영웅 · Space 웨이브 시작 · U 업그레이드 · S 판매 · E 곡괭이 · F 배속 · Esc 취소/메뉴 · 선택 창에서는 1~9로 고르기
 // - 오른쪽 클릭(끌지 않고 떼면) = 타워·영웅 위면 정보 팝업, 빈 칸이면 선택 취소
 // 가로 화면 배치 (PC + 휴대폰 가로, 2026-12-14). 마우스 여부는 hasMouse
 const isPC = () => typeof window != 'undefined' && window.matchMedia && window.matchMedia('(min-width:560px) and (orientation:landscape)').matches;
@@ -6352,7 +6420,7 @@ if (typeof window != 'undefined' && window.addEventListener) window.addEventList
     if (k == 'Escape') { const b = bs.find(b => /돌아가기|취소|계속하기|닫기|나중에/.test(b.textContent)); if (b) { ev.preventDefault(); b.click(); } }
     return;
   }
-  if (infoPop) { // 정보 팝업: Esc 닫기, U 레벨업
+  if (infoPop) { // 정보 팝업: Esc 닫기, U 업그레이드
     if (k == 'Escape') { ev.preventDefault(); popClose(); }
     else if (k == 'u') { ev.preventDefault(); const b = $('ppUp'); if (b && !b.disabled) b.click(); }
     else if (k == 'Enter' && infoPop.ask) { ev.preventDefault(); const b = $('askYes'); if (b) b.click(); } // 판매 확인 창: Enter = 예
@@ -6371,7 +6439,7 @@ if (typeof window != 'undefined' && window.addEventListener) window.addEventList
   if (k == 'Escape') { ev.preventDefault(); if (!cancelSel()) menu(); }
 });
 // ===== 24_pop.js : 타워 정보 팝업 =====
-// 짧게 누르기 = 타워 선택 (레벨업·판매 대상) / 꾹 누르기·오른쪽 클릭 = 반투명 정보 팝업
+// 짧게 누르기 = 타워 선택 (업그레이드·판매 대상) / 꾹 누르기·오른쪽 클릭 = 반투명 정보 팝업
 // 팝업이 열려 있는 동안 게임은 멈춘다 (07_render loop, 05_flow autoStep)
 let infoPop = null; // 팝업에 띄운 타워 또는 영웅
 
@@ -6423,13 +6491,13 @@ function popRender() {
   if (isH) {
     if (runRec) bt += '<button id="ppUp" class="pp up">강화 +' + ((hero.plus || 0) + 1) + '<small>' + fmtN(uc(hero)) + 'G</small></button>';
   } else {
-    const needEvo = t.lv >= 3 && !t.br && !t.fe && EVO[t.k];
+    const needEvo = t.lv >= EVO_LV() && !t.br && !t.fe && EVO[t.k];
     const canFz = canFuse() && fzOK(t) && !running;
     if (!TT[t.k].melee) bt += '<button id="ppTm" class="pp">🎯 조준<small>' + TM[tmOf(t)] + ' ▸</small></button>';
     if (needEvo) bt += '<button id="ppEvo" class="pp evo">🔀 진화<small>고르기</small></button>';
     if (canFz) bt += '<button id="ppFz" class="pp evo">⚗ 조합<small>재료 고르기</small></button>';
-    bt += t.lv >= lvCap() ? '<button class="pp up" disabled>최대 레벨<small>★MAX</small></button>'
-                          : '<button id="ppUp" class="pp up"' + (gold < uc(t) ? ' data-poor="1"' : '') + '>레벨업<small>' + uc(t) + 'G</small></button>';
+    bt += t.lv >= lvCap(t) ? '<button class="pp up" disabled>최대 레벨<small>★MAX</small></button>'
+                          : '<button id="ppUp" class="pp up"' + (gold < uc(t) ? ' data-poor="1"' : '') + '>업그레이드<small>' + uc(t) + 'G</small></button>';
     bt += '<button id="ppSell" class="pp sell">판매<small>' + Math.floor(t.paid * refundRate()) + 'G</small></button>';
   }
   p.innerHTML = '<div class="pbox"><button id="ppX" class="px" title="닫기 (Esc)">✕</button><div class="pbody">' + (isH ? heroBody() : infoBody(t)) + '</div><div class="pbt">' + bt + '</div><div class="pz">⏸ 일시정지 중 · 바깥을 누르면 닫혀요</div></div>';
@@ -6454,13 +6522,14 @@ function askPop(ttl, body, yes, onYes) {
   nb.onclick = popClose;
   yb.onclick = () => { popClose(); onYes(); };
 }
-// 레벨업·진화 등으로 내용이 바뀌었을 때: 팝업이 열려 있으면 다시 그림
+// 업그레이드·진화 등으로 내용이 바뀌었을 때: 팝업이 열려 있으면 다시 그림
 function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.92';
+const VER = '0.93';
 const PATCH_NOTES = [
+  { v: '0.93', d: '12/17', l: ['👤 신규 사령관: 🧭 군수관(타워 종류마다 공격력 +4%) · ⚔ 퇴마사(사신·리더 피해 +40%, 골드 3배) · 🧬 진화학자(헬·기록 전용, 진화한 타워 Lv6 → 🌟 극진화)', '🌟 극진화 20종: 고른 진화 갈래가 한 단계 더 강해짐 (헬 Lv6 · 기록 Lv15, 기본 공격력은 그대로)', '⛏ 광부장 상향: 부순 바위 자리가 광맥, 그 위 타워 공격력 +15% (광부 유물과 합산 +35%)', '🔬 고급 연구 개편: 불사조 삭제(구매했다면 정수 2000 환불), 부사령관 · 봉인술 · 속성 적응 · 조기 진화 추가 (해금 조건 있음)', '용어 통일: 레벨업 → 업그레이드'] },
   { v: '0.92', d: '12/17', l: ['영웅 소환 버튼과 아래 조작 버튼 사이를 띄워 잘못 누르지 않게'] },
   { v: '0.91', d: '12/17', l: ['📜 세계관 「봉인의 미궁」: 도움말에 세계관 탭, 도감 몬스터마다 이야기 (특수 보스·사신·마왕은 조건을 채우면 더 열림)', '💰 금고지기 상향: 남은 골드 500마다 +5% (최대 +50%), 웨이브 끝 남은 골드 3% 이자', '저항 웨이브 첫 바퀴 완화: 3·6·9웨이브는 리더 체력·저항 몬스터 비율이 낮아요 (헬은 3·6)', '도움말·도감 겹치는 설명 정리 (도움말 = 규칙, 도감 = 몬스터 정보)', '보너스 타임은 처음 만나기 전까지 비밀'] },
   { v: '0.90', d: '12/17', l: ['🔓 사신 해방: 사신은 마왕이 렘노스로 봉인하고 모르가로 번식시킨 클론. 사신별 20·40·80마리 처치마다 가호가 영원히 풀려요', '가호: 🐦주작 불꽃 · 🐯백호 물리 · 🐢현무 빙결 · 🐉청룡 번개·독 — 타워 피해 +3/6/10%, 상태이상 시간 +10/20%', '마왕 체력 ×1.6 (가장 센 정예보다 단단하게)', '사신 체력 ×0.7 (면역이 진짜 위협)', '기록 모드 특수 보스: 체력 ×1.6, 나오는 웨이브는 마왕 수 절반, 붉은 원·이름 체력바 표시', '독: 정예·리더·사신에게 주는 최대 체력 비례 피해 절반 (0.75%/초)'] },
@@ -11289,7 +11358,7 @@ const LEAD_ART = {
 // ===== 33_tut.js : 튜토리얼 판 (사용자 2026-12-16·17) =====
 // - 노말 첫 판 = 튜토리얼 판: 웨이브 15까지, 사령관·유물 없음, 고정 맵. 클리어하면 노말 1단계가 열림(첫 클리어만 정수)
 // - 안내가 떠 있는 동안은 정해진 행동만 할 수 있음 (tutAllow). 할 일은 ★ 칸·버튼 반짝임으로 보여줌
-// - 흐름: 궁수 설치 → 레벨업 → 강화 카드 → Lv3 진화 → 불꽃+빙결 시너지 → 상성 → 곡괭이·곡괭이 판매·타워 판매 → 자유
+// - 흐름: 궁수 설치 → 업그레이드 → 강화 카드 → Lv3 진화 → 불꽃+빙결 시너지 → 상성 → 곡괭이·곡괭이 판매·타워 판매 → 자유
 // - 메뉴의 '튜토리얼 다시 보기'로 언제든 다시 (정수 없음)
 let runTut = false, tutS = 0, tutBlkT = 0, _tutShown = -1;
 const TUT_ROCKS = [[3, 2, 0], [12, 8, 0], [8, 3, 1], [6, 9, 0], [13, 2, 0], [2, 8, 0], [10, 1, 1]]; // [x, y, 보물]
@@ -11299,10 +11368,10 @@ const TUT2 = [
   { w: 0, need: 'ok', t: '🏰 <b>미로 디펜스</b>는 타워가 곧 벽이에요. 바닥의 <b>자갈길</b>은 적이 지나갈 가장 짧은 길이에요. 타워로 길을 막으면 적이 돌아가고, 자갈길도 저절로 다시 깔려요.' },
   { need: 'place', k: 'arrow', at: [5, 5], t: '<b>궁수</b> 버튼을 누르고, 반짝이는 <b>★ 칸</b>에 설치해 보세요. 놓기 전에 바뀔 길이 미리 보여요.' },
   { need: 'place', k: 'arrow', at: [9, 6], t: '자갈길이 휘었죠? 길이 길수록 오래 때릴 수 있어요. <b>★ 칸</b>에 궁수를 하나 더 놓아 길을 더 꼬아 보세요.' },
-  { need: 'up', at: [5, 5], t: '타워를 키워 볼게요. <b>★ 궁수</b>를 눌러 선택하고 <b>레벨업</b>을 누르세요.' },
+  { need: 'up', at: [5, 5], t: '타워를 키워 볼게요. <b>★ 궁수</b>를 눌러 선택하고 <b>업그레이드</b>를 누르세요.' },
   { need: 'start', t: '준비 끝! <b>웨이브 시작</b>을 누르세요. <small>(배속 버튼으로 빠르게 볼 수 있어요)</small>' },
   { w: 1, pick: 1, need: 'pick', t: '웨이브를 깨면 <b>강화 카드</b>를 하나 골라요. 마음에 드는 걸 고르세요.' },
-  { w: 1, need: 'up3', at: [5, 5], t: '타워가 <b>Lv3</b>이 되면 <b>진화</b>할 수 있어요. <b>★ 궁수</b>를 선택하고 Lv3까지 레벨업하세요. <small>(골드는 튜토리얼이 채워 줘요)</small>' },
+  { w: 1, need: 'up3', at: [5, 5], t: '타워가 <b>Lv3</b>이 되면 <b>진화</b>할 수 있어요. <b>★ 궁수</b>를 선택하고 Lv3까지 업그레이드하세요. <small>(골드는 튜토리얼이 채워 줘요)</small>' },
   { need: 'evo', at: [5, 5], t: '진화 갈래를 하나 고르세요. 한 번 고르면 바꿀 수 없어요.' },
   { need: 'start', t: '진화 완료! <b>웨이브 시작</b>을 누르세요.' },
   { w: 2, need: 'place', k: 'fire', at: [7, 4], t: '이번엔 <b>시너지</b>예요. 붙어 있는 타워끼리 힘을 합쳐요. <b>★ 칸</b>에 <b>불꽃</b>을 놓으세요.' },
@@ -11334,7 +11403,7 @@ function tutAllow(kind, x, y, k) {
   const at = s.at && x == s.at[0] && y == s.at[1];
   if (s.need == 'ok' && tutReady(s)) return tutNo('안내를 읽고 「알겠어요」를 누르세요');
   if (kind == 'place') return s.need == 'place' && at && k == s.k ? true : tutNo(s.need == 'place' ? '★ 칸에 ' + short(s.k) + '을(를) 놓으세요' : '안내대로 해 보세요');
-  if (kind == 'up') return (s.need == 'up' || s.need == 'up3') && at ? true : tutNo(s.need == 'up' || s.need == 'up3' ? '★ 타워를 레벨업하세요' : '지금은 레벨업할 때가 아니에요');
+  if (kind == 'up') return (s.need == 'up' || s.need == 'up3') && at ? true : tutNo(s.need == 'up' || s.need == 'up3' ? '★ 타워를 업그레이드하세요' : '지금은 업그레이드할 때가 아니에요');
   if (kind == 'start') return s.need == 'start' || !tutReady(s) && s.w != null && s.w > wave ? true : tutNo('안내대로 먼저 해 보세요');
   if (kind == 'sell') return s.need == 'sell' && at ? true : tutNo(s.need == 'sell' ? '★ 궁수를 파세요' : '지금은 팔 때가 아니에요');
   if (kind == 'mine') return s.need == 'mine' && at ? true : tutNo(s.need == 'mine' ? '★ 바위를 부수세요' : '지금은 곡괭이를 쓸 때가 아니에요');
