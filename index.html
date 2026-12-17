@@ -297,7 +297,7 @@ const DESC = {
   knight: '1초마다 주변 1칸(대각 포함) 적 전부 베기 (많이 벨수록 1마리당 피해 감소, 최소 60%), 비행 적은 절반(유령은 보일 때만), 적 방어력은 절반만 받음. 사거리 강화 영향 없음',
   trap: '길 위에 깔고 적이 지나가게 함(길을 막지 않음). 땅 위 적이 밟으면 가시: 그 칸의 적 전부 피해, 1.2초마다 다시 작동. 비행 적은 안 밟음',
   bolt: '3마리 연쇄(튈수록 피해 감소), 비행 적에게 1.5배',
-  pois: '4초 지속 피해: 기본 + 최대 체력의 1.5%/초 (보스 0.5%), 방어력 무시',
+  pois: '4초 지속 피해: 기본 + 최대 체력의 1.5%/초 (정예·리더·사신 0.75%, 보스 0.5%), 방어력 무시',
   snip: '체력 높은 적 우선',
   mort: '착탄 지점 1.3칸 범위 피해, 비행 공격 불가',
   aura: '공격하지 않음. 상하좌우 이웃 타워 공격속도 +20% (레벨마다 +5%)',
@@ -325,24 +325,24 @@ const ET = {
   a: { n: '갑옷 기사', tag: '방어형', hp: 70, sp: 1.1, col: '#58a', g: 8, ar: 7 },
   r: { n: '용암 슬라임', tag: '화염저항', hp: 90, sp: 1, col: '#f80', g: 8, ar: 3, fr: .4 },
   w: { n: '박쥐', tag: '비행', hp: 40, sp: 1.5, col: '#ddd', g: 6, ar: 2, fly: 1 },
-  B: { n: '마왕', tag: '보스', hp: 500, sp: .5, col: '#d33', g: 150, ar: 8, rg: .003 },
+  B: { n: '마왕', tag: '보스', hp: 800, sp: .5, col: '#d33', g: 150, ar: 8, rg: .003 },
   s: { n: '분열 슬라임', tag: '분열', hp: 45, sp: 1.1, col: '#b06ad9', g: 6, ar: 1, split: 1 },   // 죽으면 꼬마 2마리
   m: { n: '아기 슬라임', tag: '꼬마', hp: 14, sp: 1.6, col: '#d6a5f0', g: 1, ar: 0 },
   c: { n: '견습 사제', tag: '치유', hp: 60, sp: 1, col: '#e8dfa8', g: 9, ar: 2, heal: 1 },  // 1초마다 주변 회복
   i: { n: '유령', tag: '투명', hp: 45, sp: 1.3, col: '#a8d8e8', g: 8, ar: 0, ghost: 1 }, // 빙결 사거리 안이거나 둔화돼야 보임
   // 기록 모드 특수 보스 (웨이브 40 거북 → 50 여왕 → 60 골렘 반복, 일반 보스 대신). sb: 특수 보스
-  T: { n: '무쇠등', full: '천년 철갑거북 무쇠등', tag: '방어 보스', hp: 1500, sp: .4, col: '#8a96a6', g: 150, ar: 10, sb: 1 },
-  Q: { n: '모르가', full: '알의 여왕 모르가', tag: '소환 보스', hp: 1200, sp: .5, col: '#9a4ac0', g: 150, ar: 8, sb: 1 },
-  L: { n: '렘노스', full: '고대 수호자 렘노스', tag: '봉인 보스', hp: 1300, sp: .45, col: '#8a7a6a', g: 150, ar: 15, sb: 1 },
+  T: { n: '무쇠등', full: '천년 철갑거북 무쇠등', tag: '방어 보스', hp: 2400, sp: .4, col: '#8a96a6', g: 150, ar: 10, sb: 1 },
+  Q: { n: '모르가', full: '알의 여왕 모르가', tag: '소환 보스', hp: 1920, sp: .5, col: '#9a4ac0', g: 150, ar: 8, sb: 1 },
+  L: { n: '렘노스', full: '고대 수호자 렘노스', tag: '봉인 보스', hp: 2080, sp: .45, col: '#8a7a6a', g: 150, ar: 15, sb: 1 },
   q: { n: '여왕의 새끼', tag: '소환', hp: 20, sp: 1.7, col: '#8a3ab0', g: 1, ar: 0 },
   // 기록 모드 보너스 타임 전용 (웨이브를 깬 직후 등장, 놓쳐도 생명 피해 없음). bonus 1 고블린, 2 드래곤
   G: { n: '짤랑이', full: '탐욕의 짤랑이', tag: '황금 고블린', hp: 1500, sp: 2.8, col: '#ffd23f', g: 0, ar: 8, bonus: 1 },
   D: { n: '아우룸', full: '황금룡 아우룸', tag: '전설의 용', hp: 10000, sp: 2.0, col: '#ffb020', g: 0, ar: 12, fly: 1, bonus: 2 },
   // 사신 (특수 정예, 사용자 2026-12-16): 헬·기록 모드 웨이브 15·25·35…. 정예 능력·리밸런싱 없음, 놓치면 생명 3. 그림 31_sin.js
-  H: { n: '백호', full: '서방의 수호신 백호', tag: '사신·마법 면역', hp: 420, sp: 1.15, col: '#e8ecf4', g: 30, ar: 5, sin: 1 },
-  Y: { n: '청룡', full: '동방의 수호신 청룡', tag: '사신·물리 면역', hp: 460, sp: 1, col: '#2a7ad8', g: 30, ar: 4, sin: 1 },
-  J: { n: '주작', full: '남방의 수호신 주작', tag: '사신·비행', hp: 300, sp: 1.3, col: '#e8402a', g: 30, ar: 2, fly: 1, sin: 1 },
-  M: { n: '현무', full: '북방의 수호신 현무', tag: '사신·상태이상 면역', hp: 560, sp: .8, col: '#3a8a6a', g: 30, ar: 10, sin: 1 },
+  H: { n: '백호', full: '서방의 수호신 백호', tag: '사신·마법 면역', hp: 294, sp: 1.15, col: '#e8ecf4', g: 30, ar: 5, sin: 1 },
+  Y: { n: '청룡', full: '동방의 수호신 청룡', tag: '사신·물리 면역', hp: 322, sp: 1, col: '#2a7ad8', g: 30, ar: 4, sin: 1 },
+  J: { n: '주작', full: '남방의 수호신 주작', tag: '사신·비행', hp: 210, sp: 1.3, col: '#e8402a', g: 30, ar: 2, fly: 1, sin: 1 },
+  M: { n: '현무', full: '북방의 수호신 현무', tag: '사신·상태이상 면역', hp: 392, sp: .8, col: '#3a8a6a', g: 30, ar: 10, sin: 1 },
   // 저항 웨이브 리더 (사용자 2026-12-16): 자기 속성 피해 ×0.25, 주변 2칸 오라(같은 속성 저항 ×0.5 + 체력 +10%), 놓치면 생명 2. 그림 32_lead.js
   S: { n: '강철 슬라임', full: '강철 슬라임', tag: '리더·물리 저항', hp: 380, sp: .8, col: '#b8c0cc', g: 20, ar: 4, ld: 'phys' },
   F: { n: '화염 도마뱀', full: '화염 도마뱀', tag: '리더·불꽃 저항', hp: 330, sp: 1.1, col: '#e0402a', g: 20, ar: 3, ld: 'fire' },
@@ -423,6 +423,21 @@ const LEAD_INFO = {
 const SIN_ROAR = { cd: 6, dur: 3, r: 3, sp: 1.25 };      // 백호 포효: 6초마다 주변 3칸 타워 공격속도 -20% (공격 간격 ×1.25), 3초
 const SIN_RAIN = { cd: 6, dur: 3, r0: 3, r1: 6, dm: .8 }; // 청룡 비구름: 6초마다 3~6칸 떨어진 타워 공격력 -20%, 3초
 const SIN_REV = { hp: .4, r: 2, dur: 3, sp: 1.25 };      // 주작 불사: 처음 죽으면 체력 40%로 부활, 주변 2칸 몬스터 이동속도 +25% 3초
+// 독의 최대 체력 비례 피해 (초당): 보스 0.5%, 정예·리더·사신 0.75% (사용자 2026-12-17), 그 밖 1.5%
+const poisPct = o => isBoss(o) ? .005 : (o.el || ET[o.k].ld || ET[o.k].sin) ? .0075 : .015;
+// ── 사신 해방 (사용자 2026-12-17) ──
+// 설정: 진짜 사신은 이 공간을 지키던 신격. 마왕이 렘노스로 봉인하고 모르가로 클론을 번식시켜 보냄. 클론을 쓰러뜨릴수록 봉인이 약해져 가호가 풀림
+// 사신별 누적 처치 20/40/80 → 1~3단계. 가호(오행): 주작 불꽃 · 백호 물리 · 현무 빙결 · 청룡 번개·독
+const SIN_BLESS = { J: ['fire'], H: ['phys'], M: ['frost'], Y: ['bolt', 'pois'] };
+const SIN_TIER = [20, 40, 80], BLESS_DM = [0, .03, .06, .1], BLESS_ST = [0, 0, .1, .2];
+const sinKills = k => (meta.sk && meta.sk[k]) || 0;
+const sinTier = k => SIN_TIER.filter(v => sinKills(k) >= v).length;
+const BLESS_EL_NM = { fire: '불꽃', phys: '물리', frost: '빙결', bolt: '번개', pois: '독' };
+const blessOf = el => { for (const k in SIN_BLESS) if (SIN_BLESS[k].includes(el)) return sinTier(k); return 0; };
+const towerEl = k => SIN_MAG[k] ? k : SIN_PHYS[k] ? 'phys' : null;
+const blessDm = k => { const el = towerEl(k); return el ? 1 + BLESS_DM[blessOf(el)] : 1; };  // 타워 피해
+const blessSt = el => 1 + BLESS_ST[blessOf(el)];                                          // 상태이상 시간
+const blessTxt = k => { const t = sinTier(k); return SIN_BLESS[k].map(e => BLESS_EL_NM[e]).join('·') + ' 타워 피해 +' + Math.round(BLESS_DM[t] * 100) + '%' + (BLESS_ST[t] ? ', 상태이상 시간 +' + Math.round(BLESS_ST[t] * 100) + '%' : ''); };
 const SIN_INFO = {
   H: { ic: '🐯', sk: '포효', d: '6초마다 주변 3칸 타워 공격속도 -20% (3초)', im: '마법 면역: 불꽃·빙결·번개·독·화상·대마법사 피해 0' },
   Y: { ic: '🐉', sk: '비구름', d: '6초마다 3~6칸 떨어진 타워 공격력 -20% (3초)', im: '물리 면역: 궁수·기사·저격수·포병·가시 함정·출혈·대마법사 외 영웅 피해 0' },
@@ -1615,6 +1630,7 @@ function waveComp(n) {
   if (n >= 13) c.c = Math.max(1, Math.floor((n - 11) * .4));
   if (n >= 16) c.i = Math.floor((n - 14) * .5);
   if (n % 10 == 0) c.B = n / 10 + (ascR(13) ? 1 : 0); // 난이도 13: 보스 +1
+  if (runRec && n >= 40 && n % 10 == 0) c.B = Math.max(1, Math.ceil(c.B / 2)); // 기록 모드 특수 보스 웨이브: 마왕 수 절반, 그중 하나가 특수 보스 (사용자 2026-12-17)
   const zf = zigMul(zigStage(n)).fly; // ㄹ자 맵: 비행 적 단계별 증가
   if (zf > 1) for (const k in c) if (ET[k].fly && k != 'B') c[k] = Math.round(c[k] * zf);
   for (const k in c) if (k != 'B' && c[k]) c[k] = Math.max(1, Math.round(c[k] * REBAL.n)); // 리밸런싱: 마리 수 절반
@@ -1969,9 +1985,11 @@ function guide(tab, back) {
         continue;
       }
       const E = ET[k], I = MON_INFO[k], seen = SPC || !runLive || met.has(k);
-      h += '<div class="gc' + (seen ? '' : ' dim') + '"><div class="gt">' + img(sp && sp.mon[k] && sp.mon[k][0].base, 'mon') + '<b>' + E.n + '</b><small class="tag">' + E.tag + '</small>' + (runLive && nxt[k] ? '<em class="nx">다음</em>' : '') + '</div><div class="gb">' + (E.full ? '<b>' + E.full + '</b>' : '') +
+      const sT = E.sin ? sinTier(k) : 0; // 사신 해방 단계 (3단계는 금색 테두리)
+      h += '<div class="gc' + (seen ? '' : ' dim') + '"' + (sT >= 3 ? ' style="border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f inset"' : '') + '><div class="gt">' + img(sp && sp.mon[k] && sp.mon[k][0].base, 'mon') + '<b>' + E.n + '</b><small class="tag">' + E.tag + '</small>' + (runLive && nxt[k] ? '<em class="nx">다음</em>' : '') + '</div><div class="gb">' + (E.full ? '<b>' + E.full + '</b>' : '') +
         '<small>체력 ' + E.hp + ' · 속도 ' + E.sp + ' · 방어 ' + E.ar + ' · ' + (E.bonus ? '기록 모드 보너스 타임' + (k == 'G' ? ' · 처치 ' + (meta.gob || 0) : ' · 처치 ' + (meta.drg || 0) + ' · 전설 버프 ' + Object.keys(meta.leg || {}).length + '/3') : E.sin ? '헬·기록 웨이브 15·25·35… · 놓치면 생명 3' : E.ld ? LEAD_NM[E.ld] + ' 저항 웨이브 리더 · 놓치면 생명 2' : E.sb ? '기록 모드 특수 보스 · 처치 ' + ((meta.sbk || {})[k] || 0) + ' · 처치 보상 ✦500' : k == 'q' ? '모르가가 낳음' : '웨이브 ' + first(k) + '부터') + '</small>' +
         (MON_EL[k] ? '<div style="color:#ffc890">' + elTxt(k) + '</div>' : '') + '<div>' + I.t + '</div>' +
+        (E.sin ? '<div style="color:#ffd88a">🔓 해방 ' + sinKills(k) + '/' + (SIN_TIER[sT] || SIN_TIER[2]) + (sT ? ' · ' + sT + '단계 가호: ' + blessTxt(k) : ' · 20마리면 1단계 가호(' + SIN_BLESS[k].map(e => BLESS_EL_NM[e]).join('·') + ')') + '</div>' : '') +
         (E.bonus ? '<div class="ok">🎁 ' + I.g + '</div>' : '') + (I.b ? '<div class="no">🚫 ' + I.b + '</div>' : '') + '</div></div>'; // 추천(👍) 줄은 상성과 헷갈려서 뺌 (사용자 2026-12-15). 보너스 몬스터 보상만 🎁
     }
     h += '<div class="gnote">👑 <b>정예 몬스터</b>: 웨이브 5부터 일부가 정예 (10% → 웨이브 30에 20%). 1.25배 크기·능력 색 테두리·왕관, 체력 3배·골드 2배, 놓치면 생명 2. 보스·특수 몬스터는 정예가 안 돼요.</div>' +
@@ -2211,6 +2229,12 @@ function sinRevive(e) {
   burst(e.x, e.y, '#ffd040', 16); burst(e.x, e.y, '#ff6a2a', 10);
   floatTxt(e.x, e.y - .9, '🔥 주작 부활!', '#ffd040', 18); sfx('jackpot');
 }
+// 사신 처치 누적 → 해방 단계가 오르면 알림 (튜토리얼 판 제외)
+function sinKill(k) {
+  if (typeof runTut != 'undefined' && runTut) return;
+  meta.sk = meta.sk || {}; const t0 = sinTier(k); meta.sk[k] = (meta.sk[k] || 0) + 1; const t1 = sinTier(k);
+  if (t1 > t0) showBanner(SIN_INFO[k].ic + ' ' + ET[k].n + ' 해방 ' + t1 + '단계! ' + blessTxt(k), ET[k].col);
+}
 // 사신에게 막힌 공격: '면역' 글자 (0.8초에 한 번)
 function sinImmTxt(e) { if (!(e.imT > 0)) { e.imT = .8; floatTxt(e.x, e.y - .6, '면역', '#c8ccd8', 12); } }
 // 지속 피해 배율: 거북 껍질 -90%, 흡수 정예 -50%
@@ -2370,7 +2394,7 @@ function step(dt) {
     if (!tg) { t.cd = 0; break; }
 
     t.cd += T.rate / B.rate * (t.k == 'snip' && max5 ? .625 : 1) / (t.k == 'arrow' && br(t, 'A') ? 1.6 : 1) / (t.k == 'snip' && br(t, 'A') ? 1.5 : 1) / (1 + (t.auraSp || 0)) / (t.k == 'arrow' ? 1 + .05 * spL('arrow') : 1) / (T.melee ? 1 + .04 * spL(t.k) : 1) / wallSp() / (cmdAct(t.k) ? (t.k == 'knight' ? 2 : t.k == 'snip' ? 1.5 : 1) : 1) * (t.roar > 0 ? SIN_ROAR.sp : 1); // 백호 포효 // 기사·함정 전문화: 공속 // 화살 전문화: 공격속도, 철벽
-    const d = T.d * B.dmg * twMul(t.k) * mulOf(t) * (t.k == 'arrow' && br(t, 'B') ? 1.3 : 1) * (t.k == 'snip' && br(t, 'B') ? 1.6 : 1) * (t.k == 'knight' && br(t, 'A') ? 1.15 : 1) * (t.k == 'arrow' && cmdAct('arrow') ? 2.5 : 1) * (t.syn || 1) * (1 + (t.auraDm || 0)) * alchMul() * fzDm(t) * (t.rain > 0 ? SIN_RAIN.dm : 1); // fzDm: 조합 타워 ×4, 청룡 비구름 -20%
+    const d = T.d * B.dmg * twMul(t.k) * mulOf(t) * (t.k == 'arrow' && br(t, 'B') ? 1.3 : 1) * (t.k == 'snip' && br(t, 'B') ? 1.6 : 1) * (t.k == 'knight' && br(t, 'A') ? 1.15 : 1) * (t.k == 'arrow' && cmdAct('arrow') ? 2.5 : 1) * (t.syn || 1) * (1 + (t.auraDm || 0)) * alchMul() * fzDm(t) * (t.rain > 0 ? SIN_RAIN.dm : 1) * blessDm(t.k); // fzDm: 조합 타워 ×4, 청룡 비구름 -20%, 사신 가호
     const dmg = (e, x) => {
       if (t.k == 'fire' && ET[e.k].fr) x *= ET[e.k].fr;
       x *= statusMul(e); // 서리 공명(둔화)·급소 공격(정지)·업화(화상)
@@ -2418,8 +2442,9 @@ function step(dt) {
         // 화상: 방어력 무시 지속 피해 (화염저항은 줄어듦). 만렙은 2배·3초
         if (e.fly) continue; // 비행 적에는 화상이 붙지 않음
         const bdv = d * (max5 ? .4 : .2) * (br(t, 'A') ? 2 : 1) * (ET[e.k].fr || 1) * (1 + .12 * spL('fire')) * (cmdAct('fire') ? 2 : 1), bdur = br(t, 'A') ? 4 : max5 ? 3 : 2; // 불꽃 전문화: 화상
-        if (max5) addBurnStack(e, t, bdv, bdur); // Lv5 이상: 다른 불꽃 타워의 화상과 겹침 (최대 3, 업화 5)
-        else { e.burn = Math.max(e.burn, bdur); e.bd = Math.max(e.bd, bdv); e.bt = t; }
+        const bdur2 = bdur * blessSt('fire'); // 주작 가호: 화상 시간
+        if (max5) addBurnStack(e, t, bdv, bdur2); // Lv5 이상: 다른 불꽃 타워의 화상과 겹침 (최대 3, 업화 5)
+        else { e.burn = Math.max(e.burn, bdur2); e.bd = Math.max(e.bd, bdv); e.bt = t; }
       }
       if (max5 || br(t, 'B') || cmdAct('fire')) shots.push({ ring: [tg.x, tg.y, rad], t: .2, max: .2, col: T.col });
     } else if (t.k == 'bolt') {
@@ -2428,7 +2453,7 @@ function step(dt) {
       let cur = tg;
       const hs = [tg];
       dmg(tg, d * (br(t, 'B') ? 1.6 : 1));
-      if (shockAll) tg.shock = 1.5; // 감전: 이동 속도 -20% (2026-12-15 30 → 20%, 모든 감전)
+      if (shockAll) tg.shock = 1.5 * blessSt('bolt'); // 감전: 이동 속도 -20% (2026-12-15 30 → 20%, 모든 감전)
       for (let j = 1; j < n; j++) {
         let nx = null, nd = 2.6;
         for (const e of enemies) if (!e.dead && e.vis !== false && !hs.includes(e)) {
@@ -2437,7 +2462,7 @@ function step(dt) {
         }
         if (!nx) break;
         dmg(nx, d * (fall[j] + (1 - fall[j]) * .06 * spL('bolt'))); // 번개 전문화: 연쇄 감소 완화
-        if (shockAll) nx.shock = 1.5;
+        if (shockAll) nx.shock = 1.5 * blessSt('bolt');
         shots.push({ a: [cur.x, cur.y], b: [nx.x, nx.y], t: .32, max: .32, k: 'bolt', col: T.col, jag: jag() });
         shots.push({ spark: [nx.x, nx.y, j + 1], t: .35, max: .35, col: '#ffe066' });
         hs.push(nx); cur = nx;
@@ -2446,8 +2471,8 @@ function step(dt) {
       dmg(tg, d);
       const base = 10 * B.dmg * twMul('pois') * mulOf(t);
       // 최대 체력 비례 피해 (보스는 1/3). 레벨마다 +25%
-      const pctOf = o => (isBoss(o) ? .005 : .015) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')); // 독 전문화
-      const dur = rel.po ? 8 : 4;
+      const pctOf = o => poisPct(o) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')); // 독 전문화
+      const dur = (rel.po ? 8 : 4) * blessSt('pois'); // 청룡 가호: 독 시간
       addPois(tg, t, base, pctOf(tg), dur);
       if (max5) addPoisStack(tg, t, dur); // 중첩은 Lv5만
       if (br(t, 'A')) tg.plg = 1; // 역병: 죽으면 주변에 옮음
@@ -2458,7 +2483,7 @@ function step(dt) {
     } else if (t.k == 'frost') {
       dmg(tg, d);
       const frR = frostRes(tg); // 빙결 저항: 시간·세기 절반 (리더 오라 포함, 서리 정령 1/4)
-      tg.slow = (2 + .2 * spL('frost') + (B.slT || 0)) * (MON_EL[tg.k] && MON_EL[tg.k].w == 'frost' ? 1.5 : frR); // 빙결 전문화·둔화 강화: 둔화 시간 (약점 1.5배)
+      tg.slow = (2 + .2 * spL('frost') + (B.slT || 0)) * (MON_EL[tg.k] && MON_EL[tg.k].w == 'frost' ? 1.5 : frR) * blessSt('frost'); // 빙결 전문화·둔화 강화: 둔화 시간 (약점 1.5배), 현무 가호
       if (hasFx(t, 'corr')) { tg.cor = SAGE() ? 5 : 3; tg.corV = SAGE() ? 5 : 3; } // 현자: 5초·방어 -5
       tg.sm = Math.min(tg.slow > 0 && tg.sm ? tg.sm : 1, 1 - (1 - Math.max(.2, (br(t, 'A') ? .4 : .6) - .02 * spL('frost'))) * frR); // 둔화 세기 40% (혹한 60%, 전문화 +2%/Lv, 최대 80%) (2026-12-15 하향)
       if (br(t, 'B') && Math.random() < .15) freezeHit(tg, t, isBoss(tg) ? .3 : 1);
@@ -2486,7 +2511,7 @@ function step(dt) {
         dmg(e, d);
         if (br(t, 'B')) { e.burn = Math.max(e.burn, 3); e.bd = Math.max(e.bd, d * .15); e.bt = t; }
         if (br(t, 'A') && !(e.sti > 0) && !(ET[e.k].bonus == 2)) { // 충격탄: 기절 (드래곤 면역, 보스 1/4), 풀린 뒤 1초 재기절 방지
-          const st = (max5 ? .8 : .6) * (isBoss(e) ? .25 : 1); e.stn = st; e.sti = st + (max5 ? .5 : 1); // Lv5: 재기절 방지 0.5초
+          const st = (max5 ? .8 : .6) * (isBoss(e) ? .25 : 1) * blessSt('phys'); e.stn = st; e.sti = st + (max5 ? .5 : 1); // Lv5: 재기절 방지 0.5초
         }
       }
       if (t.fe == 'fire' || t.fe == 'frost') fzZone(t, tg.x, tg.y, rad * .8, d); // 화염 포병 불바다 / 서리 포병 얼음 장판
@@ -2532,6 +2557,7 @@ function step(dt) {
   for (const e of enemies) if (!e.dead && e.hp <= 0) {
     if (e.k == 'J' && !e.rev) { sinRevive(e); continue; } // 주작 불사: 한 번 부활
     e.dead = 1; meta.kills = (meta.kills || 0) + 1; rs.kk[e.k] = (rs.kk[e.k] || 0) + 1;
+    if (ET[e.k].sin) sinKill(e.k);
     const gg = Math.ceil(ET[e.k].g * (e.gm || 1) * (1 + wave * .03) * (rel.bn ? 1.25 : 1) * (wmod == 'gold' ? 2 : 1));
     gold += gg;
     fxKill(e, gg);
@@ -2782,6 +2808,11 @@ function draw() {
   // 바닥 오라: 현무 수호 범위(2칸, 초록) · 리더 오라(2칸, 속성 색)
   for (const e of enemies) {
     if (e.dead || e.born > 0) continue;
+    if (ET[e.k].sb) { // 특수 보스: 몸 아래 붉은 원 (사용자 2026-12-17)
+      const a = .35 + .15 * Math.sin(animT * 3);
+      g.fillStyle = 'rgba(220,40,40,' + (a * .4) + ')'; g.beginPath(); g.ellipse(e.x * S, e.y * S + S * .35, S * .95, S * .38, 0, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,70,60,' + (a + .3) + ')'; g.lineWidth = 2; g.beginPath(); g.ellipse(e.x * S, e.y * S + S * .35, S * .95, S * .38, 0, 0, 7); g.stroke();
+    }
     const col = e.k == 'M' ? '106,216,168' : ET[e.k].ld ? LEAD_RGB[ET[e.k].ld] : null; if (!col) continue;
     const a = .10 + .05 * Math.sin(animT * 2.5 + e.id), R = 2 * S;
     g.fillStyle = 'rgba(' + col + ',' + a + ')'; g.beginPath(); g.arc(e.x * S, e.y * S, R, 0, 7); g.fill();
@@ -2872,6 +2903,7 @@ function draw() {
   drawSpecials();
   drawFx();
   previewTop(); // 설치 미리보기 팝업·반짝임은 맨 위에
+  sbBar(); // 특수 보스 큰 체력바
   if (runTut) tutDraw(); // 튜토리얼 ★ 칸
 }
 
@@ -3031,6 +3063,20 @@ function previewTop() {
   g.fillStyle = 'rgba(14,16,24,.72)'; g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1;
   g.beginPath(); if (g.roundRect) g.roundRect(bx, by, w, h, 6); else g.rect(bx, by, w, h); g.fill(); g.stroke();
   lines.forEach((l, i) => { g.fillStyle = l[1]; g.fillText(l[0], bx + 8, by + 13 + i * 18); });
+}
+// 특수 보스가 살아 있으면 맵 위쪽에 이름과 큰 체력바 (사용자 2026-12-17)
+function sbBar() {
+  const bs = enemies.filter(e => !e.dead && ET[e.k].sb); if (!bs.length) return;
+  bs.forEach((e, i) => {
+    const w = Math.min(C * S * .6, 460), x = (C * S - w) / 2, y = 8 + i * 30, p = Math.max(0, e.hp / e.max);
+    g.fillStyle = 'rgba(10,8,12,.78)'; g.fillRect(x - 4, y - 2, w + 8, 26);
+    g.fillStyle = '#3a1416'; g.fillRect(x, y + 12, w, 9);
+    g.fillStyle = e.shell > 0 ? '#9aa6b6' : '#e2483a'; g.fillRect(x, y + 12, w * p, 9);
+    g.strokeStyle = 'rgba(255,120,100,.8)'; g.lineWidth = 1; g.strokeRect(x, y + 12, w, 9);
+    g.font = 'bold 12px system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#ffd0c8';
+    g.fillText('☠ ' + ET[e.k].full + (e.shell > 0 ? ' · 껍질 속' : ''), x, y + 9);
+    g.textAlign = 'right'; g.fillText(Math.ceil(p * 100) + '%', x + w, y + 9);
+  });
 }
 function drawShot(s) {
   const life = s.t / (s.max || s.t || 1);
@@ -5215,7 +5261,9 @@ const HELP = {
         '🐉 청룡: 물리 면역 · 비구름(3~6칸 떨어진 타워 공격력 <b>-20%</b>)',
         '🐦 주작: 비행 · 사거리 3칸 이상 타워(궁수·번개·저격수)만 피해 · 한 번 부활',
         '🐢 현무: 상태이상 면역 · 수호(주변 몬스터 받는 피해 <b>-30%</b>)',
-        '물리 = 궁수·기사·저격수·포병·가시 함정·출혈·대마법사 외 영웅 / 마법 = 불꽃·빙결·번개·독·화상·대마법사']],
+        '물리 = 궁수·기사·저격수·포병·가시 함정·출혈·대마법사 외 영웅 / 마법 = 불꽃·빙결·번개·독·화상·대마법사',
+        '🔓 해방: 사신은 마왕이 봉인한 진짜 사신의 클론. 사신별로 <b>20·40·80</b>마리를 쓰러뜨리면 가호가 영원히 풀려요',
+        '가호: 🐦주작 불꽃 · 🐯백호 물리 · 🐢현무 빙결 · 🐉청룡 번개·독 — 타워 피해 +3/6/10%, 2단계부터 상태이상 시간 +10/20%']],
       ['⛏ 바위', '곡괭이로 부수고, 금색 점이면 보물', [
         '금색 점이 있는 바위엔 보물 골드가 있어요',
         '곡괭이는 웨이브가 끝날 때 가끔 얻어요 (바위가 남아 있을 때만)']],
@@ -5970,7 +6018,7 @@ function fuseHit(t, e, d, hitFn) {
     }
     fzChain = false;
   } else if (t.fe == 'pois') {
-    const base = 10 * B.dmg * twMul('pois') * mulOf(t), pct = (isBoss(e) ? .005 : .015) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')), dur = rel.po ? 8 : 4;
+    const base = 10 * B.dmg * twMul('pois') * mulOf(t), pct = poisPct(e) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')), dur = rel.po ? 8 : 4;
     addPois(e, t, base, pct, dur);
     if (m5) addPoisStack(e, t, dur);
   }
@@ -6408,8 +6456,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.89';
+const VER = '0.90';
 const PATCH_NOTES = [
+  { v: '0.90', d: '12/17', l: ['🔓 사신 해방: 사신은 마왕이 렘노스로 봉인하고 모르가로 번식시킨 클론. 사신별 20·40·80마리 처치마다 가호가 영원히 풀려요', '가호: 🐦주작 불꽃 · 🐯백호 물리 · 🐢현무 빙결 · 🐉청룡 번개·독 — 타워 피해 +3/6/10%, 상태이상 시간 +10/20%', '마왕 체력 ×1.6 (가장 센 정예보다 단단하게)', '사신 체력 ×0.7 (면역이 진짜 위협)', '기록 모드 특수 보스: 체력 ×1.6, 나오는 웨이브는 마왕 수 절반, 붉은 원·이름 체력바 표시', '독: 정예·리더·사신에게 주는 최대 체력 비례 피해 절반 (0.75%/초)'] },
   { v: '0.89', d: '12/17', l: ['튜토리얼: 연구로 타워가 Lv2부터 시작하면 7단계(Lv3 진화)에서 막히던 문제 수정 — 이미 Lv3·진화했으면 그 단계는 건너뜀', '튜토리얼: 진화 창을 닫아 버려도 진화 단계에서 다시 띄움'] },
   { v: '0.88', d: '12/17', l: ['📘 새 튜토리얼 판: 처음 시작하면 15웨이브 실습 (설치·레벨업·진화·시너지·상성·곡괭이·판매), 설정에서 언제든 다시', '🛡 저항 웨이브: 3웨이브마다 불꽃→물리→빙결→번개→독 저항 무리 + 👑 리더 (노말 2단계부터·헬·기록)', '리더 5종: 강철 슬라임·화염 도마뱀·서리 정령·뇌석 골렘·늪 두꺼비 (자기 속성 ×0.25, 주변에 저항·체력 오라)', '상성표: 돌 골렘 번개 저항, 유령 빙결 저항 (저항도 속성마다 2종)', '빙결 저항 몬스터는 둔화 세기도 절반', '특수 보스 상향: 체력 2배, 무쇠등 껍질 -90%, 모르가 새끼 4마리, 렘노스 봉인 3개', '사신: 주작 부활 버프 속도선, 현무 수호 범위·보호막 표시, 미리보기에 면역 표시'] },
   { v: '0.87', d: '12/16', l: ['새 특수 정예 「사신」 4종: 헬·기록 모드 웨이브 15·25·35…에 2·3·4…마리, 놓치면 생명 3', '🐯 백호(마법 면역·포효) · 🐉 청룡(물리 면역·비구름) · 🐦 주작(비행·사거리 3칸 이상만·부활) · 🐢 현무(상태이상 면역·수호)', '궁수 관통 진화: 방어력 완전 무시 → 방어력 -5 (피해 +30%는 그대로)', '헬 모드: 같은 타워 특화 강화는 한 판에 4번까지', '타워 설치 미리보기: 바뀌는 길과 길이 변화(+N칸) 표시', '타워 설치 미리보기: 받을 시너지를 팝업으로, 함께 시너지 받는 옆 타워는 반짝임'] },
