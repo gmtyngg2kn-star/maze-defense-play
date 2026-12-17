@@ -14,7 +14,7 @@ canvas{width:100%;max-width:960px;background:var(--pn);touch-action:pan-x pan-y;
 #towers,#ctrl{display:grid;gap:6px;padding:8px 8px 0;max-width:960px;margin:0 auto;box-sizing:border-box}
 #towers{grid-template-columns:repeat(5,1fr)}#ctrl{grid-template-columns:repeat(4,1fr);padding-bottom:8px}
 #towers button,#ctrl button{width:100%;min-height:52px;padding:6px 4px;line-height:1.25;font-size:15px;overflow:hidden}
-#towers button{border-left-width:6px}#towers .hero{grid-column:1/-1}#towers .hero.can{border-color:#c9a24a;background:linear-gradient(90deg,rgba(255,210,63,.18),transparent)}#towers .hero.wait{border-color:#ffd23f;animation:hblink 1s ease-in-out infinite}@keyframes hblink{50%{background:rgba(255,210,63,.22)}}#towers .hero.off{opacity:.55}#towers .hero img{width:22px;height:22px;vertical-align:-5px;image-rendering:pixelated;margin-right:4px}#towers small,#ctrl small{display:block;font-size:12px;opacity:.75;white-space:nowrap}
+#towers button{border-left-width:6px}#towers .hero{grid-column:1/-1;margin-bottom:8px}#towers .hero.can{border-color:#c9a24a;background:linear-gradient(90deg,rgba(255,210,63,.18),transparent)}#towers .hero.wait{border-color:#ffd23f;animation:hblink 1s ease-in-out infinite}@keyframes hblink{50%{background:rgba(255,210,63,.22)}}#towers .hero.off{opacity:.55}#towers .hero img{width:22px;height:22px;vertical-align:-5px;image-rendering:pixelated;margin-right:4px}#towers small,#ctrl small{display:block;font-size:12px;opacity:.75;white-space:nowrap}
 #towers .sub{white-space:nowrap}
 #ctrl .wide{grid-column:1/-1;font-weight:700;min-height:48px}
 button:disabled{opacity:.45}
@@ -56,6 +56,7 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
  #towers small,#ctrl small{font-size:11px}
  #ctrl{grid-template-columns:repeat(4,1fr) 1.5fr;gap:4px;padding:6px 6px max(34px,calc(env(safe-area-inset-bottom,0px) + 20px))}
  #ctrl button{min-height:42px;font-size:13px;padding:3px 2px}
+ #towers .hero{margin-bottom:14px} /* 영웅 버튼과 아래 조작 버튼 사이 띄움: 잘못 누름 방지 (사용자 2026-12-17) */
  #ctrl .wide{grid-column:auto;min-height:42px;font-size:13px}
  #towers .sub{display:none}
  /* 남는 세로 공간: 버튼을 화면 아래(엄지 쪽)로 붙이고, 화면이 길면 버튼도 키운다 */
@@ -6458,8 +6459,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.91';
+const VER = '0.92';
 const PATCH_NOTES = [
+  { v: '0.92', d: '12/17', l: ['영웅 소환 버튼과 아래 조작 버튼 사이를 띄워 잘못 누르지 않게'] },
   { v: '0.91', d: '12/17', l: ['📜 세계관 「봉인의 미궁」: 도움말에 세계관 탭, 도감 몬스터마다 이야기 (특수 보스·사신·마왕은 조건을 채우면 더 열림)', '💰 금고지기 상향: 남은 골드 500마다 +5% (최대 +50%), 웨이브 끝 남은 골드 3% 이자', '저항 웨이브 첫 바퀴 완화: 3·6·9웨이브는 리더 체력·저항 몬스터 비율이 낮아요 (헬은 3·6)', '도움말·도감 겹치는 설명 정리 (도움말 = 규칙, 도감 = 몬스터 정보)', '보너스 타임은 처음 만나기 전까지 비밀'] },
   { v: '0.90', d: '12/17', l: ['🔓 사신 해방: 사신은 마왕이 렘노스로 봉인하고 모르가로 번식시킨 클론. 사신별 20·40·80마리 처치마다 가호가 영원히 풀려요', '가호: 🐦주작 불꽃 · 🐯백호 물리 · 🐢현무 빙결 · 🐉청룡 번개·독 — 타워 피해 +3/6/10%, 상태이상 시간 +10/20%', '마왕 체력 ×1.6 (가장 센 정예보다 단단하게)', '사신 체력 ×0.7 (면역이 진짜 위협)', '기록 모드 특수 보스: 체력 ×1.6, 나오는 웨이브는 마왕 수 절반, 붉은 원·이름 체력바 표시', '독: 정예·리더·사신에게 주는 최대 체력 비례 피해 절반 (0.75%/초)'] },
   { v: '0.89', d: '12/17', l: ['튜토리얼: 연구로 타워가 Lv2부터 시작하면 7단계(Lv3 진화)에서 막히던 문제 수정 — 이미 Lv3·진화했으면 그 단계는 건너뜀', '튜토리얼: 진화 창을 닫아 버려도 진화 단계에서 다시 띄움'] },
