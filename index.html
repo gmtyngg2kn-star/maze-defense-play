@@ -1785,7 +1785,7 @@ function endWave() {
   };
   // 기록 모드 30웨이브 이후: 5웨이브마다 전리품 (보스 웨이브면 유물 다음에)
   const spoil = next => runRec && wave > 30 && wave % 5 == 0 ? () => spoilOffer('🎁 웨이브 ' + wave + ' 돌파! 전리품을 고르세요', next) : next;
-  const rest = () => { if (wave % 10 == 0) relicOffer('보스 처치! 유물을 고르세요', spoil(buff)); else spoil(buff)(); };
+  const rest = () => { if (wave % 10 == 0 && !runTut) relicOffer('보스 처치! 유물을 고르세요', spoil(buff)); else spoil(buff)(); }; // 튜토리얼은 유물 없음 (2026-12-18 외부 피드백)
   const go = () => { ovLock = true; bonusRewards(rest); }; // 보너스 타임에 잡은 특수 몬스터 보상 먼저
   if (inBrowser()) { // 가운데 '웨이브 N 클리어!' 글자를 잠깐 보여 준 뒤 보상 창
     endPend = true;
@@ -2013,7 +2013,8 @@ function menu() {
     { lab: soundLabel(), f: () => { soundCycle(); menu(); } },
     { lab: '📋 ' + verLabel() + ' 패치 내역', f: () => patchNotes(menu) },
     ...(meta.autoW ? [{ lab: '⏩ 자동 웨이브: ' + (OPT().auto ? '켬' : '끔'), f: () => { const o = OPT(); o.auto = !o.auto; Store.write(); if (!o.auto) autoCd = 0; menu(); } }] : []),
-    { lab: running ? '🏠 타이틀로 (이어하면 이번 웨이브 처음부터)' : '🏠 타이틀로 (자동 저장됨)', f: () => { if (!running) snapRun(); title(); } },
+    runTut ? { lab: '🏠 타이틀로 (튜토리얼은 저장 안 됨)', f: () => offer('<h2>튜토리얼을 나갈까요?</h2><div class="gd">나가면 진행이 저장되지 않아요.<br>다시 하면 처음부터 시작해요.</div>', [{ lab: '🏠 나가기', f: () => title() }, { lab: '↩ 돌아가기', f: menu }]) } // 튜토리얼 판은 저장하지 않음 (2026-12-18 외부 피드백: 안내가 실제와 달랐음)
+    : { lab: running ? '🏠 타이틀로 (이어하면 이번 웨이브 처음부터)' : '🏠 타이틀로 (자동 저장됨)', f: () => { if (!running) snapRun(); title(); } },
   ]);
 }
 
@@ -6528,8 +6529,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.95';
+const VER = '0.96';
 const PATCH_NOTES = [
+  { v: '0.96', d: '12/18', l: ['튜토리얼: 나갈 때 "진행이 저장되지 않아요" 확인창 (안내가 실제와 달랐음)', '튜토리얼: 10웨이브 보스를 잡아도 유물 없이 바로 강화 카드 (일반 모드는 그대로)'] },
   { v: '0.95', d: '12/17', l: ['🐞 버그 수정: 번개 폭풍 극진화로 연쇄가 많아지면 적이 죽지 않던 문제'] },
   { v: '0.94', d: '12/17', l: ['연구소 목록 칸 정렬: 진행 막대를 아래 한 줄로 옮겨 길이를 맞추고, 긴 이름도 잘리지 않게'] },
   { v: '0.93', d: '12/17', l: ['👤 신규 사령관: 🧭 군수관(타워 종류마다 공격력 +4%) · ⚔ 퇴마사(사신·리더 피해 +40%, 골드 3배) · 🧬 진화학자(헬·기록 전용, 진화한 타워 Lv6 → 🌟 극진화)', '🌟 극진화 20종: 고른 진화 갈래가 한 단계 더 강해짐 (헬 Lv6 · 기록 Lv15, 기본 공격력은 그대로)', '⛏ 광부장 상향: 부순 바위 자리가 광맥, 그 위 타워 공격력 +15% (광부 유물과 합산 +35%)', '🔬 고급 연구 개편: 불사조 삭제(구매했다면 정수 2000 환불), 부사령관 · 봉인술 · 속성 적응 · 조기 진화 추가 (해금 조건 있음)', '용어 통일: 레벨업 → 업그레이드'] },
