@@ -307,6 +307,21 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov .shl{margin-top:5px;font-size:12px;color:#ff9a9a;opacity:.95}
 #ov .sdesc{font-size:13px;opacity:.85;margin-top:8px;line-height:1.5}#ov .sdesc b{color:#ffd23f}
 #ov .srl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}#ov .srl span{background:rgba(255,100,100,.14);color:#ff9a9a;border-radius:6px;padding:2px 7px;font-size:12px}
+/* 맵 고르기 개편 (2026-12-21 DB) */
+#ov .mgrid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(440px,92vw);margin:10px auto 0}
+#ov button.mcard2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:12px;background:#23212b;border:2px solid #34313f;transition:border-color .15s,background .15s;min-width:0}
+#ov button.mcard2.on{border-color:#ffd23f;background:#2d2a1e}
+#ov button.mcard2 img{display:block;width:100%;aspect-ratio:16/13;object-fit:contain;image-rendering:pixelated;border-radius:7px;background:#1e1c26}
+#ov .mcard2 .mn{display:flex;flex-direction:column;line-height:1.25;padding:0 2px;min-width:0}
+#ov .mcard2 .mn{align-items:center;text-align:center}#ov .mcard2 .mn b{font-size:13px;line-height:1.2}#ov .mcard2 .mn small{font-size:12px;opacity:.7}
+#ov .mcard2 .mn i{font-style:normal;font-size:11px;font-weight:700;color:#7fd4f5;margin-top:2px}
+#ov .minfo{width:min(440px,92vw);box-sizing:border-box;margin:8px auto 0;padding:9px 12px;border-radius:10px;background:#2a2619;border:1px solid rgba(255,210,63,.45);display:flex;flex-direction:column;gap:2px;text-align:left}
+#ov .minfo b{font-size:16px;color:#ffd23f}#ov .minfo span{font-size:13px;opacity:.85}#ov .minfo i{font-style:normal;font-size:12.5px;color:#7fd4f5;font-weight:700}
+#ov button.mcard2.rnd{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px 14px}#ov button.mcard2.rnd .mn{align-items:flex-start;text-align:left}#ov button.mcard2.rnd .mn b{font-size:16px}
+#ov .mgrid2 .mrow{grid-column:1/-1;text-align:left;font-size:12.5px;font-weight:700;opacity:.85;text-shadow:0 1px 3px #000,0 0 6px #000;margin:6px 2px -2px}
+#ov .mcard2 .mdice{font-size:26px;line-height:1}
+#ov .mleg{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:8px auto 0;font-size:11.5px;opacity:.7}
+#ov .mleg span{display:flex;align-items:center;gap:4px}#ov .mleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
@@ -6120,26 +6135,61 @@ function terNeighbors(t) {
   return r;
 }
 
-// 기록 모드 맵 고르기 화면: 맨 위 랜덤, 아래 큰 카드 4개 (상하·좌우는 한 갈래/양 갈래 반반). 고른 틀은 기억
+// 기록 모드 맵 고르기 화면 (2026-12-21 DB 개편): 맵마다 미리보기 그림(절벽·입구·출구·기본 길) + 특징 + 이 모드 최고 기록.
+// 카드를 눌러 고르고 아래 큰 버튼으로 시작 (게임 시작 화면과 같은 방식). 고른 틀은 기억
+const MAP_INFO = { // 틀별 한 줄 특징 (원래 문구 유지 + 입구 수)
+  zig: ['〰', 'ㄹ자', '입구 1곳 · ㄹ자로 꺾이는 아주 긴 길 · 웨이브 10마다 적 강화'],
+  y: ['🔱', 'Y자', '위 입구 2곳이 가운데서 합쳐져 아래 출구로'],
+  v1: ['⬇', '상하 · 한 갈래', '위 입구 1곳 → 아래 출구'],
+  v2: ['⬇', '상하 · 양 갈래', '위 입구 2곳 → 아래 출구'],
+  h1: ['➡', '좌우 · 한 갈래', '왼쪽 입구 1곳 → 오른쪽 출구'],
+  h2: ['➡', '좌우 · 양 갈래', '왼쪽 입구 2곳 → 오른쪽 출구'],
+};
+// 미리보기: 틀의 '빈 맵' 변형으로 절벽·입구·출구, 입구마다 출구까지 가장 짧은 길(타워 없을 때)
+const _mapThumb = {};
+function mapThumb(k) {
+  if (_mapThumb[k]) return _mapThumb[k];
+  if (typeof document == 'undefined' || !document.createElement) return '';
+  const c = document.createElement('canvas'); if (!c.getContext || !c.toDataURL) return '';
+  const m = mapDims(MAPS[k].v[0][0]), u = 8; c.width = m.C * u; c.height = m.R * u;
+  const g = c.getContext('2d'); if (!g || !g.fillRect) return '';
+  g.fillStyle = '#1e1c26'; g.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < m.R; y++) for (let x = 0; x < m.C; x++) if (m.ter[y][x] == '#') { g.fillStyle = '#4a4656'; g.fillRect(x * u, y * u, u, u); g.fillStyle = '#5a5668'; g.fillRect(x * u, y * u, u, 2); }
+  // 길: 출구에서 BFS (절벽만 막힘)
+  const D = m.ter.map(r => r.map(() => -1)), q = [m.GO]; D[m.GO[1]][m.GO[0]] = 0;
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (nx >= 0 && ny >= 0 && nx < m.C && ny < m.R && D[ny][nx] < 0 && m.ter[ny][nx] != '#') { D[ny][nx] = D[y][x] + 1; q.push([nx, ny]); } } }
+  g.strokeStyle = 'rgba(255,210,63,.75)'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const sp of m.SPS) { let [x, y] = sp; g.beginPath(); g.moveTo(x * u + u / 2, y * u + u / 2);
+    for (let n = 0; n < 400 && D[y][x] > 0; n++) { let best = null; for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const nx = x + a, ny = y + b; if (nx >= 0 && ny >= 0 && nx < m.C && ny < m.R && D[ny][nx] >= 0 && D[ny][nx] < D[y][x]) { best = [nx, ny]; break; } } if (!best) break; [x, y] = best; g.lineTo(x * u + u / 2, y * u + u / 2); }
+    g.stroke(); }
+  for (const sp of m.SPS) { g.fillStyle = '#4caf50'; g.fillRect(sp[0] * u, sp[1] * u, u, u); }
+  g.fillStyle = '#e05050'; g.fillRect(m.GO[0] * u, m.GO[1] * u, u, u);
+  return (_mapThumb[k] = c.toDataURL());
+}
+// 이 모드(일반/헬)에서 그 틀로 낸 기록 모드 최고 웨이브
+const mapBest = k => Math.max(0, ...(meta.hist || []).filter(h => h.rec && !!h.hard == !!meta.hard && mapFrameOf(h.mp) == k).map(h => h.wave || 0));
+let _mapGo = null;
 function mapSelect(go) {
-  if (!inBrowser()) return go(meta.mapPick && MAPS[meta.mapPick] ? pickMap(meta.mapPick) : null); // 테스트(노드): 화면 없이 바로 (고른 틀이 있으면 그 틀, 없으면 기본 맵)
-  const last = meta.mapPick || 'rand';
-  const mark = k => last == k ? ' on' : '';
-  const card = (k, ic, t, s) => '<button class="mcard' + mark(k) + '" data-m="' + k + '"><b>' + ic + ' ' + t + '</b><small>' + s + '</small></button>';
-  const split = (a, b, ic, t) => '<div class="mcard sp"><b>' + ic + ' ' + t + '</b><div class="mh"><button class="' + mark(a) + '" data-m="' + a + '">한 갈래</button><button class="' + mark(b) + '" data-m="' + b + '">양 갈래</button></div></div>';
-  const html = '<h2>🗺 맵 고르기</h2><small>모양을 고르면 그 안의 배치는 무작위 (빈 맵 30%)</small>' +
-    '<div class="mgrid"><button class="mcard rnd' + mark('rand') + '" data-m="rand"><b>🎲 랜덤</b><small>모양까지 무작위</small></button>' +
-    card('zig', '〰', 'ㄹ자', '긴 길 · 웨이브 10마다 적 강화') + card('y', '🔱', 'Y자', '위 두 입구 → 아래') +
-    split('v1', 'v2', '⬇', '상하') + split('h1', 'h2', '➡', '좌우') + '</div>';
-  offer(html, [{ lab: '← 돌아가기', cls: 'opt', f: () => title() }]);
+  if (go) _mapGo = go;
+  if (!inBrowser()) return _mapGo(meta.mapPick && MAPS[meta.mapPick] ? pickMap(meta.mapPick) : null); // 테스트(노드): 화면 없이 바로 (고른 틀이 있으면 그 틀, 없으면 기본 맵)
+  const cur = meta.mapPick && (meta.mapPick == 'rand' || MAPS[meta.mapPick]) ? meta.mapPick : 'rand';
+  const card = k => { const [ic, n, d] = MAP_INFO[k], b = mapBest(k), t = mapThumb(k);
+    return '<button class="mcard2' + (cur == k ? ' on' : '') + '" data-m="' + k + '">' + (t ? '<img src="' + t + '">' : '') +
+      '<span class="mn"><b>' + n.replace(/^(상하|좌우) · /, '') + '</b>' + (b ? '<i>W' + b + '</i>' : '') + '</span></button>'; };
+  const sel = cur == 'rand' ? ['🎲', '랜덤', '6가지 모양 중 무작위 · 고를 때마다 달라져요', 0] : [...MAP_INFO[cur], mapBest(cur)];
+  const html = '<h2>🗺 맵 고르기</h2><div class="mnote">' + (meta.hard ? '😈 헬 ' : '') + '기록 모드 · 물·용암·진흙 배치는 매번 무작위</div>' +
+    '<div class="mgrid2"><button class="mcard2 rnd' + (cur == 'rand' ? ' on' : '') + '" data-m="rand"><span class="mdice">🎲</span><span class="mn"><b>랜덤</b><small>모양까지 무작위</small></span></button>' +
+    // 배치 (사용자 2026-12-21 '배열 특성에 맞게'): 줄 = 적이 가는 방향, 칸 = 입구 1곳 / 입구 2곳 / 특수 모양
+    '<div class="mrow">⬇ 위 → 아래</div>' + ['v1', 'v2', 'y'].map(card).join('') +
+    '<div class="mrow">➡ 왼쪽 → 오른쪽</div>' + ['h1', 'h2', 'zig'].map(card).join('') + '</div>' +
+    '<div class="minfo"><b>' + sel[0] + ' ' + sel[1] + '</b><span>' + sel[2] + '</span>' + (sel[3] ? '<i>이 맵 최고 기록: 웨이브 ' + sel[3] + '</i>' : '') + '</div>' +
+    '<div class="mleg"><span><i style="background:#4caf50"></i>입구</span><span><i style="background:#e05050"></i>출구</span><span><i style="background:#ffd23f"></i>기본 길</span><span><i style="background:#4a4656"></i>절벽</span></div>';
+  const nm = cur == 'rand' ? '랜덤 맵' : MAP_INFO[cur][1];
+  offer(html, [{ lab: '▶ ' + nm + (cur == 'rand' ? '으로' : '로') + ' 시작', cls: 'big go', f: () => { choosing = false; $('ov').style.display = 'none'; _mapGo(pickMap(cur)); } },
+    { lab: '← 돌아가기', f: () => (typeof startSel == 'function' ? startSel() : title()) }], null, 'title');
   const ov = $('ov');
   if (!ov || !ov.querySelectorAll) return;
-  for (const b of ov.querySelectorAll('[data-m]')) b.onclick = () => {
-    const k = b.getAttribute('data-m');
-    meta.mapPick = k; Store.write();
-    choosing = false; ov.style.display = 'none';
-    go(pickMap(k));
-  };
+  for (const b of ov.querySelectorAll('[data-m]')) b.onclick = () => { meta.mapPick = b.getAttribute('data-m'); Store.write(); mapSelect(); };
 }
 // ===== 21_fuse.js : 연금술사 히든 전직 + 타워 조합 (8차) =====
 // 연금술사(기록 모드 전용 사령관)가 완전 환불 유물을 얻으면 히든 전직 → 조합 가능.
@@ -6675,8 +6725,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.99';
+const VER = '0.100';
 const PATCH_NOTES = [
+  { v: '0.100', d: '12/21', l: ['🗺 기록 모드 맵 고르기 새 화면: 맵마다 미리보기 그림(입구·출구·기본 길·절벽)', '방향별(위→아래 / 왼쪽→오른쪽)로 정리하고 맵별 최고 기록 표시', '맵을 고른 뒤 시작 버튼으로 시작 (잘못 눌러도 바로 시작되지 않음)'] },
   { v: '0.99', d: '12/21', l: ['▶ 게임 시작 하나로: 누르면 일반/헬, 스테이지(칸에서 바로 고르기)/기록 모드를 한 화면에서', '📜 전적: 즐겨찾기 / 최근 기록 탭, 상세는 핵심 숫자 + 요약·맵·피해 탭', '웨이브 1 전에 다시하기한 판은 전적에 남지 않음', '강화 카드 문구: 빙결 타워 둔화 시간 (다른 둔화엔 적용 안 됨)'] },
   { v: '0.98', d: '12/21', l: ['❓ 메인 화면 반응 연출을 도트 연출로 새로 만듦', '연출 중에는 눌러도 끊기지 않게'] },
   { v: '0.97', d: '12/21', l: ['🔄 메뉴에 다시하기: 이번 판은 패배로 정산하고 같은 모드·단계로 새 판', '⚡ 번개: 적이 적으면 같은 적을 최대 2번까지 연쇄 · 주변에 적이 없으면 낙뢰(피해 1.5배)', '❓ 메인 화면 몬스터·타워를 눌러 보세요… (숨은 업적 4개)', '👑 영웅 배치: 고른 2×2 네모 안 어디를 눌러도 설치', '🔥 대폭발: 폭발 피해 +30% · ☠ 독: 일반 몬스터 피해 1.5% → 1.2%', '🗺 기록 모드 Y자 맵 절벽 줄임 (지을 칸이 다른 맵과 비슷하게)', '🛡 강철 슬라임 방어력 4 → 0, 첫 강철 슬라임(6웨이브) 체력 하향'] },
