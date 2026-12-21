@@ -263,6 +263,8 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov .parade canvas.egcv{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;max-width:none!important;position:absolute;left:-24px;top:-100px;width:calc(100% + 48px);height:calc(100% + 140px);pointer-events:none;z-index:3;image-rendering:pixelated}
 .ebub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#222;font-size:12px;font-weight:700;padding:3px 7px;border-radius:9px;white-space:nowrap;pointer-events:none;z-index:5;animation:ebub 1.5s forwards;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .ebub:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+/* 도트 말풍선 (2026-12-21 시안): 둥근 모서리 대신 2px 계단 테두리 + 계단 꼬리 */
+.ebub.pxb{border-radius:0;box-shadow:none;padding:4px 9px 10px;font-weight:800;background:linear-gradient(to top,#fff8e8 0 6px,#d9ccb0 6px 8px,#fff8e8 8px);clip-path:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 8px),calc(100% - 2px) calc(100% - 8px),calc(100% - 2px) calc(100% - 6px),calc(50% + 4px) calc(100% - 6px),calc(50% + 4px) calc(100% - 4px),calc(50% + 2px) calc(100% - 4px),calc(50% + 2px) calc(100% - 2px),calc(50% + 1px) calc(100% - 2px),calc(50% + 1px) 100%,calc(50% - 1px) 100%,calc(50% - 1px) calc(100% - 2px),calc(50% - 2px) calc(100% - 2px),calc(50% - 2px) calc(100% - 4px),calc(50% - 4px) calc(100% - 4px),calc(50% - 4px) calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 8px),0 calc(100% - 8px),0 2px,2px 2px)}.ebub.pxb:after{display:none}
 @keyframes ebub{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
 .eshake{animation:eshake .5s!important}@keyframes eshake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,0)}}
 .eflash{position:fixed;inset:0;pointer-events:none;z-index:999;animation:efl .45s forwards}@keyframes efl{to{opacity:0}}
@@ -322,6 +324,7 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov .mcard2 .mdice{font-size:26px;line-height:1}
 #ov .mleg{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:8px auto 0;font-size:11.5px;opacity:.7}
 #ov .mleg span{display:flex;align-items:center;gap:4px}#ov .mleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+#ov button.lsec{all:unset;box-sizing:border-box;display:block;width:min(560px,92vw);flex:none;text-align:left;font-size:13px;font-weight:700;color:#ffd23f;opacity:.9;padding:10px 4px 2px;margin:4px auto 0;cursor:default;pointer-events:none} /* 연구소 탭 안 구역 제목 (2026-12-21) */
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
@@ -349,13 +352,13 @@ const TT = {
   arrow: { n: '궁수', c: 30, d: 8, r: 3, rate: .6, col: '#3a9' },
   fire:  { n: '불꽃(범위)', c: 50, d: 18, r: 2.5, rate: .95, col: '#e55' },
   frost: { n: '빙결(둔화)', c: 40, d: 5, r: 2.5, rate: .8, col: '#4ae' },
-  knight: { n: '기사(근접)', c: 60, d: 22, r: 1.5, rate: 1, col: '#c9ced8', u: 5, melee: 1 },            // 주변 1칸(대각 포함) 전부 베기
+  knight: { n: '기사(근접)', c: 60, d: 22, r: 1.5, rate: 1, col: '#c9ced8', u: 4, melee: 1 },            // 주변 1칸(대각 포함) 전부 베기
   bolt:  { n: '번개(연쇄)', c: 80, d: 17, r: 3, rate: 1.1, col: '#d9a900', u: 6 },
-  pois:  { n: '독(지속)', c: 60, d: 2, r: 2.8, rate: .9, col: '#7b2', u: 12 },
-  snip:  { n: '저격수(강타)', c: 110, d: 100, r: 7, rate: 2.2, col: '#a5e', u: 20 },
+  pois:  { n: '독(지속)', c: 60, d: 2, r: 2.8, rate: .9, col: '#7b2', u: 15, res: 'pois' },  // 연구로 해금 (2026-12-21)
+  snip:  { n: '저격수(강타)', c: 110, d: 100, r: 7, rate: 2.2, col: '#a5e', u: 20, res: 'snip' }, // 연구로 해금 (2026-12-21)
   mort:  { n: '포병(광역)', c: 90, d: 34, r: 5, rate: 2.4, col: '#b08a5a', u: 8, res: 'mort' },  // 연구로 해금, 지상만
   trap:  { n: '가시 함정(길 위)', c: 45, d: 40, r: .5, rate: 1.2, col: '#b8b0a0', u: 10, melee: 1 }, // 길 위에 깔림, 길을 막지 않음, 지상만
-  aura:  { n: '지원탑(버프)', c: 70, d: 0, r: 1, rate: 1, col: '#e8c84a', u: 4, res: 'aura' },     // 공격 안 함, 이웃 강화
+  aura:  { n: '지원탑(버프)', c: 70, d: 0, r: 1, rate: 1, col: '#e8c84a', u: 8, res: 'aura' },     // 공격 안 함, 이웃 강화
 };
 
 const DESC = {
@@ -574,7 +577,7 @@ const rngCap = () => runRec ? 3 : 1.5;     // 사거리 강화 상한 (기록 �
 const discCap = () => runRec ? .3 : .5;   // 타워 비용 할인 하한 (기록 모드 -70%까지)
 function rngV(c) {
   const left = rngCap() - B.rng;
-  let v = Math.min((runRec ? 1 : .5) * Math.pow(.8, c), left); // 기록 모드는 한 번에 2배 (그래야 3칸까지 닿음)
+  let v = Math.min((runRec ? 1 : .5) * CK() * Math.pow(.8, c), left); // 기록 모드는 한 번에 2배 (그래야 3칸까지 닿음)
   if (left - v < .1) v = left;
   return v;
 }
@@ -584,30 +587,34 @@ function rngV(c) {
 const pwR = (c, floor) => runRec ? Math.max(pw(c), floor) : pw(c);
 // 버프는 모두 곱: 지금까지 쌓인 값에 (1 + x%)를 곱한다 → 카드에 적힌 %가 그대로 실제 증가 (순서와 무관)
 const pctTxt = v => v < .1 ? (v * 100).toFixed(1).replace(/\.0$/, '') : Math.round(v * 100);
+// 전술 연구 (2026-12-21 DE): 강화 카드 효과 60% → 레벨마다 +8% → Lv5 100%
+const CK = () => .6 + .08 * Math.min(5, L('tac'));
+const cardGold = () => Math.round((40 + wave * 4) * CK());
+const cardLife = () => Math.max(1, Math.round(3 * CK()));
 const POOL = [
-  { k: '공격력', lab: c => '공격력 +' + pctTxt(.2 * pwR(c, .25)) + '%', f: c => B.dmg *= 1 + .2 * pwR(c, .25) },
-  { k: '공격속도', lab: c => '공격속도 +' + pctTxt(.15 * pwR(c, 4 / 15)) + '%', f: c => B.rate *= 1 + .15 * pwR(c, 4 / 15) },
+  { k: '공격력', lab: c => '공격력 +' + pctTxt(.2 * CK() * pwR(c, .25)) + '%', f: c => B.dmg *= 1 + .2 * CK() * pwR(c, .25) },
+  { k: '공격속도', lab: c => '공격속도 +' + pctTxt(.15 * CK() * pwR(c, 4 / 15)) + '%', f: c => B.rate *= 1 + .15 * CK() * pwR(c, 4 / 15) },
   {
     k: '사거리',
     lab: c => { const v = rngV(c); return '사거리 +' + v.toFixed(v < .1 ? 2 : 1) + '칸 (강화 상한 ' + rngCap() + '칸)'; },
     f: c => B.rng = Math.min(rngCap(), B.rng + rngV(c)),
-    ok: () => rngCap() - B.rng >= .05,
+    ok: () => rngCap() - B.rng >= .05, unl: 'c_rng',
   },
-  { k: '골드', lab: () => '골드 +' + (40 + wave * 4), f: () => gold += 40 + wave * 4 },
-  { k: '생명', lab: () => '생명 +3', f: () => lives += 3 },
-  { k: '비용', lab: c => { const a = Math.min(.1 * pw(c), 1 - discCap() / B.disc); return '타워 비용 -' + pctTxt(Math.max(0, a)) + '%' + (a < .1 * pw(c) - 1e-9 ? ' (할인 한도 -' + Math.round((1 - discCap()) * 100) + '%)' : ''); }, f: c => B.disc = Math.max(discCap(), B.disc * (1 - .1 * pw(c))) },
+  { k: '골드', lab: () => '골드 +' + cardGold(), f: () => gold += cardGold() },
+  { k: '생명', lab: () => '생명 +' + cardLife(), f: () => lives += cardLife() },
+  { k: '비용', lab: c => { const a = Math.min(.1 * CK() * pw(c), 1 - discCap() / B.disc); return '타워 비용 -' + pctTxt(Math.max(0, a)) + '%' + (a < .1 * CK() * pw(c) - 1e-9 ? ' (할인 한도 -' + Math.round((1 - discCap()) * 100) + '%)' : ''); }, f: c => B.disc = Math.max(discCap(), B.disc * (1 - .1 * CK() * pw(c))) , unl: 'c_disc' },
 ];
 for (const k in TT) {
   if (!TT[k].d) continue; // 공격 안 하는 타워는 특화 강화 없음
   if (k == 'frost') { // 빙결은 공격이 목적이 아니라서 피해 대신 둔화 시간
-    POOL.push({ k: '빙결 둔화', t: k, lab: c => '빙결 타워 둔화 시간 +' + (.5 * pwR(c, 9 / 35)).toFixed(2).replace(/0$/, '') + '초', f: c => B.slT = (B.slT || 0) + .5 * pwR(c, 9 / 35) });
+    POOL.push({ k: '빙결 둔화', t: k, lab: c => '빙결 타워 둔화 시간 +' + (.5 * CK() * pwR(c, 9 / 35)).toFixed(2).replace(/0$/, '') + '초', f: c => B.slT = (B.slT || 0) + .5 * CK() * pwR(c, 9 / 35) });
     continue;
   }
   const sn = k == 'trap' ? '함정' : short(k); // 가시·기사가 헷갈려서 가시 함정은 '함정' (사용자 2026-12-15). 키(k)는 저장 호환 때문에 그대로
   POOL.push({
     k: short(k) + ' 특화', nm: sn + ' 특화', t: k,
-    lab: c => sn + ' 피해 +' + pctTxt(.35 * pwR(c, 9 / 35)) + '%',
-    f: c => B.tw[k] = (B.tw[k] || 1) * (1 + .35 * pwR(c, 9 / 35)),
+    lab: c => sn + ' 피해 +' + pctTxt(.35 * CK() * pwR(c, 9 / 35)) + '%',
+    f: c => B.tw[k] = (B.tw[k] || 1) * (1 + .35 * CK() * pwR(c, 9 / 35)),
   });
 }
 
@@ -623,27 +630,48 @@ const SPOILS = [
   { k: 'sb', n: '👑 사냥 허가', d: () => '보스에게 주는 피해 +25%', f: () => { B.bossDm = (B.bossDm || 1) + .25; } },
 ];
 
-const RELICS = [
-  { k: 'fr', n: '서리 공명', d: '둔화된 적(빙결 둔화·감전·증기·방패)이 받는 피해 +20%' },
-  { k: 'stp', n: '급소 공격', d: '정지된 적(빙결 정지·기절·묶기)이 받는 피해 +30%' },
-  { k: 'bl', n: '선혈', d: '출혈 피해 +30%, 출혈 최대 5 → 8중첩 (6~8번째는 Lv5 이상 타워·영웅만)' },
-  { k: 'ign', n: '업화', d: '화상 걸린 적이 받는 피해 +15%, Lv5 이상 불꽃의 화상 최대 3 → 5중첩' },
-  { k: 'ref', n: '완전 환불', d: '타워 판매 시 100% 환불, 웨이브 사이에 타워를 눌러 위치 옮기기' },
-  { k: 'upd', n: '정비공', d: '업그레이드 비용 -30% (기록 모드 영웅 강화 포함)' },
-  { k: 'ch', n: '과부하', d: '번개 연쇄 +2' },
-  { k: 'po', n: '맹독', d: '독 지속시간 2배, 독 걸린 적이 받는 모든 피해 +15%' },
-  { k: 'ex', n: '처형인', d: '체력 15% 이하 일반 적 즉사 (보스 제외)' },
-  { k: 'int', n: '이자', d: '웨이브 종료 시 보유 골드의 20% 추가 (최대 50+웨이브×15, 웨이브 30이면 500)' },
-  { k: 'wall', n: '철벽', d: '생명 +5, 보스가 출구에 닿으면 잃는 생명 5 → 3, 생명 10 이하일 때 모든 타워 공격속도 +20%' },
-  { k: 'aa', n: '대공포', d: '비행·유령에게 주는 피해 +50%, 유령이 항상 보임' },
-  { k: 'rg', n: '망원경', d: '모든 타워 사거리 +1칸, 3칸 이상 떨어진 적에게 피해 +25%' },
-  { k: 'cg', n: '건설 조합', d: '얻은 뒤로 타워를 지을 때마다 오르는 설치비 4%(헬 5%) → 2.5%, 얻을 때 지금까지 타워에 쓴 골드의 10% 환급 (기록 모드 5%)' },
-  { k: 'pi', n: '관통탄', d: '모든 공격이 방어력 3 무시' },
-  { k: 'bn', n: '현상금', d: '적 처치 골드 +25%' },
-  { k: 'vet', n: '숙련병', d: '새 타워가 Lv2로 설치됨 (설치비가 기본 가격만큼 더 듦). 연구소 숙련 건축이 있으면 대신 설치비 -30%' },
-  { k: 'quake', n: '지진', d: '맵의 바위를 모두 부숨(보물 획득) + 웨이브 중 15초마다 지진: 땅 위 적 1초 기절·최대 체력 5% 피해 (보스 기절 1/4·피해 1/3, 비행 제외)' },
-  { k: 'miner', n: '광부', d: '곡괭이 +3, 곡괭이 획득 확률 2배. 바위를 부순 자리는 광맥이 되어 그 위 타워 공격력 +20%. 웨이브가 끝날 때 25% 확률로 빈칸에 바위가 새로 생김' },
+const RELICS = [ // d: 지금 유물 연구 레벨 기준 설명 (아래에서 getter로 붙임)
+  { k: 'fr', n: '서리 공명', df: () => '둔화된 적(빙결 둔화·감전·증기·방패)이 받는 피해 +' + rPct(.2) + '%' },
+  { k: 'stp', n: '급소 공격', df: () => '정지된 적(빙결 정지·기절·묶기)이 받는 피해 +' + rPct(.3) + '%' },
+  { k: 'bl', n: '선혈', df: () => '출혈 피해 +' + rPct(.3) + '%, 출혈 최대 5 → ' + blCap() + '중첩 (6번째부터는 Lv5 이상 타워·영웅만)' },
+  { k: 'ign', n: '업화', df: () => '화상 걸린 적이 받는 피해 +' + rPct(.15) + '%, Lv5 이상 불꽃의 화상 최대 3 → ' + ignCap() + '중첩' },
+  { k: 'ref', n: '완전 환불', df: () => '타워 판매 시 ' + Math.round(refR() * 100) + '% 환불, 웨이브 사이에 타워를 눌러 위치 옮기기' },
+  { k: 'upd', n: '정비공', df: () => '업그레이드 비용 -' + rPct(.3) + '% (기록 모드 영웅 강화 포함)' },
+  { k: 'ch', n: '과부하', df: () => '번개 연쇄 +' + chN() },
+  { k: 'po', n: '맹독', df: () => '독 지속시간 ' + (1 + RK()).toFixed(1).replace(/\.0$/, '') + '배, 독 걸린 적이 받는 모든 피해 +' + rPct(.15) + '%' },
+  { k: 'ex', n: '처형인', df: () => '체력 ' + rPct(.15) + '% 이하 일반 적 즉사 (보스 제외)' },
+  { k: 'int', n: '이자', df: () => '웨이브 종료 시 보유 골드의 ' + rPct(.2) + '% 추가 (최대 50+웨이브×15, 웨이브 30이면 500)' },
+  { k: 'wall', n: '철벽', df: () => '생명 +' + wallL() + ', 보스가 출구에 닿으면 잃는 생명 5 → ' + wallB() + ', 생명 10 이하일 때 모든 타워 공격속도 +' + rPct(.2) + '%' },
+  { k: 'aa', n: '대공포', df: () => '비행·유령에게 주는 피해 +' + rPct(.5) + '%, 유령이 항상 보임' },
+  { k: 'rg', n: '망원경', df: () => '모든 타워 사거리 +' + rgR().toFixed(1).replace(/\.0$/, '') + '칸, 3칸 이상 떨어진 적에게 피해 +' + rPct(.25) + '%' },
+  { k: 'cg', n: '건설 조합', df: () => '얻은 뒤로 타워를 지을 때마다 오르는 설치비 4%(헬 5%) → ' + (cgR() * 100).toFixed(1).replace(/\.0$/, '') + '%, 얻을 때 지금까지 타워에 쓴 골드의 ' + rPct(.1) + '% 환급 (기록 모드 절반)' },
+  { k: 'pi', n: '관통탄', df: () => '모든 공격이 방어력 ' + piN() + ' 무시' },
+  { k: 'bn', n: '현상금', df: () => '적 처치 골드 +' + rPct(.25) + '%' },
+  { k: 'vet', n: '숙련병', df: () => '새 타워가 Lv2로 설치됨 (설치비가 기본 가격의 ' + Math.round(vetX() * 100) + '%만큼 더 듦). 연구소 숙련 건축이 있으면 대신 설치비 -30%' },
+  { k: 'quake', n: '지진', df: () => '맵의 바위를 모두 부숨(보물 획득) + 웨이브 중 ' + qT() + '초마다 지진: 땅 위 적 1초 기절·최대 체력 ' + rPct(.05) + '% 피해 (보스 기절 1/4·피해 1/3, 비행 제외)' },
+  { k: 'miner', n: '광부', df: () => '곡괭이 +' + minA() + ', 곡괭이 획득 확률 ' + (1 + RK()).toFixed(1).replace(/\.0$/, '') + '배. 바위를 부순 자리는 광맥이 되어 그 위 타워 공격력 +' + rPct(.2) + '%. 웨이브가 끝날 때 25% 확률로 빈칸에 바위가 새로 생김' },
 ];
+for (const r of RELICS) Object.defineProperty(r, 'd', { get: r.df, enumerable: true });
+// 유물 연구 (2026-12-21 DE): 유물 효과 60% → 레벨마다 +8% → Lv5 100%. 숫자로 못 나누는 효과는 단계
+const RLV = () => Math.min(5, L('relr'));
+const RK = () => .6 + .08 * RLV();
+const rPct = x => Math.round(x * RK() * 100);
+const blCap = () => 5 + Math.round(3 * RK());      // 선혈 중첩 7 → Lv3부터 8
+const ignCap = () => 3 + Math.round(2 * RK());     // 업화 화상 4 → Lv2부터 5
+const refR = () => .8 + .04 * RLV();               // 완전 환불 80% → 100%
+const chN = () => RLV() >= 3 ? 2 : 1;              // 과부하 연쇄 +1 → Lv3부터 +2
+const piN = () => RLV() >= 5 ? 3 : 2;              // 관통탄 2 → Lv5 3
+const wallL = () => Math.round(5 * RK());          // 철벽 생명 +3 → +5
+const wallB = () => RLV() >= 5 ? 3 : 4;            // 철벽 보스 통과 피해 4 → Lv5 3
+const rgR = () => RK();                            // 망원경 사거리 +0.6 → +1칸
+const cgR = () => .04 - .015 * RK();               // 건설 조합 설치비 오름 3.1% → 2.5%
+const vetX = () => 1.4 - .08 * RLV();              // 숙련병 추가 설치비 기본가의 140% → 100%
+const qT = () => 25 - 2 * RLV();                   // 지진 간격 25초 → 15초
+const minA = () => Math.round(3 * RK());           // 광부 곡괭이 +2 → +3
+// 처음부터 나오는 유물 8종, 나머지는 연구소 '보상' 탭에서 해금
+const REL_FREE = ['fr', 'ign', 'upd', 'ch', 'int', 'wall', 'rg', 'bn'];
+const REL_COST = { stp: 600, bl: 600, po: 800, pi: 800, aa: 800, cg: 1000, ex: 1500, ref: 1500, vet: 2000, quake: 2000, miner: 2000 };
+const relUnl = k => REL_FREE.includes(k) || L('r_' + k) > 0;
 
 // 진화 분기: Lv3이 되면 두 갈래 중 하나를 고른다 (t.br = 'A' 또는 'B')
 const EVO = {
@@ -781,31 +809,34 @@ const ascEss = a => 1 + .25 * a;   // 정수 보상
 
 // 연구소(영구 강화). d(l): 레벨 l일 때 효과 설명, cost(l): l → l+1 비용
 const META_UP = [
-  { k: 'gold', n: '초기 자금', d: l => '시작 골드 +' + 20 * l, max: 10, cost: l => 30 * (l + 1) },
-  { k: 'life', n: '방벽 강화', d: l => '시작 생명 +' + 2 * l, max: 5, cost: l => 40 * (l + 1) },
-  { k: 'axe', n: '광산 장비', d: l => '시작 곡괭이 +' + l, max: 3, cost: l => 35 * (l + 1) },
-  { k: 'dmg', n: '타워 연구', d: l => '모든 타워 공격력 +' + 4 * l + '%', max: 20, cost: l => 50 * (l + 1) },
-  { k: 'reroll', n: '전술 재검토', d: l => '판마다 강화 다시 뽑기 ' + l + '회', max: 2, cost: l => 80 * (l + 1) },
-  { k: 'relic', n: '유물 감정', d: l => '유물 선택지 ' + (3 + l) + '개', max: 1, cost: () => 120 },
-  { k: 'recy', n: '재활용', d: l => '판매 환급 +' + 5 * l + '%p', max: 3, cost: l => 40 * (l + 1) },
-  { k: 'tres', n: '보물 탐지', d: l => '보물 바위 확률 +' + 10 * l + '%p', max: 2, cost: l => 60 * (l + 1) },
-  { k: 'synr', n: '시너지 연구', d: l => '시너지 공격력 보너스 +' + 30 * l + '%', max: 3, cost: l => 120 * (l + 1) },
-  { k: 'essb', n: '정수 수확', d: l => '판 끝 정수 +' + 10 * l + '%', max: 5, cost: l => 100 * (l + 1) },
-  { k: 'mort', n: '✨ 포병 훈련', d: l => l ? '포병 해금됨 (웨이브 8부터)' : '새 타워: 포병 (광역 지상 포격)', max: 1, cost: () => 150 },
-  { k: 'aura', n: '✨ 지원탑 개발', d: l => l ? '지원탑 해금됨 (웨이브 4부터)' : '새 타워: 지원탑 (이웃 강화)', max: 1, cost: () => 150 },
-  { k: 'arch', n: '👤 사령관: 건축가', d: () => '타워 설치비 -15%, 판매 환급 +15%p (영웅 소환비는 -10%)', max: 1, cost: () => 100 },
-  { k: 'alch', n: '👤 사령관: 금고지기', d: () => '남은 골드 500마다 모든 타워·영웅 공격력 +5% (최대 +50%) · 웨이브가 끝나면 남은 골드 3% 이자 (최대 웨이브×10)', max: 1, cost: () => 100 },
-  { k: 'strat', n: '👤 사령관: 전략가', d: () => '강화 선택지 4개', max: 1, cost: () => 100 },
-  { k: 'minec', n: '👤 사령관: 광부장', d: () => '시작 곡괭이 +3, 모든 바위가 금광석, 부순 자리는 광맥: 그 위 타워 공격력 +15% (광부 유물과 합산)', max: 1, cost: () => 100 },
-  { k: 'eng', n: '👤 사령관: 공병', d: () => '타워 업그레이드 비용 -25% (기록 모드 영웅 강화 -10%)', max: 1, cost: () => 150 },
-  { k: 'gen', n: '👤 사령관: 장군', d: () => '모든 타워 공격속도 +15%, 시작 생명 -3', max: 1, cost: () => 150 },
-  { k: 'sage', n: '👤 사령관: 현자', d: () => '시너지 공격력 2배 + 고유 효과 강화 (도감 시너지 탭 참고)', max: 1, cost: () => 150 },
-  { k: 'hunt', n: '👤 사령관: 사냥꾼', d: () => '마왕·돌 골렘·갑옷 기사·특수 보스·짤랑이·아우룸에게 피해 +30%', max: 1, cost: () => 150 },
-  { k: 'merc', n: '👤 사령관: 상인', d: () => '시작 유물을 2개 고름', max: 1, cost: () => 150 },
+  { k: 'gold', n: '초기 자금', d: l => '시작 골드 +' + 20 * l, max: 10, cost: l => 40 * (l + 1) },
+  { k: 'life', n: '방벽 강화', d: l => '시작 생명 +' + 2 * l, max: 5, cost: l => 75 * (l + 1) },
+  { k: 'axe', n: '광산 장비', d: l => '시작 곡괭이 +' + l, max: 3, cost: l => 120 * (l + 1) },
+  { k: 'dmg', n: '타워 연구', d: l => '모든 타워 공격력 +' + 4 * l + '%', max: 20, cost: l => 53 * (l + 1) },
+  { k: 'reroll', n: '전술 재검토', d: l => '판마다 강화 다시 뽑기 ' + l + '회', max: 2, cost: l => 250 * (l + 1) },
+  { k: 'relic', n: '유물 감정', d: l => '유물 선택지 ' + (3 + l) + '개', max: 1, cost: () => 620 },
+  { k: 'recy', n: '재활용', d: l => '판매 환급 +' + 5 * l + '%p', max: 3, cost: l => 125 * (l + 1) },
+  { k: 'tres', n: '보물 탐지', d: l => '보물 바위 확률 +' + 10 * l + '%p', max: 2, cost: l => 230 * (l + 1) },
+  { k: 'synr', n: '시너지 연구', d: l => '시너지 공격력 보너스 +' + 30 * l + '%', max: 3, cost: l => 200 * (l + 1) },
+  { k: 'essb', n: '정수 수확', d: l => '판 끝 정수 +' + 10 * l + '%', max: 5, cost: l => 135 * (l + 1) },
+  // 연구소 해금 타워 (2026-12-21 DD: 지원탑·포병·독·저격수, 가격 인상)
+  { k: 'aura', sec: '🔓 타워 해금', n: '✨ 지원탑 개발', d: () => '새 타워: 지원탑 (이웃 타워 강화) · 웨이브 8부터', max: 1, cost: () => 800 },
+  { k: 'mort', n: '✨ 포병 훈련', d: () => '새 타워: 포병 (광역 지상 포격) · 웨이브 8부터', max: 1, cost: () => 1000 },
+  { k: 'pois', n: '✨ 독 연구', d: () => '새 타워: 독 (최대 체력 비례 지속 피해) · 웨이브 15부터', max: 1, cost: () => 2000 },
+  { k: 'snip', n: '✨ 저격수 훈련', d: () => '새 타워: 저격수 (먼 거리 강타) · 웨이브 20부터', max: 1, cost: () => 3000 },
+  { k: 'arch', n: '👤 사령관: 건축가', d: () => '타워 설치비 -15%, 판매 환급 +15%p (영웅 소환비는 -10%)', max: 1, cost: () => 1000 },
+  { k: 'alch', n: '👤 사령관: 금고지기', d: () => '남은 골드 500마다 모든 타워·영웅 공격력 +5% (최대 +50%) · 웨이브가 끝나면 남은 골드 3% 이자 (최대 웨이브×10)', max: 1, cost: () => 1000 },
+  { k: 'strat', n: '👤 사령관: 전략가', d: () => '강화 선택지 4개', max: 1, cost: () => 2500 },
+  { k: 'minec', n: '👤 사령관: 광부장', d: () => '시작 곡괭이 +3, 모든 바위가 금광석, 부순 자리는 광맥: 그 위 타워 공격력 +15% (광부 유물과 합산)', max: 1, cost: () => 1500 },
+  { k: 'eng', n: '👤 사령관: 공병', d: () => '타워 업그레이드 비용 -25% (기록 모드 영웅 강화 -10%)', max: 1, cost: () => 1500 },
+  { k: 'gen', n: '👤 사령관: 장군', d: () => '모든 타워 공격속도 +15%, 시작 생명 -3', max: 1, cost: () => 1500 },
+  { k: 'sage', n: '👤 사령관: 현자', d: () => '시너지 공격력 2배 + 고유 효과 강화 (도감 시너지 탭 참고)', max: 1, cost: () => 2500 },
+  { k: 'hunt', n: '👤 사령관: 사냥꾼', d: () => '마왕·돌 골렘·갑옷 기사·특수 보스·짤랑이·아우룸에게 피해 +30%', max: 1, cost: () => 1000 },
+  { k: 'merc', n: '👤 사령관: 상인', d: () => '시작 유물을 2개 고름', max: 1, cost: () => 2500 },
   // 신규 사령관 (2026-12-17)
-  { k: 'logi', n: '👤 사령관: 군수관', d: () => '지은 타워 종류 1개마다 모든 타워 공격력 +4% (최대 8종 +32%)', max: 1, cost: () => 200 },
-  { k: 'exor', n: '👤 사령관: 퇴마사', d: () => '사신·리더에게 피해 +40%, 처치 골드 3배', max: 1, cost: () => 200 },
-  { k: 'evol', n: '👤 사령관: 진화학자', d: () => '😈 헬·기록 모드 전용. 진화한 타워 Lv6까지 업그레이드 (기록 모드는 Lv15에) → 극진화: 고른 갈래가 더 강해짐 (기본 공격력은 그대로)', max: 1, cost: () => 200 },
+  { k: 'logi', n: '👤 사령관: 군수관', d: () => '지은 타워 종류 1개마다 모든 타워 공격력 +4% (최대 8종 +32%)', max: 1, cost: () => 3000 },
+  { k: 'exor', n: '👤 사령관: 퇴마사', d: () => '사신·리더에게 피해 +40%, 처치 골드 3배', max: 1, cost: () => 2000 },
+  { k: 'evol', n: '👤 사령관: 진화학자', d: () => '😈 헬·기록 모드 전용. 진화한 타워 Lv6까지 업그레이드 (기록 모드는 Lv15에) → 극진화: 고른 갈래가 더 강해짐 (기본 공격력은 그대로)', max: 1, cost: () => 5000 },
 ];
 // 타워 전문화: 타워마다 공격력 +5%/Lv (포병·지원탑은 연구 후). 연구소 '타워' 탭
 // 타워 전문화: 타워 역할에 맞는 특성을 강화 (Lv10까지)
@@ -823,21 +854,29 @@ const SPEC = {
 };
 const spL = k => L('sp_' + k);
 for (const k in SPEC)
-  META_UP.push({ k: 'sp_' + k, tab: 'tw', tw: k, n: SPEC[k].n, d: SPEC[k].d, max: 10, cost: l => 60 * (l + 1) });
+  META_UP.push({ k: 'sp_' + k, tab: 'tw', tw: k, sec: k == 'arrow' ? '🎯 타워 전문화' : null, n: SPEC[k].n, d: SPEC[k].d, max: 10, cost: l => 150 * (l + 1) });
 // 고급 연구: 비싸지만 판의 흐름이 바뀌는 것들
 META_UP.push(
-  { k: 'relic2', tab: 'adv', n: '🌟 유물 감정 II', d: () => '유물 선택지 +1 (유물 감정과 합산)', max: 1, cost: () => 1500 },
-  { k: 'pick4', tab: 'adv', n: '🌟 전술 교본', d: () => '강화 선택지 +1', max: 1, cost: () => 2500 },
-  { k: 'rageInh', tab: 'adv', n: '🌟 광폭화 억제제', d: l => '기록 모드 광폭화한 적의 이동 속도 +' + (50 - 10 * l) + '% (기본 +50%, 레벨마다 -10%p)', max: 3, cost: l => 1500 + 1000 * l },
-  { k: 'vet2', tab: 'adv', n: '🌟 숙련 건축', d: () => '모든 타워를 Lv2로 설치 (추가 비용 없음). 숙련병 유물을 얻으면 설치비 -30%', max: 1, cost: () => 3000 },
+  { k: 'relic2', tab: 'adv', n: '🌟 유물 감정 II', d: () => '유물 선택지 +1 (유물 감정과 합산)', max: 1, cost: () => 5000 },
+  { k: 'pick4', tab: 'adv', n: '🌟 전술 교본', d: () => '강화 선택지 +1', max: 1, cost: () => 8000 },
+  { k: 'rageInh', tab: 'adv', n: '🌟 광폭화 억제제', d: l => '기록 모드 광폭화한 적의 이동 속도 +' + (50 - 10 * l) + '% (기본 +50%, 레벨마다 -10%p)', max: 3, cost: l => 3000 + 2000 * l },
+  { k: 'vet2', tab: 'adv', n: '🌟 숙련 건축', d: () => '모든 타워를 Lv2로 설치 (추가 비용 없음). 숙련병 유물을 얻으면 설치비 -30%', max: 1, cost: () => 10000 },
   // 2026-12-17 추가 (불사조 삭제): 해금 조건이 있는 고급 연구. lock()이 문자열이면 잠김 (진행도 표시)
-  { k: 'vice', tab: 'adv', n: '🌟 부사령관', d: () => '판 시작 때 사령관을 한 명 더 고름 (효과 절반 · 전략가·상인·광부장·진화학자·연금술사 제외)', max: 1, cost: () => 5000,
+  { k: 'vice', tab: 'adv', n: '🌟 부사령관', d: () => '판 시작 때 사령관을 한 명 더 고름 (효과 절반 · 전략가·상인·광부장·진화학자·연금술사 제외)', max: 1, cost: () => 10000,
     lock: () => { const ks = CMD_LAB.filter(k => !L(k)); return ks.length ? '사령관 9종 구매 (' + (CMD_LAB.length - ks.length) + '/' + CMD_LAB.length + ')' : null; } },
-  { k: 'seal', tab: 'adv', n: '🌟 봉인술', d: () => '사신 기술 효과 -30% (포효·비구름·불사 부활·수호)', max: 1, cost: () => 2000,
+  { k: 'seal', tab: 'adv', n: '🌟 봉인술', d: () => '사신 기술 효과 -30% (포효·비구름·불사 부활·수호)', max: 1, cost: () => 6000,
     lock: () => { const sk = meta.sk || {}; return SIN_K.every(k => (sk[k] || 0) >= 5) ? null : '사신 각 5마리 처치 ' + SIN_K.map(k => SIN_INFO[k].ic + Math.min(5, sk[k] || 0)).join(' ') + ' /5'; } },
-  { k: 'resad', tab: 'adv', n: '🌟 속성 적응', d: () => '저항하는 적에게 주는 피해 50% → 65% (리더 오라 포함)', max: 1, cost: () => 2500, lock: () => specLock() },
-  { k: 'early', tab: 'adv', n: '🌟 조기 진화', d: () => '타워 진화가 Lv3 → Lv2에서 열림 (튜토리얼 제외)', max: 1, cost: () => 2000, lock: () => specLock() },
+  { k: 'resad', tab: 'adv', n: '🌟 속성 적응', d: () => '저항하는 적에게 주는 피해 50% → 65% (리더 오라 포함)', max: 1, cost: () => 8000, lock: () => specLock() },
+  { k: 'early', tab: 'adv', n: '🌟 조기 진화', d: () => '타워 진화가 Lv3 → Lv2에서 열림 (튜토리얼 제외)', max: 1, cost: () => 6000, lock: () => specLock() },
 );
+// 보상 탭 (2026-12-21 DE): 웨이브 강화 카드·유물 해금과 성능 연구
+META_UP.push(
+  { k: 'tac', tab: 'rw', sec: '🃏 웨이브 강화 카드', n: '📜 전술 연구', d: l => '강화 카드 효과 ' + (60 + 8 * l) + '%' + (l >= 5 ? ' (최대)' : ''), max: 5, cost: l => 200 * (l + 1) },
+  { k: 'c_rng', tab: 'rw', n: '🔭 사거리 카드', d: () => '웨이브 강화 카드에 사거리 추가', max: 1, cost: () => 800 },
+  { k: 'c_disc', tab: 'rw', n: '🏷 비용 할인 카드', d: () => '웨이브 강화 카드에 타워 비용 할인 추가', max: 1, cost: () => 1200 },
+  { k: 'relr', tab: 'rw', sec: '💎 유물', n: '🔬 유물 연구', d: l => '유물 효과 ' + (60 + 8 * l) + '%' + (l >= 5 ? ' (최대)' : ''), max: 5, cost: l => 300 * (l + 1) },
+);
+for (const r of RELICS) if (REL_COST[r.k]) META_UP.push({ k: 'r_' + r.k, tab: 'rw', rel: r.k, n: r.n, d: () => r.d, max: 1, cost: () => REL_COST[r.k] });
 // 타워 전문화 10종 모두 Lv10이면 열림
 function specLock() { const ks = Object.keys(SPEC), n = ks.filter(k => spL(k) >= 10).length; return n >= ks.length ? null : '타워 전문화 모두 Lv10 (' + n + '/' + ks.length + ')'; }
 let logiN = 0;
@@ -853,7 +892,7 @@ const heroLvMul = lv => lv <= 5 ? 1 + 1.5 * (lv - 1) : 7 + (lv - 5);            
 for (const hk in HERO_N)
   META_UP.push({ k: 'h_' + hk, tab: 'hero', hk, n: HERO_N[hk], max: 9, cost: heroLabCost,
     d: l => 'Lv' + (l + 1) + ': 공격력 ' + heroLvMul(l + 1) + '배' + (l + 1 >= 10 ? ' · 각성(지휘 명령)' : l + 1 >= 5 ? ' · Lv5 기술' : '') });
-for (const u of META_UP) if (!u.tab) u.tab = ['mort', 'aura'].includes(u.k) ? 'tw' : u.n.startsWith('👤') ? 'cmd' : 'base';
+for (const u of META_UP) if (!u.tab) u.tab = ['mort', 'aura', 'pois', 'snip'].includes(u.k) ? 'tw' : u.n.startsWith('👤') ? 'cmd' : 'base';
 
 // 사령관: 판 시작 때 하나 고른다 (연구로 해금). 없음 = 기본
 const CMD_LAB = ['arch', 'alch', 'strat', 'minec', 'eng', 'gen', 'sage', 'hunt', 'merc']; // 부사령관 해금 조건 (2026-12-17 기준 9종. 신규 3종은 조건에 넣지 않음)
@@ -863,7 +902,7 @@ const CMD_NO2 = ['strat', 'merc', 'minec', 'evol', 'fuse']; // 부사령관으�
 
 let rel = {}, mine = false, axes = 0, rerolls = 0, runLive = false, runAsc = 0, runCmd = null, runCmd2 = null, runNoCmd = false, runHard = false, runRec = false; // runNoCmd: 사령관 '없음 (도전)'을 고름 // runRec: 기록 모드(끝없는 웨이브)
 
-const META0 = () => ({ ess: 0, up: {}, best: 0, clears: 0, runs: 0, asc: 0, ascMax: 0, tut: 0,
+const META0 = () => ({ v104: 1, ess: 0, up: {}, best: 0, clears: 0, runs: 0, asc: 0, ascMax: 0, tut: 0,
                        hard: false, bestH: 0, clearsH: 0, ascH: 0, ascMaxH: 0, ach: {}, kills: 0, opt: { dmg: 'all', shake: true } }); // H = 헬모드 기록
 // 현재 모드의 기록 키 (헬모드면 뒤에 H)
 const MK = (k, hard) => (hard === undefined ? runHard : hard) ? k + 'H' : k;
@@ -901,7 +940,14 @@ const Store = {
   adopt(o) {
     if (o && o.v == 1 && o.meta) {
       const hadTut = o.meta.tut !== undefined;
+      const pre104 = !o.meta.v104 && (o.meta.runs || 0) > 0; // 2026-12-21 연구 개편 전 저장
       meta = Object.assign(META0(), o.meta);
+      if (pre104) { // 기존 저장은 그대로 (사용자 A안): 새로 잠긴 독·저격수·카드·유물은 해금 상태, 전술·유물 연구는 만렙
+        const u = meta.up = meta.up || {};
+        for (const k of ['pois', 'snip', 'c_rng', 'c_disc', ...Object.keys(REL_COST).map(k => 'r_' + k)]) u[k] = Math.max(u[k] || 0, 1);
+        u.tac = 5; u.relr = 5;
+      }
+      meta.v104 = 1;
       if (!hadTut && meta.runs > 0) meta.tut = 99; // 이미 플레이해 본 사람은 튜토리얼 건너뜀
       if (!meta.autoW && (meta.recU || meta.spd5)) meta.autoW = 1;
       if (meta.hist && meta.hist.some(h => h.wave < 0)) meta.hist = meta.hist.filter(h => !(h.wave < 0) || h.fav); // 웨이브 1 전 다시하기로 남은 '웨이브 -1' 기록 정리 (2026-12-21)
@@ -992,18 +1038,18 @@ function tc(k) {
   // 건설 조합: 얻은 시점(B.cgN)까지 지은 타워는 4%, 그 뒤로 짓는 타워부터 2.5% (소급하지 않음)
   const n = towers.length, n0 = rel.cg ? Math.min(n, B.cgN != null ? B.cgN : 0) : n;
   const same = runHard ? Math.pow(1.02, towers.filter(t => t.k == k).length) : 1; // 헬: 같은 종류가 많을수록 그 종류만 더 비쌈 (1개당 +2%, 사용자 2026-12-16)
-  return Math.round(same * base * Math.pow(runHard ? 1.05 : 1.04, n0) * Math.pow(1.025, n - n0) * (1 - .15 * cm('arch')) * (vetDisc() ? .7 : 1)) + (rel.vet && !vetDisc() ? Math.round(base) : 0);
+  return Math.round(same * base * Math.pow(runHard ? 1.05 : 1.04, n0) * Math.pow(1 + cgR(), n - n0) * (1 - .15 * cm('arch')) * (vetDisc() ? .7 : 1)) + (rel.vet && !vetDisc() ? Math.round(base * vetX()) : 0);
 }
 
 // 사령관 효과 세기: 주 사령관 1, 부사령관(고급 연구) 0.5, 아니면 0 (2026-12-17)
 const ultra = t => runCmd == 'evol' && !!t.br && t.lv >= (runRec ? 15 : 6); // 극진화 (진화학자)
 const cm = k => runCmd == k ? 1 : runCmd2 == k ? .5 : 0;
 const SAGE = () => runCmd == 'sage'; // 현자 고유 효과 강화는 주 사령관일 때만 (부사령관 현자는 시너지 ×1.5만)
-const wallSp = () => rel.wall && lives <= 10 ? 1.2 : 1;                                       // 철벽: 생명 10 이하일 때 공속 +20%
+const wallSp = () => rel.wall && lives <= 10 ? 1 + .2 * RK() : 1;                                       // 철벽: 생명 10 이하일 때 공속 +20%
 const alchMul = () => cm('alch') ? 1 + cm('alch') * Math.min(.5, .05 * Math.floor(gold / 500)) : 1;  // 금고지기(키 alch): 남은 골드 500당 +5% (최대 +50%, 5,000에서 상한) — 2026-12-17 상향 (예전 1,000당·최대 40%)
 // 근접(기사·함정)은 사거리 강화·망원경·안개 영향 없음. reachOf: 칸 중심에서 몇 칸까지 (정사각형)
 function reachOf(t) { return t.k == 'knight' ? (br(t, 'A') ? (ultra(t) ? 2 : 1.5) : 1) : t.k == 'trap' ? (t.lv >= 5 ? 1 : 0) : 0; }
-function rngOf(k) { if (TT[k].melee) return TT[k].r; return Math.max(1, TT[k].r + B.rng + (k == 'snip' ? .2 * spL('snip') : 0) + (rel.rg ? 1 : 0) - (running && wmod == 'fog' ? 1 : 0)); }
+function rngOf(k) { if (TT[k].melee) return TT[k].r; return Math.max(1, TT[k].r + B.rng + (k == 'snip' ? .2 * spL('snip') : 0) + (rel.rg ? rgR() : 0) - (running && wmod == 'fog' ? 1 : 0)); }
 
 function shuf(a) {
   for (let i = a.length - 1; i > 0; i--) {
@@ -1019,7 +1065,7 @@ function unlocked(k) { return researched(k) && wave >= (TT[k].u || 1) - 1; }
 function twMul(k) { return (B.tw && B.tw[k]) || 1; } // 옛 저장에 새 타워 키가 없어도 안전
 // 판매 환급 비율: 헬모드 0, 완전 환불 100%, 기본 70% + 재활용 + 건축가
 // 연금술사: 판매 환급 +10%p (헬에서도 0% → 10%)
-function refundRate() { const al = runCmd == 'fuse' ? .1 : 0; return rel.ref ? 1 : runHard ? al : Math.min(1, .7 + .05 * L('recy') + .15 * cm('arch') + al); }
+function refundRate() { const al = runCmd == 'fuse' ? .1 : 0; return rel.ref ? refR() : runHard ? al : Math.min(1, .7 + .05 * L('recy') + .15 * cm('arch') + al); }
 // 전장 아래쪽에 잠깐 뜨는 알림 (4초 뒤 사라짐)
 let sayT = null;
 function say(m) {
@@ -1120,7 +1166,7 @@ const UP_W = lv => lv >= 4 ? 1.6 : lv == 3 ? 1.3 : 1;
 function uc(t) {
   if (t.hero) return heroPlusCost(t.plus || 0); // 영웅(기록 모드 골드 강화): 공병 -10%, 정비공 -30%
   return Math.round((TT[t.k].c + (t.fe ? TT[t.fe].c : 0)) * t.lv * 2 * UP_W(t.lv) * // 조합 타워는 두 재료 기본가 합 기준
-     B.disc * (rel.upd ? .7 : 1) * (1 - .25 * cm('eng')));
+     B.disc * (rel.upd ? 1 - .3 * RK() : 1) * (1 - .25 * cm('eng')));
 }
 function upgrade(t) {
   if (!t.hero && !tutAllow('up', t.x, t.y)) return false;
@@ -1212,18 +1258,18 @@ function spoilOffer(titleText, done) {
   })), done);
 }
 function relicOffer(titleText, done) {
-  const picksR = shuf(RELICS.filter(r => !rel[r.k] && !(runHard && r.k == 'ref' && runCmd != 'fuse'))).slice(0, 3 + L('relic') + L('relic2')); // 헬모드엔 완전 환불 없음
+  const picksR = shuf(RELICS.filter(r => !rel[r.k] && relUnl(r.k) && !(runHard && r.k == 'ref' && runCmd != 'fuse'))).slice(0, 3 + L('relic') + L('relic2')); // 헬모드엔 완전 환불 없음
   if (!picksR.length) { spoilOffer('🎁 유물을 모두 모았어요! 전리품을 고르세요', done); return; } // 유물을 다 모으면 전리품
   offer(titleText, picksR.map(r => ({
     lab: r.n + ' — ' + r.d, html: cardHtml(r.n, r.d), img: iconUrl('relic', r.k), cls: 'opt pick card',
     f: () => {
       rel[r.k] = 1;
       if (r.k == 'ref' && runCmd == 'fuse') hiddenClass();
-      if (r.k == 'wall') lives += 5;
+      if (r.k == 'wall') lives += wallL();
       let m = '유물 획득: ' + r.n;
       if (r.k == 'cg') { // 건설 조합: 지금까지 지은 타워 수를 기록 + 타워에 쓴 돈(설치+업그레이드)의 10% 환급 (기록 모드 5%)
         B.cgN = towers.length;
-        const back = Math.round(towers.reduce((a, t) => a + (t.paid || 0), 0) * (runRec ? .05 : .1));
+        const back = Math.round(towers.reduce((a, t) => a + (t.paid || 0), 0) * (runRec ? .05 : .1) * RK());
         if (back > 0) { gold += back; m += ' (환급 ' + back + 'G)'; }
       }
       if (r.k == 'quake') {
@@ -1232,7 +1278,7 @@ function relicOffer(titleText, done) {
         dist = calc();
         if (gg) m += ' (보물 ' + gg + 'G)';
       }
-      if (r.k == 'miner') axes += 3;
+      if (r.k == 'miner') axes += minA();
       say(m);
     },
   })), done);
@@ -1409,6 +1455,7 @@ function ui() {
     hero && selT === hero, over, () => hero ? (selT === hero ? (selT = null, ui()) : selectT(hero)) : summonHero(), // 누르면 영웅 선택, 다시 누르면 선택 취소 (정보는 꾹 누르기)
     'hero' + (hero ? '' : heroPlace ? ' wait' : heroK ? ' can' : gold >= heroCost() ? ' can' : ' off'), 'Q', '영웅 (Q)');
   hb.style.borderLeftColor = HH ? HH.col : gold >= heroCost() ? '#ffd23f' : '';
+  if (!hero) { hb._hero = 1; const ohc = hb.onclick; hb.onclick = () => { if (Date.now() - (tw._skip || 0) < 400) return; ohc(); }; } // 영웅 버튼에서 끌어오기 (2026-12-21 DC)
   shopHB = hero || heroK ? null : hb; shopG = Math.floor(gold);
   mk(ct, '판매<small>' + Math.round(refundRate() * 100) + '% 환불</small>', sell, false, () => { sell = !sell; if (sell) mine = false; ui(); }, null, 'sell', '판매 모드 (S): 켜고 타워를 누르면 팔아요');
   const axB = mk(ct, '⛏ 곡괭이<small>' + axes + '개</small>', mine, !axes && !mine, () => {
@@ -1502,12 +1549,24 @@ let shopDrag = null;
 if (typeof window != 'undefined' && window.addEventListener && $('towers') && $('towers').addEventListener) {
   $('towers').addEventListener('pointerdown', ev => {
     const b = ev.target && ev.target.closest && ev.target.closest('button');
-    if (!b || !b._tw || b.disabled || over || choosing || endPend) return;
+    if (!b || b.disabled || over || choosing || endPend) return;
+    if (b._hero) { if (!hero && (heroK || gold >= heroCost())) shopDrag = { hero: 1, x0: ev.clientX, y0: ev.clientY, on: false }; return; } // 영웅: 끌어 놓으면 자리만 고름 (한 번 더 누르면 소환)
+    if (!b._tw) return;
     shopDrag = { k: b._tw, x0: ev.clientX, y0: ev.clientY, on: false };
   });
   const inCv = ev => { const r = cv.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX < r.right && ev.clientY >= r.top && ev.clientY < r.bottom; };
   window.addEventListener('pointermove', ev => {
     if (!shopDrag) return;
+    if (shopDrag.hero) { // 영웅 끌기: 자리 고르기 모드로 들어가 미리보기가 손가락을 따라옴
+      if (!shopDrag.on && Math.hypot(ev.clientX - shopDrag.x0, ev.clientY - shopDrag.y0) > 12) {
+        if (!tutAllow('hero')) { shopDrag = null; return; }
+        shopDrag.on = true; heroPlace = true; heroSpot = null; sel = null; sell = false; mine = false;
+        if (selT) { selT = null; $('info').textContent = ''; }
+        ui(); sfx('pick');
+      }
+      if (shopDrag.on) hover = inCv(ev) ? pos(ev) : null;
+      return;
+    }
     if (!shopDrag.on && Math.hypot(ev.clientX - shopDrag.x0, ev.clientY - shopDrag.y0) > 12) { // 12px 넘게 끌면 그 타워를 들고 옴
       shopDrag.on = true; sel = shopDrag.k; sell = false; mine = false;
       if (selT) { selT = null; $('info').textContent = ''; }
@@ -1521,6 +1580,14 @@ if (typeof window != 'undefined' && window.addEventListener && $('towers') && $(
     const d = shopDrag; shopDrag = null;
     if (!d.on) return;                        // 그냥 누름: 버튼이 처리
     $('towers')._skip = Date.now();           // 끌다 버튼 위에서 놓아도 고르기 해제가 되지 않게
+    if (d.hero) { // 필드 안 놓을 수 있는 자리 = 그 자리 고름 (소환은 네모 안을 한 번 더), 못 놓는 자리·필드 밖 = 취소
+      hover = null;
+      const [x, y] = inCv(ev) ? pos(ev) : [-1, -1];
+      const err = x < 0 || y < 0 || x >= C || y >= R ? '영웅 소환 취소' : heroSpotErr(x, y);
+      if (err) { heroPlace = false; heroSpot = null; say(err == '영웅 소환 취소' ? err : err + ' · 소환 취소'); }
+      else { heroSpot = [Math.min(x, C - 2), Math.min(y, R - 2)]; say('👑 이 자리에 소환할까요? 네모 안을 한 번 더 누르면 소환' + (heroK ? '' : ' (' + fmtN(heroCost()) + 'G)')); }
+      ui(); return;
+    }
     if (pc && pc.shop) { // 필드 위에서 놓음 (터치는 캔버스가 pointerup을 못 받아 여기서 설치)
       const [x, y] = pos(ev); pc = null; hover = null;
       if (x >= 0 && y >= 0 && x < C && y < R && !over && !choosing) place(x, y);
@@ -1611,7 +1678,7 @@ function infoBody(t) {
     (t.br ? iline('🔀', EVO[t.k][t.br].n + ': ' + EVO[t.k][t.br].d) + (runCmd == 'evol' && ULTRA[t.k] ? iline('🌟', (ultra(t) ? '극진화: ' : 'Lv' + (runRec ? 15 : 6) + '에 극진화: ') + ULTRA[t.k][t.br], ultra(t) ? 'on' : 'off') : '') : t.lv < EVO_LV() && EVO[t.k] && !t.fe ? iline('🔀', 'Lv' + EVO_LV() + '에 진화: ' + EVO[t.k].A.n + ' / ' + EVO[t.k].B.n, 'off') : '') +
     ((t.k == 'knight' && t.lv >= 5) || (t.k == 'trap' && t.br == 'A') ? iline('🩸', BLEED_D) : '') +
     (t.synN && t.synN.length ? t.synN.map(n => iline('🔗', n)).join('') : '') +
-    ((rel.miner || runCmd == 'minec') && veinAt(t.x, t.y) ? iline('⛏', '광맥 위: 공격력 +' + ((rel.miner ? 20 : 0) + (runCmd == 'minec' ? 15 : 0)) + '%') : '') + (t.seal > 0 ? iline('⛓', '봉인됨: ' + t.seal.toFixed(1) + '초 동안 공격 못 함', 'warn') : '') +
+    ((rel.miner || runCmd == 'minec') && veinAt(t.x, t.y) ? iline('⛏', '광맥 위: 공격력 +' + ((rel.miner ? rPct(.2) : 0) + (runCmd == 'minec' ? 15 : 0)) + '%') : '') + (t.seal > 0 ? iline('⛓', '봉인됨: ' + t.seal.toFixed(1) + '초 동안 공격 못 함', 'warn') : '') +
     dmgBox(t);
 }
 // 고른 타워 간단 정보: 정보 팝업 첫 두 줄(이름·레벨, 능력치 칩) + 안내
@@ -1832,16 +1899,16 @@ function endWave() {
   nmod = rollMod(wave + 1);
   gold += 15 + wave * 2;
   let axeMsg = '';
-  if (rocks.length && Math.random() < (rel.miner ? .4 : .2)) { axes++; axeMsg = '곡괭이 획득! '; } // 남은 바위가 없으면 안 나옴
-  if (rel.int) gold += Math.min(50 + wave * 15, Math.floor(gold * .2)); // 이자: 20%, 상한 50+웨이브×15
+  if (rocks.length && Math.random() < (rel.miner ? .2 * (1 + RK()) : .2)) { axes++; axeMsg = '곡괭이 획득! '; } // 남은 바위가 없으면 안 나옴
+  if (rel.int) gold += Math.min(50 + wave * 15, Math.floor(gold * .2 * RK())); // 이자: 20%(유물 연구 배율), 상한 50+웨이브×15
   if (cm('alch')) { const it = Math.floor(cm('alch') * Math.min(wave * 10, Math.floor(gold * .03))); if (it > 0) { gold += it; axeMsg += '💰 금고 이자 +' + it + 'G · '; } } // 금고지기 이자 3% (최대 웨이브×10, 2026-12-17)
   if (rel.miner && Math.random() < .25) minerRock(); // 광부: 빈칸에 바위가 가끔 새로 생김
   if (wave >= (runTut ? TUT_END : 30) && !runRec) { finishRun(true); return; } // 기록 모드는 끝없이 계속, 튜토리얼 판은 15
   sfx('clear');
 
   const buff = () => {
-    const nu = Object.values(TT).filter(t => t.u == wave + 1).map(t => t.n);
-    const cands = shuf(POOL.filter(p => (!p.t || unlocked(p.t)) && (!p.ok || p.ok()) && !(runHard && !runRec && p.t && (picks[p.k] || 0) >= SPEC_MAX_H))).slice(0, (runCmd == 'strat' ? 4 : 3) + L('pick4')).map(p => {
+    const nu = Object.keys(TT).filter(k => TT[k].u == wave + 1 && researched(k)).map(k => TT[k].n); // 연구 안 한 타워는 알리지 않음
+    const cands = shuf(POOL.filter(p => (!p.t || unlocked(p.t)) && (!p.unl || L(p.unl)) && (!p.ok || p.ok()) && !(runHard && !runRec && p.t && (picks[p.k] || 0) >= SPEC_MAX_H))).slice(0, (runCmd == 'strat' ? 4 : 3) + L('pick4')).map(p => {
       const c = picks[p.k] || 0;
       const ic = p.t && typeof towerIcon == 'function' ? (towerIcon(p.t).match(/src="([^"]+)"/) || [])[1] : null; // 타워 특화: 카드에 타워 그림 (사용자 2026-12-15)
       return { lab: p.lab(c), img: ic || undefined, f: () => { p.f(c); picks[p.k] = c + 1; say(axeMsg + '다음 웨이브를 준비하세요'); tut('waveEnd'); tutDo('pick'); autoWave(); } };
@@ -2231,17 +2298,24 @@ function guide(tab, back) {
   for (const k in GT) { const b = $('g_' + k); if (b) b.onclick = () => { $('ov').style.display = 'none'; choosing = false; guide(k, back); }; }
 }
 
-const LAB_IC = { gold: '💰', life: '🧱', axe: '⛏', dmg: '⚔', reroll: '🎲', relic: '💎', recy: '♻️', tres: '🗝', synr: '🔗', essb: '✦', relic2: '💎', pick4: '🃏', vet2: '🎖', vice: '🎖', seal: '⛓', resad: '🧪', early: '🧬' };
+const LAB_IC = { tac: '📜', c_rng: '🔭', c_disc: '🏷', relr: '🔬', gold: '💰', life: '🧱', axe: '⛏', dmg: '⚔', reroll: '🎲', relic: '💎', recy: '♻️', tres: '🗝', synr: '🔗', essb: '✦', relic2: '💎', pick4: '🃏', vet2: '🎖', vice: '🎖', seal: '⛓', resad: '🧪', early: '🧬' };
+// 연구 칸 그림: 영웅·타워(전문화·해금)·사령관·유물은 그 그림, 나머지는 기호
+function labIc(u) {
+  const tw = u.tw || (TT[u.k] && TT[u.k].res == u.k ? u.k : null);
+  return u.hk ? heroIcon(u.hk, 'lic') : tw ? twIcon(tw, 1, null).replace('class="tic"', 'class="lic"') : CMDS[u.k] ? iconImg('cmd', u.k, 'lic') : u.rel ? iconImg('relic', u.rel, 'lic') : '<span class="lic e">' + (LAB_IC[u.k] || '🔬') + '</span>';
+}
 function lab(tab) {
   tab = tab || 'base';
-  const TABS = { base: '기본', tw: '타워', cmd: '사령관', hero: '👑 영웅', adv: '🌟 고급' };
-  const items = META_UP.filter(u => u.tab == tab && (!u.tw || !TT[u.tw].res || L(u.tw))).map(u => { // 연구로 여는 타워(포병·지원탑)만 연구 후
+  const TABS = { base: '기본', tw: '타워', rw: '🎁 보상', cmd: '사령관', hero: '👑 영웅', adv: '🌟 고급' };
+  const items = [];
+  META_UP.filter(u => u.tab == tab && (!u.tw || !TT[u.tw].res || L(u.tw))).forEach(u => {
+    if (u.sec) items.push({ lab: u.sec, html: '<b>' + u.sec + '</b>', cls: 'lsec', dis: true }); // 탭 안 구역 제목 (2026-12-21) // 연구로 여는 타워(포병·지원탑)만 연구 후
     const l = L(u.k), mx = l >= u.max, c = mx ? 0 : u.cost(l), lk = !mx && u.lock ? u.lock() : null; // lk: 해금 조건 (진행도)
     const nm = u.tw ? short(u.tw) + ' 전문화 · ' + u.n : u.hk ? '영웅 ' + u.n : u.n;
     // 모든 칸 같은 크기: 아이콘 / 이름 + 레벨 막대 + 효과 한 줄 / 비용
-    const ic = u.hk ? heroIcon(u.hk, 'lic') : u.tw ? twIcon(u.tw, 1, null).replace('class="tic"', 'class="lic"') : CMDS[u.k] ? iconImg('cmd', u.k, 'lic') : '<span class="lic e">' + (LAB_IC[u.k] || '🔬') + '</span>';
-    const nm2 = nm.replace(/^👤 사령관: /, '').replace(/^✨ /, '');
-    return {
+    const ic = labIc(u);
+    const nm2 = nm.replace(/^👤 사령관: /, '').replace(/^(✨|📜|🔭|🏷|🔬) /, '');
+    items.push({
       lab: nm + (u.hk ? ' Lv' + (l + 1) + '/10' : ' Lv' + l + '/' + u.max) + ' — ' + (mx ? u.d(l) + ' (최대)' : lk ? '🔒 ' + lk : u.d(l + 1) + ' · ✦' + c),
       html: ic + '<span class="lm"><b>' + nm2 + '</b><i class="lbar"><i style="width:' + Math.round(l / u.max * 100) + '%"></i></i><small class="lv">' + (u.hk ? 'Lv' + (l + 1) + '/10' : l + '/' + u.max) + '</small>' +
         '<small class="ld">' + (mx ? u.d(l) : lk ? '🔒 ' + lk : (l ? '다음: ' : '') + u.d(l + 1)) + '</small></span>' +
@@ -2250,7 +2324,7 @@ function lab(tab) {
       dis: mx || !!lk || meta.ess < c,
       f: () => { meta.ess -= c; meta.up[u.k] = l + 1; Store.write(); achCheck('lab'); lab(tab); },
       hold: () => { $('ov').style.display = 'none'; choosing = false; labMap(u, tab); },
-    };
+    });
   });
   items.push({ lab: '← 돌아가기', f: title });
   const done = META_UP.filter(u => L(u.k) >= u.max).length; // 연구소 완료 수 (영웅 포함)
@@ -2264,7 +2338,7 @@ function labMap(u, tab) {
   const cm = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); // 로드맵은 줄이지 않은 정확한 숫자 (1,000 · 48,600)
   const l = L(u.k), H = u.hk ? HEROES[u.hk] : null;
   const nm = u.tw ? short(u.tw) + ' 전문화 · ' + u.n : u.hk ? '영웅 ' + u.n : u.n.replace(/^👤 사령관: /, '사령관: ').replace(/^✨ /, '').replace(/^🌟 /, '');
-  const ic = u.hk ? heroIcon(u.hk, 'lic') : u.tw ? twIcon(u.tw, 1, null).replace('class="tic"', 'class="lic"') : CMDS[u.k] ? iconImg('cmd', u.k, 'lic') : '<span class="lic e">' + (LAB_IC[u.k] || '🔬') + '</span>';
+  const ic = labIc(u);
   let acc = 0, left = 0, rows = '';
   if (u.hk) rows += '<tr class="ldn"><td>Lv1</td><td>공격력 1배 (기본)</td><td>-</td><td>-</td></tr>';
   for (let i = 0; i < u.max; i++) {
@@ -2331,13 +2405,13 @@ const isSlowed = e => e.slow > 0 || e.shock > 0 || e.stm > 0 || e.shd > 0;
 const isStopped = e => e.frz > 0 || e.stn > 0 || e.root > 0;
 const isBurning = e => e.burn > 0 || !!(e.bst && e.bst.length);
 // 상태이상 전용 유물 배율: 서리 공명(둔화 +20%), 급소 공격(정지 +30%), 업화(화상 +15%). 맹독·신경독은 각 자리에서
-const statusMul = e => (rel.fr && isSlowed(e) ? 1.2 : 1) * (rel.stp && isStopped(e) ? 1.3 : 1) * (rel.ign && isBurning(e) ? 1.15 : 1);
+const statusMul = e => (rel.fr && isSlowed(e) ? 1 + .2 * RK() : 1) * (rel.stp && isStopped(e) ? 1 + .3 * RK() : 1) * (rel.ign && isBurning(e) ? 1 + .15 * RK() : 1); // 유물 연구 배율 (2026-12-21)
 // 화상 중첩: Lv5 이상 불꽃만, 타워마다 한 칸씩 (최대 3, 업화 5). 넘치면 가장 짧게 남은 것을 새것으로
 function addBurnStack(e, t, bd, dur) {
   e.bst = e.bst || [];
   const s = e.bst.find(o => o.t === t);
   if (s) { s.bd = Math.max(s.bd, bd); s.left = Math.max(s.left, dur); return; }
-  if (e.bst.length >= (rel.ign ? 5 : 3)) { e.bst.sort((a, b) => a.left - b.left); e.bst.shift(); }
+  if (e.bst.length >= (rel.ign ? ignCap() : 3)) { e.bst.sort((a, b) => a.left - b.left); e.bst.shift(); }
   e.bst.push({ t, bd, left: dur });
 }
 // 빙결 정지: 이미 얼어 있는 적이 다시 얼면 '파쇄' (최대 체력 2%, 보스 0.5%, 방어 무시). 광폭화한 적은 안 얼음
@@ -2351,9 +2425,9 @@ function freezeHit(e, t, dur) {
 // 중첩마다 4초 동안 초당 그 한 방(방어력 적용 전) 피해의 15%, 방어력 무시. 피해 기록은 중첩을 만든 쪽으로
 function addBleed(e, src, hit) {
   e.bld = e.bld || [];
-  const lv = src ? src.lv || 1 : 1, cap = rel.bl && lv >= 5 ? 8 : 5; // 선혈로 늘어난 6~8번째 중첩은 Lv5 이상 타워·영웅만
+  const lv = src ? src.lv || 1 : 1, cap = rel.bl && lv >= 5 ? blCap() : 5; // 선혈로 늘어난 6~8번째 중첩은 Lv5 이상 타워·영웅만
   if (e.bld.length >= cap) { e.bld.sort((a, b) => a.left - b.left); e.bld.shift(); }
-  e.bld.push({ left: 4, dps: hit * .15 * (rel.bl ? 1.3 : 1) * (src && src.k == 'knight' && cmdAct('knight') ? 2 : 1), src }); // 검성 돌격 명령: 기사 출혈 2배
+  e.bld.push({ left: 4, dps: hit * .15 * (rel.bl ? 1 + .3 * RK() : 1) * (src && src.k == 'knight' && cmdAct('knight') ? 2 : 1), src }); // 검성 돌격 명령: 기사 출혈 2배
 }
 function bleedTick(e, dt) {
   if (!e.bld) return;
@@ -2429,7 +2503,7 @@ function eliteBlock(e) {
 }
 
 // 놓쳤을 때 잃는 생명 (보스 5·철벽 3, 사신 3, 정예 2, 나머지 1. 헬 15단계는 2배)
-const leakCost = e => (isBigBoss(e.k) ? (rel.wall ? 3 : 5) : ET[e.k].sin ? 3 : e.el || ET[e.k].ld ? 2 : 1) * (ascR(15) ? 2 : 1); // 리더 2
+const leakCost = e => (isBigBoss(e.k) ? (rel.wall ? wallB() : 5) : ET[e.k].sin ? 3 : e.el || ET[e.k].ld ? 2 : 1) * (ascR(15) ? 2 : 1); // 리더 2
 function leakTxt(e) { if (!isBigBoss(e.k) && (e.el || ET[e.k].sin || ET[e.k].ld)) floatTxt(e.x, e.y - .5, (ET[e.k].sin ? SIN_INFO[e.k].ic : '👑') + ' 생명 -' + leakCost(e), '#ff5a5a', 18); }
 function step(dt) {
   if (!running) return;
@@ -2581,12 +2655,12 @@ function step(dt) {
       if (t.k == 'fire' && ET[e.k].fr) x *= ET[e.k].fr;
       x *= statusMul(e); // 서리 공명(둔화)·급소 공격(정지)·업화(화상)
       if (!t.fe && EL_ICO[t.k]) x *= elemMul(e, t.k); // 속성 상성
-      if (rel.aa && (e.fly || ET[e.k].ghost)) x *= 1.5; // 대공포: 비행·유령
+      if (rel.aa && (e.fly || ET[e.k].ghost)) x *= 1 + .5 * RK(); // 대공포: 비행·유령
       if (t.k == 'bolt' && e.fly) x *= 1.5; // 번개: 비행 특효
       if (t.k == 'fire' && e.fly) x *= .5;  // 불꽃: 비행 적에게는 절반
-      if (rel.rg && Math.hypot(e.x - t.x - .5, e.y - t.y - .5) >= 3) x *= 1.25; // 망원경 (30% → 25%)
-      if (rel.po && e.pois > 0) x *= 1.15; // 맹독: 독 걸린 적이 받는 피해 +15%
-      if ((rel.miner || runCmd == 'minec') && veinAt(t.x, t.y)) x *= 1 + (rel.miner ? .2 : 0) + (runCmd == 'minec' ? .15 : 0); // 광맥 칸 위 타워: 광부 유물 +20%, 광부장 +15% (합산, 2026-12-17)
+      if (rel.rg && Math.hypot(e.x - t.x - .5, e.y - t.y - .5) >= 3) x *= 1 + .25 * RK(); // 망원경 (30% → 25%)
+      if (rel.po && e.pois > 0) x *= 1 + .15 * RK(); // 맹독: 독 걸린 적이 받는 피해 +15%
+      if ((rel.miner || runCmd == 'minec') && veinAt(t.x, t.y)) x *= 1 + (rel.miner ? .2 * RK() : 0) + (runCmd == 'minec' ? .15 : 0); // 광맥 칸 위 타워: 광부 유물 +20%, 광부장 +15% (합산, 2026-12-17)
       if (e.nv && e.pois > 0) x *= e.nv == 2 ? 1.35 : 1.25; // 신경독 (극진화 +35%)
       if (e.shdA > 0) x *= 1.1; // 방패 기사 극진화: 받는 피해 +10%
       if (t.k == 'arrow' && e.mark > 0) x *= 1 + (e.markV || .15); // 협공 표식 (현자 +25%)
@@ -2595,7 +2669,7 @@ function step(dt) {
       if (cm('exor') && exorOn(e)) x *= 1 + .4 * cm('exor'); // 퇴마사
       const sm = sinMul(e, t); if (!sm) { sinImmTxt(e); return; } x *= sm; // 사신 면역·현무 수호
       if (eliteBlock(e)) return; // 방패 정예
-      const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0) - (t.k == 'arrow' && br(t, 'B') ? (U ? 8 : PIERCE_AR) : 0) - (e.lav > 0 ? 2 : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반. 궁수 관통: 방어력 -5 (예전엔 완전 무시, 사용자 2026-12-16)
+      const ar = ((t.k == 'snip' && (max5 || cmdAct('snip'))) ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? piN() : 0) - (e.cor > 0 ? e.corV || 3 : 0) - (t.k == 'arrow' && br(t, 'B') ? (U ? 8 : PIERCE_AR) : 0) - (e.lav > 0 ? 2 : 0))) * (t.k == 'knight' ? .5 : 1); // 기사: 방어력 절반. 궁수 관통: 방어력 -5 (예전엔 완전 무시, 사용자 2026-12-16)
       const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? SHELL_M : 1); // 방어력: 피해에서 빼되 최소 10%는 들어감. 거북 껍질 -90%
       e.hitT = .09; // 피격 번쩍임
       e.hp -= dealt;
@@ -2633,7 +2707,7 @@ function step(dt) {
       }
       if (max5 || br(t, 'B') || cmdAct('fire')) shots.push({ ring: [tg.x, tg.y, rad], t: .2, max: .2, col: T.col });
     } else if (t.k == 'bolt') {
-      const fall = [1, .85, .7, .55, .45, .35, .3, .25], n = (max5 ? 5 : 3) + (rel.ch ? 2 : 0) + (br(t, 'A') ? (U ? 4 : 2) : 0) + (hasFx(t, 'supc') ? (SAGE() ? 2 : 1) : 0);
+      const fall = [1, .85, .7, .55, .45, .35, .3, .25], n = (max5 ? 5 : 3) + (rel.ch ? chN() : 0) + (br(t, 'A') ? (U ? 4 : 2) : 0) + (hasFx(t, 'supc') ? (SAGE() ? 2 : 1) : 0);
       const shockAll = max5 || br(t, 'B');
       let cur = tg;
       const hc = new Map([[tg, 1]]); // 맞은 횟수 (같은 적 최대 2번)
@@ -2660,7 +2734,7 @@ function step(dt) {
       const base = 10 * B.dmg * twMul('pois') * mulOf(t);
       // 최대 체력 비례 피해 (보스는 1/3). 레벨마다 +25%
       const pctOf = o => poisPct(o) * (1 + .25 * (effLv(t) - 1)) * twMul('pois') * (1 + .1 * spL('pois')); // 독 전문화
-      const dur = (rel.po ? 8 : 4) * blessSt('pois'); // 청룡 가호: 독 시간
+      const dur = (rel.po ? 4 * (1 + RK()) : 4) * blessSt('pois'); // 청룡 가호: 독 시간
       addPois(tg, t, base, pctOf(tg), dur);
       if (max5) addPoisStack(tg, t, dur); // 중첩은 Lv5만
       if (br(t, 'A')) tg.plg = U ? 2 : Math.max(tg.plg || 0, 1); // 역병: 죽으면 주변에 옮음 (극진화 2.2칸)
@@ -2742,12 +2816,12 @@ function step(dt) {
 
   // 처형인, 처치 보상, 정리
   const born = [];
-  if (rel.ex) for (const e of enemies) if (!e.dead && !isBoss(e) && e.hp > 0 && e.hp < e.max * .15) e.hp = 0;
+  if (rel.ex) for (const e of enemies) if (!e.dead && !isBoss(e) && e.hp > 0 && e.hp < e.max * .15 * RK()) e.hp = 0;
   for (const e of enemies) if (!e.dead && e.hp <= 0) {
     if (e.k == 'J' && !e.rev) { sinRevive(e); continue; } // 주작 불사: 한 번 부활
     e.dead = 1; meta.kills = (meta.kills || 0) + 1; rs.kk[e.k] = (rs.kk[e.k] || 0) + 1;
     if (ET[e.k].sin) sinKill(e.k);
-    const gg = Math.ceil(ET[e.k].g * (e.gm || 1) * (1 + wave * .03) * (rel.bn ? 1.25 : 1) * (wmod == 'gold' ? 2 : 1) * (cm('exor') && exorOn(e) ? 1 + 2 * cm('exor') : 1)); // 퇴마사: 사신·리더 골드 3배 (부사령관 2배)
+    const gg = Math.ceil(ET[e.k].g * (e.gm || 1) * (1 + wave * .03) * (rel.bn ? 1 + .25 * RK() : 1) * (wmod == 'gold' ? 2 : 1) * (cm('exor') && exorOn(e) ? 1 + 2 * cm('exor') : 1)); // 퇴마사: 사신·리더 골드 3배 (부사령관 2배)
     gold += gg;
     fxKill(e, gg);
     if (ET[e.k].bonus) bonusKill(e);
@@ -2788,15 +2862,15 @@ function meleeTarget(t) {
 // 유물 '지진': 웨이브 중 15초마다 땅이 흔들림 → 땅 위 적 1초 기절(재기절 방지 공유) + 최대 체력 5% 피해. 보스급은 기절 1/4·피해 1/3, 비행 제외
 let quakeT = 15;
 function quakeStep(dt) {
-  if (!rel.quake || !running) { quakeT = 15; return; }
+  if (!rel.quake || !running) { quakeT = qT(); return; }
   quakeT -= dt;
   if (quakeT > 0) return;
-  quakeT = 15;
+  quakeT = qT();
   for (const e of enemies) {
     if (e.dead || e.fly) continue;
     const bb = isBoss(e);
     if (!(e.sti > 0) && ET[e.k].bonus != 2) { const st = bb ? .25 : 1; e.stn = Math.max(e.stn || 0, st); e.sti = st + 1; }
-    const v = e.max * .05 * (bb ? 1 / 3 : 1) * sinMul(e, 'quake');
+    const v = e.max * .05 * RK() * (bb ? 1 / 3 : 1) * sinMul(e, 'quake');
     e.hp -= v; e.acc = (e.acc || 0) + v; addDmg('quake', v, null, e);
   }
   if (OPT().shake) shake = Math.max(shake, .25);
@@ -4800,7 +4874,7 @@ const HEROES = {
 const HERO_COST = 2500;
 // 건축가: 영웅 소환비 -10%. 기록 모드 골드 강화: 3,000부터 1.5배씩, 공병 -10%·정비공 -30%
 const heroCost = () => Math.round(HERO_COST * (1 - .1 * cm('arch')));
-const heroPlusCost = n => Math.round(3000 * Math.pow(1.5, n) * (1 - .1 * cm('eng')) * (rel.upd ? .7 : 1));
+const heroPlusCost = n => Math.round(3000 * Math.pow(1.5, n) * (1 - .1 * cm('eng')) * (rel.upd ? 1 - .3 * RK() : 1));
 const heroLabLv = hk => 1 + L('h_' + hk); // 연구소 영웅 레벨 (1~10)
 const CMD_CD = 20, CMD_ON = 5;           // Lv10 지휘 명령: 20초마다 5초 동안 (자동)
 const cmdAct = k => !!hero && hero.cmdOn > 0 && HERO_PAIR[hero.hk] == k;
@@ -4902,11 +4976,11 @@ function heroHit(e, x, ign) {
   x *= statusMul(e); // 서리 공명·급소 공격·업화
   if (e.nv && e.pois > 0) x *= e.nv == 2 ? 1.35 : 1.25;
   if (e.shdA > 0) x *= 1.1;
-  if (rel.po && e.pois > 0) x *= 1.15;
+  if (rel.po && e.pois > 0) x *= 1 + .15 * RK();
   if (isBoss(e) && B.bossDm) x *= B.bossDm;
   if (cm('hunt') && (isBoss(e) || e.k == 't' || e.k == 'a')) x *= 1 + .3 * cm('hunt');
   if (cm('exor') && exorOn(e)) x *= 1 + .4 * cm('exor');
-  const ar = ign ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? 3 : 0) - (e.cor > 0 ? e.corV || 3 : 0));
+  const ar = ign ? 0 : Math.max(0, e.ar + (e.arC || 0) - (rel.pi ? piN() : 0) - (e.cor > 0 ? e.corV || 3 : 0));
   const dealt = Math.max(x * .1, x - ar) * (e.shell > 0 ? SHELL_M : 1);
   e.hitT = .09; e.hp -= dealt; e.acc = (e.acc || 0) + dealt;
   addDmg('hero', dealt, hero, e);
@@ -5562,7 +5636,12 @@ const HELP = {
         '웨이브 절반이 그 속성 저항 몬스터 + 👑 리더 (첫 바퀴 1, 둘째 바퀴 2, 기록 모드는 바퀴마다 +1). 첫 바퀴 3·6·9는 리더 체력·비율이 낮아요',
         '리더는 놓치면 생명 <b>2</b>. 리더 5종의 능력은 📖 도감',
         '여러 속성 타워를 섞어 두면 어느 웨이브도 버틸 수 있어요']],
-      ['⚔ 기사 (웨이브 5)', '둘레 1칸(3×3)을 1초마다 전부 베요', [
+      ['🔬 연구소 해금', '정수로 연구소에서 열어야 쓸 수 있는 것들', [
+        '타워: 지원탑·포병 (웨이브 8) · 독 (웨이브 15) · 저격수 (웨이브 20)',
+        '강화 카드: 공격력·공격속도·골드·생명은 처음부터, 사거리·비용 할인은 🎁 보상 탭에서',
+        '유물: 8종은 처음부터, 11종은 🎁 보상 탭에서',
+        '강화 카드·유물 효과는 처음 <b>60%</b> → 전술 연구·유물 연구 Lv5에 <b>100%</b>']],
+      ['⚔ 기사 (웨이브 4)', '둘레 1칸(3×3)을 1초마다 전부 베요', [
         '많이 벨수록 1마리당 피해 감소: 3마리 <b>80%</b>, 5마리 이상 <b>60%</b> (불꽃과 같음)',
         '비행 적에게는 피해 <b>절반</b>, 방어력은 절반만 받음',
         '길이 기사 옆을 여러 번 지나가게 짜면 좋아요',
@@ -5573,15 +5652,15 @@ const HELP = {
         '<b>1.2초</b>마다 다시 작동',
         '비행 적은 안 밟고, 유령은 밟아요',
         '시너지·지원탑 효과 없음']],
-      ['☠ 독 (웨이브 12)', '4초 동안 최대 체력 비례 피해, 방어 무시', [
-        '초당 기본 피해 + 최대 체력의 <b>1.5%</b> (보스 <b>0.5%</b>), 레벨마다 비례 피해 <b>+25%</b>',
+      ['☠ 독 (웨이브 15 · 연구소 해금)', '4초 동안 최대 체력 비례 피해, 방어 무시', [
+        '초당 기본 피해 + 최대 체력의 <b>1.2%</b> (보스 <b>0.5%</b>), 레벨마다 비례 피해 <b>+25%</b>',
         '독 타워 여러 개: 가장 센 독 하나만',
         'Lv5 독: 때릴 때마다 중첩, 중첩마다 피해 +1배 (최대 <b>5</b>)',
-        '맹독 유물: 지속 <b>8</b>초, 독 걸린 적이 받는 피해 <b>+15%</b>',
+        '맹독 유물: 지속·피해는 유물 연구에 따라 (최대 지속 <b>8</b>초, 받는 피해 <b>+15%</b>)',
         '갈래: 역병(죽으면 주변에 번짐) · 신경독(받는 피해 <b>+25%</b>)']],
       ['🩸 출혈', '맞을 때마다 중첩, 방어 무시', [
         '기사 Lv5 · 톱날 함정 · 영웅 검성이 함께 써요',
-        '최대 <b>5</b>중첩 (선혈 유물 <b>8</b>)',
+        '최대 <b>5</b>중첩 (선혈 유물 최대 <b>8</b>, 유물 연구에 따라)',
         '중첩마다 4초 동안 초당 그 한 방 피해의 <b>15%</b>']],
       ['🔥 화상 겹치기', 'Lv5 불꽃끼리만 겹쳐요', [
         'Lv5 이상 불꽃의 화상: 최대 <b>3</b>개 겹침 (업화 유물 <b>5</b>)',
@@ -6287,7 +6366,7 @@ function fuseHit(t, e, d, hitFn) {
     }
     fzChain = false;
   } else if (t.fe == 'pois') {
-    const base = 10 * B.dmg * twMul('pois') * mulOf(t), pct = poisPct(e) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')), dur = rel.po ? 8 : 4;
+    const base = 10 * B.dmg * twMul('pois') * mulOf(t), pct = poisPct(e) * (1 + .25 * (t.lv - 1)) * twMul('pois') * (1 + .1 * spL('pois')), dur = rel.po ? 4 * (1 + RK()) : 4;
     addPois(e, t, base, pct, dur);
     if (m5) addPoisStack(e, t, dur);
   }
@@ -6725,8 +6804,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.103';
+const VER = '0.104';
 const PATCH_NOTES = [
+  { v: '0.104', d: '12/21', l: ['🔬 연구소 개편: 독·저격수도 연구소 해금 (지원탑·포병과 함께), 사령관·연구 가격 인상 — 정수를 모아 성장하는 재미', '🎁 연구소 보상 탭: 강화 카드(사거리·비용 할인)·유물 11종 해금, 전술 연구·유물 연구로 효과 60% → 100%', '타워 등장: 기사 웨이브 4 · 지원탑 8 · 독 15', '기존 저장은 그대로: 쓰던 타워·카드·유물은 해금, 전술·유물 연구는 최대', '👑 영웅 버튼을 필드로 끌어 자리 고르기 (한 번 더 누르면 소환)', '❓ 메인 화면 딱정벌레·골렘·현무 연출 새로, 말풍선 도트 모양'] },
   { v: '0.103', d: '12/21', l: ['게임 시작 화면에서 기록 모드 칸이 안 보이던 문제 수정'] },
   { v: '0.102', d: '12/21', l: ['게임 시작 화면: 😈 헬 규칙도 줄바꿈 없이 한 줄로'] },
   { v: '0.101', d: '12/21', l: ['게임 시작 화면: 스테이지 추가 규칙(⚠)을 줄바꿈 없이 한 줄로'] },
@@ -11830,17 +11910,18 @@ const EGG_IC = { // 12칸 도트 아이콘 (. 투명)
   hat: ['...kkkkkk...', '...kddddk...', '...kddddk...', '...kddddk...', '...krrrrk...', 'kkkkkkkkkkkk', 'kddddddddddk', 'kkkkkkkkkkkk'],
   coin: ['..kkkkk..', '.kyyyyyk.', 'kyyYYyyyk', 'kyYyyyoyk', 'kyYyyyoyk', 'kyyyyooyk', '.kyoooyk.', '..kkkkk..'],
   heart: ['.kk...kk.', 'krrk.kRrk', 'krrrkrrrk', 'krrrrrrrk', '.krrrrrk.', '..krrrk..', '...krk...', '....k....'],
-  z: ['kkkkk', '...k.', '..k..', '.k...', 'kkkkk'],
+  z: ['BBBBB', '...B.', '..B..', '.B...', 'BBBBB'], // 밝은 색 (어두운 배경에서 안 보이던 것 수정 2026-12-21)
   chain: ['.kkk..', 'k...k.', 'k.kkkk', 'k.k..k', '.kkk.k', '...kk.'],
   arrow: ['.........k', 'bbbbbbbbbbk', '.........k'],
-  drop: ['..b..', '.bbb.', 'bbWbb', 'bbbbb', '.bbb.'],
+  drop: ['..c..', '.ccc.', 'ccCcc', 'ccccc', '.ccc.'], // 물방울은 파랑 (회색으로 보이던 것 수정)
   snow: ['..W..', 'W.W.W', '.WWW.', 'WWWWW', '.WWW.', 'W.W.W', '..W..'],
   fly: ['k.k', '.k.', 'kkk'],
   bomb: ['....y.', '...k..', '.kkk..', 'kkkkk.', 'kkWkk.', 'kkkkk.', '.kkk..'],
   shield: ['kkkkkkk', 'kbbWbbk', 'kbbWbbk', 'kWWWWWk', 'kbbWbbk', '.kbWbk.', '..kkk..'],
   star: ['..y..', '..y..', 'yyWyy', '..y..', '..y..'],
+  dizzy: ['...k...', '..kYk..', 'kkkYkkk', 'kYYWYYk', 'kkkYkkk', '..kYk..', '...k...'], // 어지러움 별 (테두리 있어 노란 몸 위에서도 보임)
 };
-const EGG_ICP = { k: '#1b1b24', b: '#7f8ea8', B: '#c9d4e8', d: '#3a2f4a', r: '#e04a4a', R: '#ff9a9a', y: '#ffd23f', Y: '#fff3b0', o: '#d89a1a', W: '#ffffff' };
+const EGG_ICP = { k: '#1b1b24', b: '#7f8ea8', B: '#c9d4e8', d: '#3a2f4a', r: '#e04a4a', R: '#ff9a9a', y: '#ffd23f', Y: '#fff3b0', o: '#d89a1a', W: '#ffffff', c: '#4ab8f0', C: '#c8f0ff' };
 let _eggIc = null;
 function eggIcon(n) {
   if (!_eggIc) { _eggIc = {}; for (const k in EGG_IC) { const r = EGG_IC[k], w = Math.max(...r.map(x => x.length)); _eggIc[k] = pixCanvas(r.map(x => x.padEnd(w, '.')), EGG_ICP); } }
@@ -11901,6 +11982,38 @@ const egD = {
   puff: (g, p, k) => { g.globalAlpha = (1 - k) * (p.a || .85); g.fillStyle = p.col; const r = p.size * (.6 + k * .8); for (const [dx, dy, s] of [[0, 0, 1], [-r * .6, r * .2, .7], [r * .6, r * .15, .75]]) { g.beginPath(); g.arc(Math.round(p.x + dx), Math.round(p.y + dy), r * s, 0, 7); g.fill(); } g.globalAlpha = 1; },
   spr: (g, p, k) => { g.globalAlpha = p.fade === false ? 1 : 1 - Math.max(0, k - .75) / .25; const w = p.w * (p.sc || 1), h = p.h * (p.sc || 1); g.save(); g.translate(p.x, p.y); g.rotate((p.spin || 0) * p.age); if (p.fl) g.filter = p.fl; g.drawImage(p.img, -w / 2, -h, w, h); g.restore(); g.globalAlpha = 1; },
   beam: (g, p, k) => { g.globalAlpha = 1 - k; g.fillStyle = p.col; g.fillRect(0, p.y - 3, Egg.cv.width, 6); g.fillStyle = '#fff'; g.fillRect(0, p.y - 1, Egg.cv.width, 2); g.globalAlpha = 1; },
+  orbit: (g, p, k) => { // 머리 위를 도는 아이콘 (어지러움 별)
+    const im = eggIcon(p.ic); if (!im) return; const a = p.a0 + p.age * (p.w || 7), sc = p.sc || 2, w = im.width * sc, h = im.height * sc;
+    const x = p.cx + Math.cos(a) * p.rx, y = p.cy + Math.sin(a) * p.ry * .45; g.globalAlpha = Math.min(1, p.age * 6) * (1 - Math.max(0, k - .8) / .2) * (Math.sin(a) < 0 ? .7 : 1);
+    g.drawImage(im, Math.round(x - w / 2), Math.round(y - h / 2), w, h); g.globalAlpha = 1; },
+  bubl: (g, p, k) => { // 콧방울: 숨 따라 커졌다 작아지다 마지막에 펑
+    const r = Math.max(1.5, p.r * (.55 + .45 * Math.sin(p.age * p.w)) * Math.min(1, p.age * 2)); const x = Math.round(p.x + r * .6), y = Math.round(p.y);
+    g.globalAlpha = .85; g.fillStyle = 'rgba(170,220,255,.35)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.strokeStyle = '#d8f0ff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(Math.round(x - r * .45), Math.round(y - r * .5), Math.max(1, r * .3 | 0), Math.max(1, r * .3 | 0)); g.globalAlpha = 1; },
+  ering: (g, p, k) => { g.globalAlpha = (1 - k) * .9; g.strokeStyle = p.col; g.lineWidth = p.w || 2; const r = p.r0 + (p.r1 - p.r0) * egEz.out(k); g.beginPath(); g.ellipse(p.x, p.y, r, r * (p.fl || .12), 0, 0, 7); g.stroke(); g.globalAlpha = 1; }, // 바닥에 퍼지는 납작한 물결
+  hexd: (g, p, k) => { // 현무 수호막 (2026-12-21 2차): 반구가 위에서 스르륵 내려와 행진을 덮음. 테두리 진하게·가운데 연하게 + 왼쪽 위 반사광으로 입체감
+    const t = p.age, hs = p.hs, land = p.land, oy = -(p.Rv + 30) * (1 - egEz.out(Math.min(1, t / land)));
+    const fade = t > p.end ? Math.max(0, 1 - (t - p.end) / .18) : Math.min(1, t / (land * .6)); if (fade <= 0) return;
+    const glow = t > land ? Math.max(0, 1 - (t - land) / .35) : 0; // 내려앉는 순간 한 번 밝게
+    g.save(); g.beginPath(); g.ellipse(p.cx, p.cy + oy, p.R, p.Rv, 0, Math.PI, 0); g.closePath(); g.clip();
+    // 바탕: 가장자리 진하고 가운데 연한 방사형 (반구 유리 느낌)
+    const gr = g.createRadialGradient(p.cx - p.R * .25, p.cy + oy - p.Rv * .45, 4, p.cx, p.cy + oy, p.R);
+    gr.addColorStop(0, 'rgba(200,255,248,' + (.06 * fade) + ')'); gr.addColorStop(.6, 'rgba(90,209,200,' + (.16 * fade) + ')'); gr.addColorStop(1, 'rgba(42,160,150,' + ((.5 + .3 * glow) * fade) + ')');
+    g.fillStyle = gr; g.fillRect(p.cx - p.R, p.cy + oy - p.Rv, p.R * 2, p.Rv);
+    // 육각 무늬: 가장자리일수록 선이 진함
+    g.lineWidth = 1.5;
+    for (const c of p.cells) {
+      g.globalAlpha = fade * (.12 + .7 * c.e * c.e + .3 * glow); g.strokeStyle = c.e > .75 ? '#8ff5e6' : '#c8fff6'; g.beginPath();
+      for (let q = 0; q < 6; q++) { const a = q * Math.PI / 3, x = Math.round(c.x + hs * .92 * Math.cos(a)), y = Math.round(c.y + oy + hs * .92 * Math.sin(a)); q ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.closePath(); g.stroke();
+    }
+    g.restore(); g.globalAlpha = fade;
+    // 테두리 두 겹 + 왼쪽 위 반사광
+    g.lineWidth = 4; g.strokeStyle = '#2aa096'; g.beginPath(); g.ellipse(p.cx, p.cy + oy, p.R - 1, p.Rv - 1, 0, Math.PI, 0); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = glow ? '#ffffff' : '#8ff5e6'; g.beginPath(); g.ellipse(p.cx, p.cy + oy, p.R - 4, p.Rv - 4, 0, Math.PI, 0); g.stroke();
+    g.globalAlpha = fade * .55; g.lineWidth = 4; g.strokeStyle = '#ffffff'; g.beginPath(); g.ellipse(p.cx, p.cy + oy, p.R * .82, p.Rv * .78, 0, Math.PI * 1.13, Math.PI * 1.36); g.stroke();
+    g.globalAlpha = fade * .35; g.lineWidth = 2; g.beginPath(); g.ellipse(p.cx, p.cy + oy, p.R * .82, p.Rv * .78, 0, Math.PI * 1.42, Math.PI * 1.48); g.stroke();
+    g.globalAlpha = 1; },
   line: (g, p, k) => { g.globalAlpha = 1 - k; g.strokeStyle = p.col; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + p.dx, p.y + p.dy); g.stroke(); g.globalAlpha = 1; },
 };
 const egP = { // 입자 만들기
@@ -11910,6 +12023,7 @@ const egP = { // 입자 만들기
   bolt: (x1, y1, x2, y2, o) => { const pts = [[x1, y1]]; for (let i = 1; i < 6; i++) { const t = i / 6; pts.push([x1 + (x2 - x1) * t + (Math.random() - .5) * 12, y1 + (y2 - y1) * t + (Math.random() - .5) * 12]); } pts.push([x2, y2]); return eggAdd(Object.assign({ draw: egD.bolt, x: x1, y: y1, pts, life: .35, col: '#ffe066' }, o)); },
   puff: (x, y, o) => { for (let i = 0; i < (o.n || 4); i++) eggAdd({ draw: egD.puff, x: x + (Math.random() - .5) * (o.sx || 20), y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 30 + (o.vx || 0), vy: -15 - Math.random() * 20, life: (o.life || .9) * (.8 + Math.random() * .4), size: o.size || 8, col: o.col || '#e8eef4', a: o.a, delay: Math.random() * (o.delay || .15) }); },
   spr: (el, x, y, o) => { const r = el.getBoundingClientRect(); return eggAdd(Object.assign({ draw: egD.spr, img: el, x, y, w: r.width, h: r.height, life: 1 }, o)); },
+  dust: (x, y, o) => egP.burst(x, y, Object.assign({ n: 10, cols: ['#d8c8a8', '#b0a080', '#f0e6d0', '#8a7a60'], spd: 80, a0: 3.3, arc: 2.8, grav: 260, life: .5, size: 3, n: 12, sx: 16, sy: 2 }, o)), // 착지 먼지
   beam: (y, o) => eggAdd(Object.assign({ draw: egD.beam, x: 0, y, life: .45, col: '#5ec8f2' }, o)),
 };
 // 몸 움직임 (요소 그대로 transform)
@@ -11931,13 +12045,37 @@ const EGG_DO = {
   burn: el => { const q = eggXY(el); eggTw(el, 1.6, p => ({ fl: 'brightness(' + (1.3 + .5 * Math.sin(p * 30)) + ') saturate(2)', sx: 1 + .06 * Math.sin(p * 25), sy: 1 - .06 * Math.sin(p * 25) }));
     for (let i = 0; i < 4; i++) egP.burst(q.x, q.bot - 4, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#b83a1a'], spd: 30, up: 80, sx: q.w * .7, life: .7, delay: i * .3, size: 4 });
     egP.burst(q.x, q.bot, { n: 8, cols: ['#3a2a2a', '#5a3a2a'], spd: 50, a0: 3.14, arc: 3.14, life: 1.4, size: 3, delay: .5 }); },
-  flip: el => { eggTw(el, 1.7, p => { const r = p < .2 ? 180 * egEz.out(p / .2) : p > .85 ? 180 * (1 - egEz.io((p - .85) / .15)) : 180 + 12 * Math.sin(p * 40); return { r, o: '50% 60%', y: -4 * egEz.bump(Math.min(1, p / .2)) }; }); const q = eggXY(el); egP.burst(q.x, q.y, { n: 8, cols: ['#9ee7ff', '#ffffff'], spd: 70, up: 60, grav: 300, delay: .3, life: .5 }); setTimeout(() => eggBub(el, '버둥버둥!'), 500); },
+  flip: el => { // 2026-12-21 다듬기: 뒤집혀 착지 → 버둥(먼지·어지러운 별) → 튀어 올라 원래대로
+    const q = eggXY(el);
+    eggTw(el, 1.9, p => {
+      if (p < .16) { const k = p / .16; return { r: 180 * egEz.io(k), y: -16 * egEz.bump(k), o: '50% 60%' }; }
+      if (p < .22) { const k = (p - .16) / .06; return { r: 180, o: '50% 60%', sx: 1 + .2 * egEz.bump(k), sy: 1 - .2 * egEz.bump(k) }; }
+      if (p < .8) return { r: 180 + 16 * Math.sin(p * 55), x: 2 * Math.sin(p * 90), o: '50% 60%', sx: 1 + .04 * Math.sin(p * 110) };
+      if (p < .93) { const k = (p - .8) / .13; return { r: 180 + 180 * egEz.io(k), y: -20 * egEz.bump(k), o: '50% 60%' }; }
+      const k = (p - .93) / .07; return { sx: 1 + .18 * egEz.bump(k), sy: 1 - .18 * egEz.bump(k) };
+    });
+    setTimeout(() => { egP.dust(q.x, q.bot - 2); egP.burst(q.x, q.y, { n: 6, cols: ['#9ee7ff', '#ffffff'], spd: 60, up: 50, grav: 300, life: .4 }); }, 300);
+    for (let i = 0; i < 6; i++) setTimeout(() => egP.dust(q.x + (i % 2 ? 8 : -8), q.bot - 2, { n: 3, spd: 45, life: .3, size: 2 }), 480 + i * 170);
+    for (let i = 0; i < 3; i++) eggAdd({ draw: egD.orbit, ic: 'dizzy', cx: q.x, cy: q.top - 4, rx: q.w * .6, ry: q.w * .5, a0: i * 2.094, w: 7, sc: 2.6, life: .75, delay: .95 });
+    eggBub(el, '버둥버둥!', null, 900); setTimeout(() => { egP.dust(q.x, q.bot - 2, { n: 12 }); eggBub(el, '휴…'); }, 1780); }, // 말풍선이 먼저, 사라지면 어지러운 별
   flee: el => { const W = eggCanvas().clientWidth; eggTw(el, 1.9, p => { if (p < .45) { const k = egEz.io(p / .45); return { x: W * k, y: -40 * Math.sin(k * Math.PI) - 10 * Math.sin(p * 60), r: 20 * k }; } if (p < .5) return { op: 0 }; const k = 1 - egEz.out((p - .5) / .5); return { x: -W * k, y: -30 * k - 8 * Math.sin(p * 60) }; }); eggBub(el, '끼야아아~'); },
   ghost: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .35 ? { op: 1 - p / .35, sx: 1 + p, y: -20 * p } : p < .6 ? { op: 0 } : { op: (p - .6) / .4, x: 0, fl: 'drop-shadow(0 0 6px #b8f0ff)' }); egP.burst(q.x, q.y, { n: 14, cols: ['#d8f6ff', '#9ad8ff'], spd: 50, up: 40, life: .9, size: 3 }); },
   priest: (el, pr) => { const q = eggXY(el); egP.ring(q.x, q.y, { col: '#ffe9a0', r1: 26, life: .6 }); egB.hop(el, 10);
     if (pr) { const t = eggXY(pr); for (let i = 0; i < 6; i++) egP.icon('heart', t.x + (Math.random() - .5) * t.w, t.y, { vy: -40 - Math.random() * 30, vx: (Math.random() - .5) * 20, life: 1.1, delay: .2 + i * .12, sc: 2 }); eggTw(pr, 1, p => ({ fl: 'brightness(' + (1 + .6 * egEz.bump(p)) + ') drop-shadow(0 0 6px #ffe066)' })); eggBub(el, '마왕님께 축복을!'); }
     else { egP.icon('heart', q.x, q.top, { vy: -30, life: 1.1, sc: 2 }); eggBub(el, '…혼자 기도해요.'); } },
-  sleep: el => { eggTw(el, 2.4, p => ({ r: -14 * Math.min(1, p * 5) * (p > .9 ? (1 - p) * 10 : 1), y: 3 * Math.min(1, p * 5), sy: 1 - .04 * Math.sin(p * 18) })); const q = eggXY(el); for (let i = 0; i < 3; i++) egP.icon('z', q.x + 8, q.top, { vx: 16, vy: -26, life: 1.2, delay: .3 + i * .45, sc: 2 + i * .5 }); },
+  sleep: el => { // 2026-12-21 다듬기: 꾸벅 기울어 쿵 → 느린 숨·콧방울·Z → 콧방울 펑 → 화들짝 깸
+    const q = eggXY(el);
+    eggTw(el, 2.2, p => {
+      if (p < .14) { const k = egEz.io(p / .14); return { r: -14 * k, y: 3 * k }; }
+      if (p < .8) { const b = Math.sin((p - .14) * 6.283 * 3.2); return { r: -14 - 1.5 * b, y: 3, sx: 1 + .035 * b, sy: 1 - .045 * b }; }
+      if (p < .9) { const k = (p - .8) / .1; return { r: -14 * (1 - egEz.out(k)), y: 3 - 13 * egEz.bump(k), fl: k < .3 ? 'brightness(1.8)' : '' }; }
+      const k = (p - .9) / .1; return { x: 1.5 * Math.sin(k * 40) * (1 - k) };
+    });
+    setTimeout(() => egP.dust(q.x - q.w * .3, q.bot - 2, { n: 8 }), 310);
+    eggAdd({ draw: egD.bubl, x: q.x - q.w * .32, y: q.y - 1, r: Math.max(5, q.w * .22), w: 6.283 * 3.2 / 2.2, life: 1.45, delay: .35 });
+    setTimeout(() => egP.burst(q.x - q.w * .32 + 4, q.y - 1, { n: 10, cols: ['#d8f0ff', '#ffffff', '#9ad8ff'], spd: 80, life: .3, size: 2 }), 1800);
+    for (let i = 0; i < 3; i++) egP.icon('z', q.x + 6, q.top + 2, { vx: 14 + i * 3, vy: -24, life: 1.1, delay: .4 + i * .4, sc: 1.5 + i * .5 });
+    setTimeout(() => eggBub(el, '…!'), 1800); },
   helm: el => { const q = eggXY(el); egB.hit(el); egP.icon('helm', q.x, q.top + 4, { vx: 60, vy: -160, grav: 600, floor: q.bot - 6, bounce: .4, spin: 9, life: 1.4, fade: false, sc: 2 }); setTimeout(() => eggBub(el, '내 투구!'), 300); },
   rust: el => { const q = eggXY(el); eggTw(el, 1.7, p => ({ fl: p < .7 ? 'sepia(1) saturate(' + (1 + p * 2) + ') hue-rotate(-20deg) brightness(' + (1 - p * .35) + ')' : 'brightness(' + (1 + 1.5 * (1 - (p - .7) / .3)) + ')', x: p < .7 ? 1.2 * Math.sin(p * 50) : 0 })); egP.burst(q.x, q.bot, { n: 10, cols: ['#8a4a1a', '#b86a2a'], spd: 30, grav: 200, a0: 3.14, arc: 3.14, life: 1, delay: .4 }); setTimeout(() => { egP.burst(q.x, q.y, { n: 10, cols: ['#ffffff', '#c9d4e8'], spd: 90, life: .4 }); eggBub(el, '반짝!'); }, 1200); },
   sneeze: el => { const q = eggXY(el); eggTw(el, .9, p => p < .6 ? { sy: 1 + .12 * (p / .6), r: -6 * p } : { sy: .85, x: 6 * egEz.bump((p - .6) / .4), r: 8 }); setTimeout(() => { egP.puff(q.x - q.w * .4, q.y - 2, { n: 5, col: '#6a6a74', vx: -50, size: 6 }); egP.burst(q.x - q.w * .4, q.y, { n: 6, cols: ['#ff6a1a', '#ffe066'], spd: 50, a0: 2.8, arc: .8, life: .4 }); eggBub(el, '에취!'); }, 520); },
@@ -11958,7 +12096,21 @@ const EGG_DO = {
   rain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); egP.puff(W / 2, 6, { n: 10, sx: W, col: '#5a6a80', size: 12, life: 1.8, a: .9 }); for (let i = 0; i < 40; i++) eggAdd({ draw: egD.line, x: Math.random() * W, y: 10, vy: 260, vx: -30, dx: -3, dy: 9, col: '#9ad8ff', life: .5, delay: .2 + Math.random() * 1.2 }); setTimeout(() => egP.bolt(q.x - 30, 0, q.x - 20, q.bot, { col: '#ffffff', life: .25 }), 700); },
   ash: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .45 ? { fl: 'grayscale(1) brightness(' + (1 - p) + ')', sy: 1 - p * .6, op: 1 - p } : p < .6 ? { op: 0 } : { op: 1, fl: 'brightness(' + (1 + 2 * (1 - (p - .6) / .4)) + ') drop-shadow(0 0 8px #ffb347)', sy: .8 + .2 * egEz.out((p - .6) / .4) });
     egP.burst(q.x, q.y, { n: 16, cols: ['#4a4a4a', '#7a7a7a'], spd: 30, up: 40, life: 1, delay: .4 }); setTimeout(() => { egP.burst(q.x, q.bot, { n: 26, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 140, up: 120, grav: 200, life: .7 }); egP.ring(q.x, q.y, { col: '#ffb347', r1: 40, life: .5 }); eggBub(el, '불사!'); }, 1100); },
-  shell: el => { eggTw(el, 1.5, p => { const m = p < .25 ? egEz.out(p / .25) : p > .8 ? 1 - egEz.io((p - .8) / .2) : 1; return { sx: 1 - .25 * m, sy: 1 - .5 * m, x: p > .3 && p < .8 ? 1.2 * Math.sin(p * 40) : 0 }; }); setTimeout(() => eggBub(el, '…쏙.'), 300); },
+  shell: el => { // 2026-12-21 다듬기 (사용자 지시): 발을 굴러 물보라 → 반구 수호막이 위에서 스르륵 내려와 몬스터 줄 전체를 덮음(테두리 진하고 가운데 연한 입체) → 안의 몬스터들 청록 빛 → 막이 깨져 조각이 떨어짐
+    const c = eggCanvas(), W = c.clientWidth, q = eggXY(el), R = W * .5 - 2, cx = W / 2, cy = q.bot + 4, hs = 10;
+    const Rv = Math.min(cy - 4, Math.max(q.h * 2.3, 70)); // 행진 위로 몬스터 키의 2배 남짓 (화면 위로 넘치지 않게)
+    const cells = []; for (let col = -Math.ceil(R / (hs * 1.5)) - 1; col <= Math.ceil(R / (hs * 1.5)) + 1; col++) for (let row = -Math.ceil(Rv / (hs * 1.7)) - 1; row <= 1; row++) {
+      const x = cx + col * hs * 1.5, y = cy + row * hs * Math.sqrt(3) + (col & 1 ? hs * Math.sqrt(3) / 2 : 0), e = Math.sqrt(((x - cx) / R) ** 2 + ((y - cy) / Rv) ** 2);
+      if (e <= 1.08 && y <= cy + hs) cells.push({ x, y, e: Math.min(1, e) }); }
+    const T0 = .25, LAND = .5; // 쿵 다음 막이 내려오기 시작, 내려앉기까지
+    eggTw(el, 2, p => { if (p < .12) { const k = p / .12; return { y: -12 * egEz.bump(k), sy: 1 + .1 * egEz.bump(k) }; } if (p < .18) { const k = (p - .12) / .06; return { sx: 1 + .15 * egEz.bump(k), sy: 1 - .15 * egEz.bump(k) }; }
+      return { fl: p < .85 ? 'brightness(1.25) drop-shadow(0 0 6px #5ad1c8)' : '' }; });
+    setTimeout(() => { eggShake(220); egP.ring(q.x, q.bot - 2, { col: '#8ff5e6', r0: 6, r1: q.w * 1.2, life: .35, w: 3 });
+      for (let i = 0; i < 8; i++) egP.icon('drop', q.x + (i - 3.5) * 4, q.bot - 6, { vx: (i - 3.5) * 28, vy: -120 - (i % 3) * 30, grav: 520, life: .6, sc: 1.5 }); }, 230);
+    eggAdd({ draw: egD.hexd, cells, hs, cx, cy, R, Rv, land: LAND, end: 1.4, life: 1.6, delay: T0 });
+    setTimeout(() => { for (let i = 0; i < 2; i++) eggAdd({ draw: egD.ering, x: cx, y: cy - 2, r0: R * .6, r1: R * (1.05 + i * .15), col: i ? '#5ad1c8' : '#c8fff6', life: .5, w: 2, delay: i * .1 }); for (const m of eggAll('m')) if (m !== el) eggTw(m, 1.1, p => ({ fl: p < .85 ? 'drop-shadow(0 0 4px #5ad1c8) brightness(1.15)' : '', y: -3 * egEz.bump(Math.min(1, p * 4)) })); }, (T0 + LAND) * 1000);
+    setTimeout(() => { for (let i = 0; i < 55; i++) { const h = cells[(Math.random() * cells.length) | 0]; if (h && h.e > .55) eggAdd({ draw: egD.px, x: h.x, y: h.y, vx: (Math.random() - .5) * 70, vy: -30 - Math.random() * 50, grav: 420, col: ['#8ff5e6', '#5ad1c8', '#ffffff', '#2aa096'][i % 4], size: 3, life: .6 }); } }, (T0 + 1.4) * 1000);
+    eggBub(el, '모두 내 등 뒤로.', null, 1300); },
   coins: el => { const q = eggXY(el); for (let i = 0; i < 6; i++) egP.icon('coin', q.x, q.y, { vx: (Math.random() - .5) * 120, vy: -120 - Math.random() * 60, grav: 500, floor: q.bot - 4, bounce: .5, coin: 1, life: 1.4, fade: true, sc: 2 }); EGG_DO.flee(el); eggBub(el, '안 줘!'); },
   gold: el => { const W = eggCanvas().clientWidth, H = eggCanvas().clientHeight; eggTw(el, 1.4, p => ({ sx: 1 + .15 * egEz.bump(p), sy: 1 + .15 * egEz.bump(p), fl: 'brightness(' + (1 + .8 * egEz.bump(p)) + ') drop-shadow(0 0 10px #ffd23f)' })); eggShake(400);
     for (let i = 0; i < 45; i++) egP.icon('coin', Math.random() * W, -10, { vy: 60 + Math.random() * 80, grav: 400, floor: H - 10 - Math.random() * 10, bounce: .35, coin: 1, life: 2, delay: Math.random() * 1.2, sc: 2 }); },
@@ -11987,13 +12139,15 @@ const EGG_SYN = [ // 시너지 짝 → 합동 연출 (5번째에 짝이 행진�
 ];
 
 // ── DOM 말풍선·흔들림 ──
-function eggBub(el, t, col) {
+let EGG_PXB = true; // 도트 말풍선 (시안)
+function eggBub(el, t, col, ms) { // ms: 떠 있는 시간 (기본 1.5초)
   const box = eggBox(); if (!box || !el) return;
   box.querySelectorAll('.ebub').forEach(b => { if (b._el === el) b.remove(); });
-  const d = document.createElement('div'); d.className = 'ebub'; d.textContent = t; d._el = el;
+  const d = document.createElement('div'); d.className = EGG_PXB ? 'ebub pxb' : 'ebub'; d.textContent = t; d._el = el;
   if (col) d.style.color = col;
   const [x, y] = eggPos(el); d.style.left = x + 'px'; d.style.top = (y - 4) + 'px';
-  box.appendChild(d); setTimeout(() => d.remove(), 1500);
+  if (ms) d.style.animationDuration = ms + 'ms';
+  box.appendChild(d); setTimeout(() => d.remove(), ms || 1500);
   const bl = box.getBoundingClientRect().left, w = d.offsetWidth; // 화면 밖으로 잘리지 않게
   d.style.left = Math.max(w / 2 + 4 - bl, Math.min(innerWidth - bl - w / 2 - 4, x)) + 'px';
 }
