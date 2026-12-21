@@ -266,6 +266,47 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 @keyframes ebub{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
 .eshake{animation:eshake .5s!important}@keyframes eshake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,0)}}
 .eflash{position:fixed;inset:0;pointer-events:none;z-index:999;animation:efl .45s forwards}@keyframes efl{to{opacity:0}}
+/* 전적 화면 개편 (2026-12-21 CZ) */
+#ov .htabs{box-sizing:border-box;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:rgba(0,0,0,.35);border-radius:10px;padding:4px;margin:8px auto 4px;width:min(440px,92vw)}
+#ov .htabs button{all:unset;cursor:pointer;text-align:center;padding:8px 0;border-radius:7px;font-size:14px;color:rgba(255,255,255,.6);font-weight:600}
+#ov .htabs button.on{background:#3a3550;color:#fff;box-shadow:inset 0 -2px 0 #ffd23f}
+#ov button.hrow{padding:8px 12px!important;text-align:left}
+#ov .hrw{display:flex;align-items:center;gap:8px;width:100%}
+#ov .hbd{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.02em}
+#ov .hbd.win{background:rgba(255,210,63,.18);color:#ffd23f}#ov .hbd.lose{background:rgba(255,100,100,.15);color:#ff8a8a}#ov .hbd.rec{background:rgba(94,200,242,.15);color:#7fd4f5}
+#ov .hrm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}#ov .hrm b{font-size:15px}#ov .hrm small{font-size:12.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ov img.hri{width:26px;height:26px;image-rendering:pixelated;flex:none;border-radius:5px;background:rgba(0,0,0,.3);vertical-align:middle}
+#ov .hrd{flex:none;font-size:12px;opacity:.6;text-align:right;line-height:1.3;min-width:38px}
+#ov .hv2{width:min(440px,92vw);margin:0 auto;text-align:left}
+#ov .hhd{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}#ov .hhd b{font-size:20px}#ov .hhd>span:last-child{font-size:15px;opacity:.8}
+#ov .hv2>.mnote{text-align:center}
+#ov .htg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+#ov .hti{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;line-height:1.2}
+#ov .hti small{font-size:12px;opacity:.65}#ov .hti b{font-size:20px;margin-top:2px}#ov .hti i{font-style:normal;font-size:12px;opacity:.6;margin-top:2px}
+#ov .hcm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#ov .hcm span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border-radius:8px;padding:3px 8px 3px 3px;font-size:13px}
+#ov .hdk{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+#ov .hdr{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 34px;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:9px;padding:4px 8px 4px 4px}
+#ov img.hdi{width:34px;height:34px;image-rendering:pixelated;border-radius:6px;background:rgba(0,0,0,.3)}
+#ov .hdn{display:flex;flex-direction:column;line-height:1.2;min-width:0}#ov .hdn b{font-size:15px}#ov .hdn small{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ov .hdb{height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}#ov .hdb i{display:block;height:100%;border-radius:4px}
+#ov .hdp{font-size:13px;text-align:right;font-weight:700}
+#ov .hds{font-size:12.5px;opacity:.65;padding:4px 6px;text-align:center}
+#ov .hmini{margin-top:10px;background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55;display:flex;flex-direction:column;gap:3px}
+#ov .hmini em{font-style:normal;font-weight:700;color:#ffd23f;margin-right:8px;font-size:12px}
+/* 게임 시작 화면 (2026-12-21 DA) */
+#ov .stb{display:flex;flex-direction:column;align-items:center;line-height:1.15}#ov .stb b{font-size:20px}#ov .stb small{font-size:12.5px;font-weight:500;opacity:.8;margin-top:3px}
+#ov .smode button.on.hd{background:#5a2430;box-shadow:inset 0 -2px 0 #ff6a6a}#ov .smode button.lk{opacity:.45}
+#ov .scard{width:min(440px,92vw);margin:8px auto 0;box-sizing:border-box;text-align:left;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+#ov .scard.on{border-color:#ffd23f;background:rgba(255,210,63,.07)}#ov .scard.lk{opacity:.5;cursor:default}
+#ov .sch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#ov .sch b{font-size:17px;white-space:nowrap}#ov .sch small{font-size:12px;opacity:.7;text-align:right}
+#ov .sgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:9px}
+#ov .sgrid .sc{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:13px;font-weight:700;padding:7px 0;border-radius:6px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+#ov .sgrid .sc.clr{background:rgba(76,175,80,.22);color:#9be29e}
+#ov .sgrid .sc.on{background:#ffd23f;color:#2a2210;box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+#ov .sgrid .sc.lock{cursor:default;opacity:.28;background:rgba(255,255,255,.03)}
+#ov .shl{margin-top:5px;font-size:12px;color:#ff9a9a;opacity:.95}
+#ov .sdesc{font-size:13px;opacity:.85;margin-top:8px;line-height:1.5}#ov .sdesc b{color:#ffd23f}
+#ov .srl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}#ov .srl span{background:rgba(255,100,100,.14);color:#ff9a9a;border-radius:6px;padding:2px 7px;font-size:12px}
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
@@ -544,7 +585,7 @@ const POOL = [
 for (const k in TT) {
   if (!TT[k].d) continue; // 공격 안 하는 타워는 특화 강화 없음
   if (k == 'frost') { // 빙결은 공격이 목적이 아니라서 피해 대신 둔화 시간
-    POOL.push({ k: '빙결 둔화', t: k, lab: c => '빙결 둔화 시간 +' + (.5 * pwR(c, 9 / 35)).toFixed(2).replace(/0$/, '') + '초', f: c => B.slT = (B.slT || 0) + .5 * pwR(c, 9 / 35) });
+    POOL.push({ k: '빙결 둔화', t: k, lab: c => '빙결 타워 둔화 시간 +' + (.5 * pwR(c, 9 / 35)).toFixed(2).replace(/0$/, '') + '초', f: c => B.slT = (B.slT || 0) + .5 * pwR(c, 9 / 35) });
     continue;
   }
   const sn = k == 'trap' ? '함정' : short(k); // 가시·기사가 헷갈려서 가시 함정은 '함정' (사용자 2026-12-15). 키(k)는 저장 호환 때문에 그대로
@@ -848,6 +889,7 @@ const Store = {
       meta = Object.assign(META0(), o.meta);
       if (!hadTut && meta.runs > 0) meta.tut = 99; // 이미 플레이해 본 사람은 튜토리얼 건너뜀
       if (!meta.autoW && (meta.recU || meta.spd5)) meta.autoW = 1;
+      if (meta.hist && meta.hist.some(h => h.wave < 0)) meta.hist = meta.hist.filter(h => !(h.wave < 0) || h.fav); // 웨이브 1 전 다시하기로 남은 '웨이브 -1' 기록 정리 (2026-12-21)
       if (meta.up && meta.up.phoenix) { delete meta.up.phoenix; meta.ess = (meta.ess || 0) + 2000; meta.phxR = 1; } // 불사조 연구 삭제 (2026-12-17): 정수 2000 환불
       if (!meta.alchU && meta.recU) meta.alchU = 1; // 이미 일반 15를 깬 저장: 연금술사 해금 // 자동 웨이브는 일반 15 클리어로 해금 (예전엔 헬 15에 묶여 있었음)
       savedRun = o.run || null;
@@ -1832,13 +1874,15 @@ function earnOf(clear) { return Math.floor((wave * 4 + Math.floor(gold / 40) + (
 
 // 다시하기: 확인 → 이번 판은 패배로 정산(정수 지급) → 같은 모드·단계(기록 모드는 같은 맵)로 새 판
 function restartAsk() {
-  offer('<h2>🔄 다시 시작할까요?</h2><div class="gd">이번 판은 <b>패배로 기록</b>되고, 지금까지 웨이브만큼 정수를 받아요 (✦' + earnOf(false) + ').<br>같은 ' + (runRec ? '기록 모드 맵' : (runHard ? '헬 ' : '') + '스테이지 ' + runAsc) + '으로 새 판을 시작해요.</div>',
+  offer('<h2>🔄 다시 시작할까요?</h2><div class="gd">' + (wave == 0 && !running ? '아직 웨이브를 시작하지 않아서 전적에 남지 않아요.' : '이번 판은 <b>패배로 기록</b>되고, 지금까지 웨이브만큼 정수를 받아요 (✦' + earnOf(false) + ').') + '<br>같은 ' + (runRec ? '기록 모드 맵' : (runHard ? '헬 ' : '') + '스테이지 ' + runAsc) + '으로 새 판을 시작해요.</div>',
     [{ lab: '🔄 다시하기', cls: 'big danger', f: restartRun }, { lab: '↩ 돌아가기', f: menu }]);
 }
 function restartRun() {
   const rec = runRec, mid = mapId; // 모드(meta.hard)·단계(meta.asc)는 판 중에 안 바뀌므로 init이 같은 값으로 시작
+  const pre = wave == 0 && !running; // 웨이브 1 시작 전: 전적·판 수에 남기지 않음 (사용자 2026-12-21)
   running = false; enemies = []; q = [];
-  const r = finishRun(false, true);
+  const r = pre ? null : finishRun(false, true);
+  if (pre) { savedRun = null; Store.write(); }
   init(false, rec, rec ? mid : null);
   if (r && r.newAch.length) say('🏆 업적: ' + r.newAch.map(a => a.n).join(', '));
 }
@@ -1925,6 +1969,51 @@ function paradeHtml(sp, pic) {
     im(sp.mon[P.mons[4]][0].base, 'pm d4', 'm:' + P.mons[4]) + im(sp.mon[P.big][0].base, 'pm d5', 'm:' + P.big) +
     (P.spc && sp.mon[P.spc] ? im(sp.mon[P.spc][0].base, 'pm d6', 'm:' + P.spc) : '');
 }
+// ── 게임 시작 화면 (2026-12-21 DA) ──
+// meta.startK: 'stage' | 'rec' (지난번 고른 것), meta.hard: 헬, meta.asc / meta.ascH: 고른 단계
+const stageTxt = (hard, a) => (a ? '적 체력 +' + Math.round((ascHp(a) - 1) * 100) + '% · 이동 +' + Math.round((ascSp(a) - 1) * 100) + '% · 정수 ×' + +ascEss(a).toFixed(2) : '기본 난이도') +
+  (hard ? '<div class="shl">😈 헬: 웨이브 5부터 적 체력 ×1.5·방어력 +3 · 벽돌 장애물 · 판매 환급 0 · 정수 ×1.5</div>' : '');
+function startLabel() {
+  const hard = !!meta.hard && hardOK(), rec = meta.startK == 'rec' && meta[MK('recU', hard)], a = meta[MK('asc', hard)] || 0;
+  return '지난번: ' + (hard ? '헬 ' : '일반 ') + (rec ? '기록 모드' : a ? '스테이지 ' + a : '기본');
+}
+function startSel() {
+  if (meta.hard && !hardOK()) meta.hard = false;
+  const hard = !!meta.hard, kA = MK('asc', hard), kM = MK('ascMax', hard), mx = meta[kM] || 0, recU = !!meta[MK('recU', hard)];
+  if (meta.startK == 'rec' && !recU) meta.startK = 'stage';
+  const isRec = meta.startK == 'rec', a = Math.min(meta[kA] || 0, mx);
+  const cleared = s => s < mx || (s == ASC_MAX && recU);
+  const cell = s => s > mx ? '<span class="sc lock">' + s + '</span>' :
+    '<button class="sc' + (cleared(s) ? ' clr' : '') + (!isRec && s == a ? ' on' : '') + '" onclick="startPick(\'stage\',' + s + ')">' + (s ? s : '기본') + '</button>';
+  const rules = Object.keys(ASC_RULES).filter(lv => a >= lv).map(lv => '<span>⚠️ ' + ASC_RULES[lv].n + '</span>').join('');
+  const h = '<h2>⚔ 게임 시작</h2>' +
+    '<div class="htabs smode"><button class="' + (!hard ? 'on' : '') + '" onclick="startMode(0)">🛡 일반</button>' +
+      '<button class="' + (hard ? 'on hd' : '') + (hardOK() ? '' : ' lk') + '" onclick="startMode(1)">' + (hardOK() ? '😈 헬' : '🔒 헬') + '</button></div>' +
+    (hardOK() ? '' : '<div class="mnote">헬은 일반 스테이지 ' + HARD_AT + '를 열면 고를 수 있어요</div>') +
+    '<div class="scard' + (!isRec ? ' on' : '') + '" onclick="startPick(\'stage\')"><div class="sch"><b>🔥 스테이지</b><small>30웨이브 클리어 시 다음 단계</small></div>' +
+      '<div class="sgrid" onclick="event.stopPropagation()">' + Array.from({ length: ASC_MAX + 1 }, (_, s) => cell(s)).join('') + '</div>' +
+      '<div class="sdesc"><b>' + (a ? '스테이지 ' + a : '기본') + '</b> ' + stageTxt(hard, a) + (rules ? '<div class="srl">' + rules + '</div>' : '') + '</div></div>' +
+    '<div class="scard' + (isRec ? ' on' : '') + (recU ? '' : ' lk') + '" onclick="startPick(\'rec\')"><div class="sch"><b>♾ 기록 모드</b><small>' + (recU ? '최고 웨이브 ' + (meta[MK('rec', hard)] || 0) : '🔒 ' + (hard ? '헬 ' : '') + '스테이지 ' + ASC_MAX + ' 클리어 시 해금') + '</small></div>' +
+      '<div class="sdesc">끝없이 버티며 최고 웨이브에 도전 · 맵은 다음 화면에서 골라요</div></div>';
+  const go = isRec ? '▶ ' + (hard ? '헬 ' : '') + '기록 모드 시작' : '▶ ' + (hard ? '헬 ' : '일반 ') + (a ? '스테이지 ' + a : '기본') + ' 시작';
+  offer(h, [
+    { lab: go, cls: 'big go', f: startGo },
+    { lab: '← 돌아가기', f: title },
+  ], null, 'title');
+}
+function startMode(hd) { if (hd && !hardOK()) return; meta.hard = !!hd; Store.write(); startSel(); }
+function startPick(k, s) {
+  const hard = !!meta.hard;
+  if (k == 'rec' && !meta[MK('recU', hard)]) return;
+  meta.startK = k;
+  if (s != null) { if (s < 0 || s > (meta[MK('ascMax', hard)] || 0)) return; meta[MK('asc', hard)] = s; } // 잠긴 단계는 못 고름
+  Store.write(); startSel();
+}
+function startGo() {
+  const hard = !!meta.hard;
+  if (meta.startK == 'rec' && meta[MK('recU', hard)]) return confirmNew(() => mapSelect(id => { savedRun = null; Store.write(); init(false, true, id); }));
+  confirmNew(() => { savedRun = null; Store.write(); init(); });
+}
 function title() {
   if (infoPop) popClose();
   const retro = achRetro();
@@ -1945,24 +2034,17 @@ function title() {
     '<div class="chips">' + chip('✦', meta.ess, '정수') + chip('🏁', meta.clears + (meta.clearsH || 0), '클리어') + chip('🔥', meta[kM] || 0, (hard ? '헬 ' : '') + '해금 스테이지') + chip('🏆', achCount() + '/' + ACH.length, '업적') + '</div>';
   const items = [];
   if (savedRun) items.push({ lab: '▶ 이어하기 (웨이브 ' + (savedRun.wave + 1) + '부터)', cls: 'big go', f: () => init(true) });
-  items.push({ lab: tutNeed() ? '▶ 시작하기 (튜토리얼)' : savedRun ? '새 게임 (진행 중인 판 삭제)' : '새 게임', cls: savedRun ? 'big' : 'big go', f: () => confirmNew(() => { savedRun = null; Store.write(); tutNeed() ? init(false, false, null, true) : init(); }) }); // 처음이면 튜토리얼 판
-  if (meta[MK('recU', hard)]) items.push({ lab: '♾ ' + (hard ? '헬 ' : '') + '기록 모드 (최고 웨이브 ' + (meta[MK('rec', hard)] || 0) + ')', cls: 'big rec', f: () => confirmNew(() => mapSelect(id => { savedRun = null; Store.write(); init(false, true, id); })) });
-  items.push({
-    lab: hard ? '😈 모드: 헬' : hardOK() ? '🛡 모드: 일반' : '🔒 헬 모드 (일반 스테이지 ' + HARD_AT + ' 해금 시)', cls: 'seg' + (hard ? ' hard' : ''), dis: !hardOK(),
-    f: () => { meta.hard = !meta.hard; Store.write(); title(); },
-  });
-  items.push({
-    lab: '🔥 스테이지' + (meta[kA] ? ' ' + meta[kA] : ': 기본') + (meta[kM] > 0 ? ' ▸' : ''), cls: 'seg', dis: !(meta[kM] > 0),
-    f: () => { meta[kA] = ((meta[kA] || 0) + 1) % (meta[kM] + 1); Store.write(); title(); },
-  });
+  // 게임 시작 하나로 합침 (사용자 2026-12-21 DA): 누르면 일반/헬 · 스테이지/기록 모드를 한 화면에서 고름
+  if (tutNeed()) items.push({ lab: '▶ 시작하기 (튜토리얼)', cls: 'big go', f: () => confirmNew(() => { savedRun = null; Store.write(); init(false, false, null, true); }) });
+  else items.push({ lab: (savedRun ? '새 게임 시작' : '▶ 게임 시작') + ' · ' + startLabel(), html: '<span class="stb"><b>' + (savedRun ? '새 게임 시작' : '▶ 게임 시작') + '</b><small>' + startLabel() + '</small></span>', cls: savedRun ? 'big' : 'big go', f: startSel });
   items.push(
     { lab: '🔬 연구소', cls: 'tile', f: lab },
     { lab: '📖 도감', cls: 'tile', f: () => guide('mon') },
     { lab: '🏆 업적 ' + achCount() + '/' + ACH.length, cls: 'tile', f: () => achList() },
-    { lab: '📜 전적', cls: 'tile', f: () => histList() },
+    { lab: '📜 전적', cls: 'tile', f: () => histList(title, 'rec') },
     { lab: '💡 도움말', cls: 'tile', f: () => help('basic') },
     { lab: '⚙️ 설정', cls: 'tile', f: () => settings(title) });
-  offer(head + (retro.length ? '<div class="mnote" style="opacity:1;color:#ffd23f">🏆 지난 기록으로 업적 ' + retro.length + '개 달성: ' + retro.map(a => a.n).join(', ') + ' (+✦' + retro.reduce((s, a) => s + a.r, 0) + ')</div>' : '') + '<div class="mnote">' + (hard ? '헬: 벽돌 장애물, 판매 환급 0, 정수 ×1.5' : '최고 웨이브 ' + meta.best + ' · 플레이 ' + meta.runs + '판') + (meta[kA] > 10 ? '<br>⚠️ ' + Object.keys(ASC_RULES).filter(lv => meta[kA] >= lv).map(lv => ASC_RULES[lv].n).join(' · ') : '') + (!meta[MK('recU', hard)] ? '<br>♾ 스테이지 ' + ASC_MAX + ' 클리어 시 ' + (hard ? '헬 ' : '') + '기록 모드 해금' : '') + '</div><div class="ver"><a id="verBtn">' + verLabel() + ' · 패치 내역</a></div>', items, null, 'title');
+  offer(head + (retro.length ? '<div class="mnote" style="opacity:1;color:#ffd23f">🏆 지난 기록으로 업적 ' + retro.length + '개 달성: ' + retro.map(a => a.n).join(', ') + ' (+✦' + retro.reduce((s, a) => s + a.r, 0) + ')</div>' : '') + '<div class="mnote">최고 웨이브 ' + meta.best + ' · 플레이 ' + meta.runs + '판</div><div class="ver"><a id="verBtn">' + verLabel() + ' · 패치 내역</a></div>', items, null, 'title');
   const vb = $('verBtn'); if (vb) vb.onclick = () => patchNotes(title);
 }
 
@@ -2034,7 +2116,7 @@ function menu() {
   offer(h, [
     { lab: '▶ 계속하기', f: () => {} },
     { lab: '📖 도감', f: () => guide('mon', menu) },
-    { lab: '📜 전적', f: () => histList(menu) },
+    { lab: '📜 전적', f: () => histList(menu, 'rec') },
     { lab: '💡 도움말·공략', f: () => help(runAsc > 10 ? 'hard' : 'basic', menu) },
     { lab: soundLabel(), f: () => { soundCycle(); menu(); } },
     { lab: '📋 ' + verLabel() + ' 패치 내역', f: () => patchNotes(menu) },
@@ -5101,7 +5183,7 @@ function histRecord(clear, earned) {
   }));
   const rec = {
     id: Date.now(), d: new Date().toISOString().slice(0, 16).replace('T', ' '),
-    hard: !!runHard, rec: !!runRec, asc: runAsc, clear: !!clear, wave: clear ? 30 : wave - 1, cmd: runCmd || null, cmd2: runCmd2 || null, noc: !!runNoCmd,
+    hard: !!runHard, rec: !!runRec, asc: runAsc, clear: !!clear, wave: clear ? 30 : Math.max(0, wave - 1), cmd: runCmd || null, cmd2: runCmd2 || null, noc: !!runNoCmd,
     rel: Object.keys(rel), picks: { ...picks }, by: Object.fromEntries(Object.entries(rs.by).map(([k, v]) => [k, Math.round(v)])),
     t: Math.round(rs.t), tot: Math.round(tot), top, deck,
     evo: [...new Set(towers.filter(t => t.br).map(t => short(t.k) + '·' + EVO[t.k][t.br].n))],
@@ -5131,51 +5213,80 @@ function histLine(h) {
   return (h.fav ? '❤️ ' : '') + h.d.slice(5) + ' · ' + histName(h) + ' · ' + (h.rec ? '웨이브 ' + h.wave + ' 돌파' : h.clear ? '🏆 클리어' : '💀 웨이브 ' + (h.wave + 1) + ' 패배') +
     (h.cmd ? ' · ' + CMDS[h.cmd] : h.noc ? ' · 사령관 없음' : '') + (h.hero ? ' · ' + HEROES[h.hero.hk].ic : '');
 }
-
-// 전적 목록: ♡ 기록이 맨 위, 그다음 최근 순
-function histList(back) {
-  back = typeof back == 'function' ? back : title;
-  const list = (meta.hist || []).slice().sort((a, b) => (b.fav - a.fav) || (b.id - a.id));
-  const wins = (meta.hist || []).filter(h => h.clear).length;
-  offer('<h2>📜 전적</h2><div class="mnote">최근 ' + HIST_KEEP + '판 보관 · ❤️ 누른 판은 하트를 풀 때까지 보관<br>보관 중 ' + list.length + '판 (클리어 ' + wins + ')</div>' +
-        (list.length ? '' : '<p>아직 기록이 없어요. 한 판을 끝내면 여기에 쌓여요.</p>'),
-    list.map(h => ({ lab: histLine(h), cls: 'opt', f: () => histView(h.id, back) })).concat([{ lab: '← 돌아가기', f: back }]));
+// ── 전적 화면 (2026-12-21 CZ 개편: 목록 탭 즐겨찾기/최근, 상세는 핵심 숫자 + 요약·맵·피해 탭) ──
+let _hBack = null, _hTab = 'rec', _hvTab = 'sum';
+const hW = h => Math.max(0, h.wave); // 예전 기록 중 웨이브 -1(웨이브 1 전에 다시하기)
+const hRes = h => h.rec ? ['W' + hW(h), 'rec', '웨이브 ' + hW(h) + ' 돌파'] : h.clear ? ['클리어', 'win', '클리어'] : ['패배', 'lose', '웨이브 ' + (hW(h) + 1) + ' 패배'];
+const hTitle = h => h.rec ? '♾ 기록 모드' + (h.mp ? ' · ' + mapName(h.mp).split(' · ')[0] : '') + (h.hard ? ' (헬)' : '') : histName(h);
+const hNum = n => n >= 1e5 ? fmtN(n) : Math.round(n).toLocaleString('en-US');
+const hEsc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// 목록 한 줄: 결과 배지 · 모드 · 사령관 아이콘 · 날짜
+function histRow(h) {
+  const [rl, rc, rt] = hRes(h);
+  return '<span class="hrw"><span class="hbd ' + rc + '">' + rl + '</span><span class="hrm"><b>' + hTitle(h) + '</b><small>' + (h.rec || h.clear ? '' : rt + (h.cmd || h.noc ? ' · ' : '')) + (h.cmd ? CMDS[h.cmd] : h.noc ? '사령관 없음' : h.rec ? '사령관 없음' : '') + (h.hero ? ' · ' + HEROES[h.hero.hk].n : '') + '</small></span>' +
+    (h.cmd ? iconImg('cmd', h.cmd, 'hri') : '') + (h.hero ? heroIcon(h.hero.hk, 'hri') : '') + '<span class="hrd">' + (h.fav ? '❤️<br>' : '') + h.d.slice(5, 10) + '</span></span>';
+}
+// 전적 목록: 탭 = 즐겨찾기 / 최근 기록
+function histList(back, tab) {
+  if (typeof back == 'function') _hBack = back; else if (!_hBack) _hBack = title;
+  if (tab) _hTab = tab;
+  const all = (meta.hist || []).slice().sort((a, b) => b.id - a.id), fav = all.filter(h => h.fav);
+  if (_hTab == 'fav' && !fav.length && !tab) _hTab = 'rec';
+  const recent = all, list = _hTab == 'fav' ? fav : recent; // 최근 기록 = 날짜순 전체 (하트 판 포함, 하트 표시)
+  const wins = all.filter(h => h.clear).length;
+  offer('<h2>📜 전적</h2><div class="htabs"><button class="' + (_hTab == 'fav' ? 'on' : '') + '" onclick="histList(null,\'fav\')">❤️ 즐겨찾기 ' + fav.length + '</button><button class="' + (_hTab == 'rec' ? 'on' : '') + '" onclick="histList(null,\'rec\')">🕘 최근 기록 ' + recent.length + '</button></div>' +
+        '<div class="mnote">' + (_hTab == 'fav' ? '하트를 누른 판은 계속 보관돼요' : '최근 ' + HIST_KEEP + '판까지 보관 · 마음에 드는 판은 하트로 보관') + ' · 전체 클리어 ' + wins + '</div>' +
+        (list.length ? '' : '<p class="mnote">' + (_hTab == 'fav' ? '아직 즐겨찾기한 판이 없어요. 기록을 열고 🤍를 눌러 보세요.' : '아직 기록이 없어요. 한 판을 끝내면 여기에 쌓여요.') + '</p>'),
+    list.map(h => ({ html: histRow(h), lab: histLine(h), cls: 'opt hrow', f: () => histView(h.id, null, 'sum') })).concat([{ lab: '← 돌아가기', f: _hBack }]));
 }
 
-// 한 판 상세: 지도(실제 타워 그림, 누르면 정보) → 위험했던 순간 → 덱(그림 칸) → 사령관·영웅 → 유물·강화 → 피해
+// 한 판 상세
 const histTw = h => (h.map || '').split(';').filter(Boolean).map(p => { const [x, y, k, lv, br, rd] = p.split(','); return { x: +x, y: +y, k: TDECODE[k], lv: +lv, br: br || null, rd: rd == null || rd === '' ? null : +rd }; }).filter(t => t.k);
-const twIcon = (k, lv, br) => { const sp = typeof sprites == 'function' && sprites(); const u = sp ? spriteUrl(towerImg(sp, k, lv || 1, br)) : ''; return u ? '<img class="tic" src="' + u + '">' : ''; };
-function histView(id, back) {
+const twIcon = (k, lv, br, cl) => { const sp = typeof sprites == 'function' && sprites(); const u = sp ? spriteUrl(towerImg(sp, k, lv || 1, br)) : ''; return u ? '<img class="' + (cl || 'tic') + '" src="' + u + '">' : ''; };
+function histView(id, back, tab) {
+  if (typeof back == 'function') _hBack = back;
+  if (tab) _hvTab = tab;
   const h = (meta.hist || []).find(x => x.id == id);
-  if (!h) return histList(back);
-  const tm = Math.round(h.dg.rt || h.t), tw = histTw(h);
-  let s = '<h2>' + (h.rec ? '♾ ' : h.clear ? '🏆 ' : '💀 ') + histName(h) + '</h2><div class="mnote">' + h.d + ' · ' +
-    (h.rec ? '웨이브 ' + h.wave + ' 돌파' : h.clear ? '클리어' : '웨이브 ' + (h.wave + 1) + '에서 패배') + ' · 정수 ✦' + h.ess + (h.mp ? ' · 🗺 ' + mapName(h.mp) : '') + '</div>';
-  const map = histMap(h);
-  if (map) s += '<img class="hmap" src="' + map + '" onclick="histTap(event,' + h.id + ')"><div id="hmapInfo" class="hmi">타워를 누르면 정보가 나와요</div>';
-  s += '<div class="hv"><div class="hs">' + (h.dg.close != null ? '<div>⚠️ 가장 위험했던 순간: 웨이브 ' + h.dg.cw + ', ' + (h.dg.close < .05 ? '적이 출구에 도착' : '출구 ' + h.dg.close + '칸 앞') + '</div>' : '') +
-    '<div>💔 놓친 적 ' + h.dg.leak + ' · 🐢 0.5배속 ' + h.dg.slow + '초 · ⏱ 전투 ' + Math.floor(tm / 60) + '분 ' + (tm % 60) + '초</div></div>';
-  // 덱: 타워 그림 + 이름 + 개수, 진화는 그 타워 칸에
-  const ks = Object.keys(h.deck);
-  s += '<div class="hh">🏰 덱</div><div class="hg">' + (ks.length ? ks.map(k => {
-    const ev = h.evo.filter(e => e.startsWith(short(k) + '·')).map(e => e.split('·')[1]);
-    const lvMax = Math.max(0, ...tw.filter(t => t.k == k).map(t => t.lv));
-    return '<div class="hc">' + twIcon(k, lvMax, null) + '<div><b>' + short(k) + ' ×' + h.deck[k] + '</b>' + (lvMax ? '<small>최고 Lv' + lvMax + '</small>' : '') + (ev.length ? '<small>진화: ' + ev.join(', ') + '</small>' : '') + '</div></div>';
-  }).join('') : '<div class="hc">타워 없음</div>') + '</div>';
-  // 사령관·영웅
-  s += '<div class="hg">' +
-    '<div class="hc">' + (h.cmd ? iconImg('cmd', h.cmd, 'tic') + '<div><b>' + CMDS[h.cmd] + '</b><small>' + cmdDesc(h.cmd) + '</small></div>' : '<div><b>사령관 없음</b>' + (h.noc ? '<small>도전: 정수 +15%</small>' : '') + '</div>') + '</div>' +
-    '<div class="hc">' + (h.hero ? heroIcon(h.hero.hk, 'tic') + '<div><b>' + HEROES[h.hero.hk].n + (h.hero.lv ? ' Lv' + h.hero.lv : '') + '</b><small>' + (h.hero.lv ? '영웅' : '소환만 하고 배치 안 함') + '</small></div>' : '<div><b>영웅 없음</b></div>') + '</div></div>';
-  if (h.syn.length) s += '<div class="hh">🔗 시너지</div><div class="hchips">' + h.syn.map(n => '<span>' + n + '</span>').join('') + '</div>';
-  s += '<div class="hh">💎 유물</div>' + (h.rel.length ? '<div class="hg">' + h.rel.map(k => { const r = RELICS.find(r => r.k == k) || { n: k }; return '<div class="hc">' + iconImg('relic', k, 'tic') + '<div><b>' + r.n + '</b></div></div>'; }).join('') + '</div>' : '<div class="hchips"><span>없음</span></div>');
-  s += '<div class="hh">⬆️ 강화</div><div class="hchips">' + (Object.entries(h.picks).map(([k, v]) => '<span>' + k + (v > 1 ? ' <b>×' + v + '</b>' : '') + '</span>').join('') || '<span>없음</span>') + '</div>';
-  if (h.tot > 0) s += '<div class="hh">💥 초당 피해(DPS) ' + Math.round(h.tot / Math.max(1, h.t)) + ' <small>· 총 ' + fmtN(h.tot) + '</small></div><div class="dps hvd">' + barsHtml(h.by, Math.max(1, h.t)) +
-    (h.top.length ? '<div class="dh" style="margin-top:8px">가장 많이 때린 타워</div>' + h.top.map((t, i) =>
-      '<div class="tr"><span>' + (i + 1) + '. ' + t.n + ' Lv' + t.lv + (t.s ? ' <i>' + t.s + '</i>' : '') + '</span><span>' + fmtN(t.d) + ' <small>' + (t.d / h.tot * 100).toFixed(1) + '%</small></span></div>').join('') : '') + '</div>';
+  if (!h) return histList();
+  const tm = Math.round(h.dg.rt || h.t), tw = histTw(h), [rl, rc, rt] = hRes(h), sec = Math.max(1, h.t);
+  const tile = (lab, val, sub) => '<div class="hti"><small>' + lab + '</small><b>' + val + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</div>';
+  let s = '<div class="hv2"><div class="hhd"><span class="hbd ' + rc + '">' + rl + '</span><b>' + hTitle(h) + '</b><span>' + rt + '</span></div>' +
+    '<div class="mnote">' + h.d + (h.mp ? ' · 🗺 ' + mapName(h.mp) : '') + '</div>' +
+    '<div class="htg">' +
+      tile('초당 피해', h.tot > 0 ? hNum(h.tot / sec) : '-', h.tot > 0 ? '총 ' + fmtN(h.tot) : '') +
+      tile('정수', '✦' + fmtN(h.ess), '') +
+      tile('놓친 적', h.dg.leak + '마리', h.dg.close != null ? '고비: 웨이브 ' + h.dg.cw + (h.dg.close < .05 ? ' (출구 도착)' : ' (출구 ' + h.dg.close + '칸 앞)') : '') +
+      tile('전투 시간', Math.floor(tm / 60) + '분 ' + (tm % 60) + '초', h.dg.slow ? '0.5배속 ' + h.dg.slow + '초' : '') +
+    '</div>' +
+    // 구성 한 줄: 사령관 · 영웅 · 유물 아이콘
+    '<div class="hcm">' + (h.cmd ? '<span>' + iconImg('cmd', h.cmd, 'hri') + CMDS[h.cmd] + '</span>' : '<span>' + (h.noc ? '사령관 없음 (도전)' : '사령관 없음') + '</span>') +
+      (h.hero ? '<span>' + heroIcon(h.hero.hk, 'hri') + HEROES[h.hero.hk].n + (h.hero.lv ? ' Lv' + h.hero.lv : '') + '</span>' : '') +
+      h.rel.map(k => { const r = RELICS.find(r => r.k == k) || { n: k }; return '<span>' + iconImg('relic', k, 'hri') + r.n + '</span>'; }).join('') + '</div>' +
+    '<div class="htabs"><button class="' + (_hvTab == 'sum' ? 'on' : '') + '" onclick="histView(' + h.id + ',null,\'sum\')">요약</button><button class="' + (_hvTab == 'map' ? 'on' : '') + '" onclick="histView(' + h.id + ',null,\'map\')">맵</button><button class="' + (_hvTab == 'dmg' ? 'on' : '') + '" onclick="histView(' + h.id + ',null,\'dmg\')">피해</button></div>';
+  if (_hvTab == 'sum') {
+    // 덱: 피해 비율 순 한 줄씩 (아이콘 · 이름×개수 · 진화/최고 레벨 · 피해 막대)
+    const tot = h.tot > 0 ? h.tot : 0, ks = Object.keys(h.deck).sort((a, b) => ((h.by || {})[b] || 0) - ((h.by || {})[a] || 0) || h.deck[b] - h.deck[a]);
+    const big = ks.filter(k => !tot || ((h.by || {})[k] || 0) / tot >= .04), small = ks.filter(k => !big.includes(k));
+    s += '<div class="hdk">' + big.map(k => {
+      const ev = h.evo.filter(e => e.startsWith(short(k) + '·')).map(e => e.split('·')[1]), lvMax = Math.max(0, ...tw.filter(t => t.k == k).map(t => t.lv)), pc = tot ? ((h.by || {})[k] || 0) / tot * 100 : 0;
+      return '<div class="hdr">' + twIcon(k, lvMax, null, 'hdi') + '<span class="hdn"><b>' + short(k) + ' ×' + h.deck[k] + '</b><small>' + (ev.length ? ev.join('·') : '진화 없음') + (lvMax ? ' · 최고 Lv' + lvMax : '') + '</small></span>' +
+        (tot ? '<span class="hdb"><i style="width:' + pc.toFixed(0) + '%;background:' + TT[k].col + '"></i></span><span class="hdp">' + pc.toFixed(0) + '%</span>' : '') + '</div>';
+    }).join('') + (small.length ? '<div class="hds">+ ' + small.map(k => short(k) + ' ' + h.deck[k]).join(' · ') + ' (각 4% 미만)</div>' : '') + (ks.length ? '' : '<div class="hds">타워 없음</div>') + '</div>';
+    const pk = Object.entries(h.picks).sort((a, b) => b[1] - a[1]);
+    s += '<div class="hmini">' + (h.syn.length ? '<div><em>시너지</em>' + h.syn.join(' · ') + '</div>' : '') +
+      '<div><em>강화</em>' + (pk.length ? pk.map(([k, v]) => k + (v > 1 ? ' ' + v : '')).join(' · ') : '없음') + '</div></div>';
+  } else if (_hvTab == 'map') {
+    const map = histMap(h);
+    s += map ? '<img class="hmap" src="' + map + '" onclick="histTap(event,' + h.id + ')"><div id="hmapInfo" class="hmi">타워를 누르면 정보가 나와요</div>' : '<div class="hds">지도 기록 없음</div>';
+  } else {
+    s += h.tot > 0 ? '<div class="dps hvd">' + barsHtml(h.by, sec) +
+      (h.top.length ? '<div class="dh" style="margin-top:10px">가장 많이 때린 타워</div>' + h.top.map((t, i) =>
+        '<div class="tr"><span>' + (i + 1) + '. ' + t.n + ' Lv' + t.lv + (t.s ? ' <i>' + t.s + '</i>' : '') + '</span><span>' + fmtN(t.d) + ' <small>' + (t.d / h.tot * 100).toFixed(1) + '%</small></span></div>').join('') : '') + '</div>' : '<div class="hds">피해 기록 없음</div>';
+  }
   s += '</div>';
   offer(s, [
-    { lab: h.fav ? '❤️ 즐겨찾기 해제' : '🤍 즐겨찾기 (계속 보관)', f: () => { h.fav = !h.fav; if (!h.fav) histTrim(); Store.write(); histView(id, back); } },
-    { lab: '← 전적 목록', f: () => histList(back) },
+    { lab: h.fav ? '❤️ 즐겨찾기 해제' : '🤍 즐겨찾기', f: () => { h.fav = !h.fav; if (!h.fav) histTrim(); Store.write(); histView(id); } },
+    { lab: '← 전적 목록', f: () => histList(null, _hTab) },
   ]);
 }
 // 지도에서 누른 칸의 타워·영웅 정보
@@ -6564,8 +6675,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.98';
+const VER = '0.99';
 const PATCH_NOTES = [
+  { v: '0.99', d: '12/21', l: ['▶ 게임 시작 하나로: 누르면 일반/헬, 스테이지(칸에서 바로 고르기)/기록 모드를 한 화면에서', '📜 전적: 즐겨찾기 / 최근 기록 탭, 상세는 핵심 숫자 + 요약·맵·피해 탭', '웨이브 1 전에 다시하기한 판은 전적에 남지 않음', '강화 카드 문구: 빙결 타워 둔화 시간 (다른 둔화엔 적용 안 됨)'] },
   { v: '0.98', d: '12/21', l: ['❓ 메인 화면 반응 연출을 도트 연출로 새로 만듦', '연출 중에는 눌러도 끊기지 않게'] },
   { v: '0.97', d: '12/21', l: ['🔄 메뉴에 다시하기: 이번 판은 패배로 정산하고 같은 모드·단계로 새 판', '⚡ 번개: 적이 적으면 같은 적을 최대 2번까지 연쇄 · 주변에 적이 없으면 낙뢰(피해 1.5배)', '❓ 메인 화면 몬스터·타워를 눌러 보세요… (숨은 업적 4개)', '👑 영웅 배치: 고른 2×2 네모 안 어디를 눌러도 설치', '🔥 대폭발: 폭발 피해 +30% · ☠ 독: 일반 몬스터 피해 1.5% → 1.2%', '🗺 기록 모드 Y자 맵 절벽 줄임 (지을 칸이 다른 맵과 비슷하게)', '🛡 강철 슬라임 방어력 4 → 0, 첫 강철 슬라임(6웨이브) 체력 하향'] },
   { v: '0.96', d: '12/18', l: ['튜토리얼: 나갈 때 "진행이 저장되지 않아요" 확인창 (안내가 실제와 달랐음)', '튜토리얼: 10웨이브 보스를 잡아도 유물 없이 바로 강화 카드 (일반 모드는 그대로)'] },
@@ -11721,12 +11833,12 @@ function eggApply(el, s) {
   el.style.filter = s.fl || '';
 }
 function eggTw(el, dur, f, end) { Egg.tw = Egg.tw.filter(t => t.el !== el); Egg.tw.push({ el, t0: Egg.now, dur, f, end }); eggKick(); }
-const ez = { out: p => 1 - (1 - p) * (1 - p), io: p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), bump: p => Math.sin(p * Math.PI) };
+const egEz = { out: p => 1 - (1 - p) * (1 - p), io: p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), bump: p => Math.sin(p * Math.PI) };
 // ── 그리기 도구 ──
-const D = {
+const egD = {
   px: (g, p, k) => { g.globalAlpha = 1 - k * k; g.fillStyle = p.col; const s = p.size * (1 - k * .5); g.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s); g.globalAlpha = 1; },
   ic: (g, p, k) => { const im = eggIcon(p.ic); if (!im) return; g.globalAlpha = p.fade === false ? 1 : 1 - Math.max(0, k - .7) / .3; const sc = p.sc || 2, w = im.width * sc, h = im.height * sc; g.save(); g.translate(p.x, p.y); g.rotate((p.rot || 0) + (p.spin || 0) * p.age); if (p.coin) g.scale(Math.cos(p.age * 9), 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); g.globalAlpha = 1; },
-  ring: (g, p, k) => { g.globalAlpha = 1 - k; g.strokeStyle = p.col; g.lineWidth = p.w || 3; g.beginPath(); g.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * ez.out(k), 0, 7); g.stroke(); g.globalAlpha = 1; },
+  ring: (g, p, k) => { g.globalAlpha = 1 - k; g.strokeStyle = p.col; g.lineWidth = p.w || 3; g.beginPath(); g.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * egEz.out(k), 0, 7); g.stroke(); g.globalAlpha = 1; },
   bolt: (g, p, k) => { // 게임 번개처럼 톱니 + 빛
     g.globalAlpha = 1 - k; g.lineCap = 'round';
     for (const [w, col] of [[7, p.glow || 'rgba(255,224,102,.35)'], [3, p.col], [1.2, '#fff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(p.x, p.y); for (let i = 1; i < p.pts.length; i++) g.lineTo(p.pts[i][0], p.pts[i][1]); g.stroke(); }
@@ -11737,87 +11849,87 @@ const D = {
   beam: (g, p, k) => { g.globalAlpha = 1 - k; g.fillStyle = p.col; g.fillRect(0, p.y - 3, Egg.cv.width, 6); g.fillStyle = '#fff'; g.fillRect(0, p.y - 1, Egg.cv.width, 2); g.globalAlpha = 1; },
   line: (g, p, k) => { g.globalAlpha = 1 - k; g.strokeStyle = p.col; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + p.dx, p.y + p.dy); g.stroke(); g.globalAlpha = 1; },
 };
-const P = { // 입자 만들기
-  burst: (x, y, o) => { for (let i = 0; i < (o.n || 12); i++) { const a = (o.a0 != null ? o.a0 : 0) + Math.random() * (o.arc || 6.283), v = (o.spd || 90) * (.4 + Math.random() * .8); eggAdd({ draw: D.px, x: x + (Math.random() - .5) * (o.sx || 6), y: y + (Math.random() - .5) * (o.sy || 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), grav: o.grav || 0, life: (o.life || .6) * (.7 + Math.random() * .6), size: o.size || 3, col: o.cols[i % o.cols.length], delay: o.delay ? Math.random() * o.delay : 0 }); } },
-  icon: (ic, x, y, o) => eggAdd(Object.assign({ draw: D.ic, ic, x, y, life: 1 }, o)),
-  ring: (x, y, o) => eggAdd(Object.assign({ draw: D.ring, x, y, r0: 4, r1: 30, life: .5, col: '#fff' }, o)),
-  bolt: (x1, y1, x2, y2, o) => { const pts = [[x1, y1]]; for (let i = 1; i < 6; i++) { const t = i / 6; pts.push([x1 + (x2 - x1) * t + (Math.random() - .5) * 12, y1 + (y2 - y1) * t + (Math.random() - .5) * 12]); } pts.push([x2, y2]); return eggAdd(Object.assign({ draw: D.bolt, x: x1, y: y1, pts, life: .35, col: '#ffe066' }, o)); },
-  puff: (x, y, o) => { for (let i = 0; i < (o.n || 4); i++) eggAdd({ draw: D.puff, x: x + (Math.random() - .5) * (o.sx || 20), y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 30 + (o.vx || 0), vy: -15 - Math.random() * 20, life: (o.life || .9) * (.8 + Math.random() * .4), size: o.size || 8, col: o.col || '#e8eef4', a: o.a, delay: Math.random() * (o.delay || .15) }); },
-  spr: (el, x, y, o) => { const r = el.getBoundingClientRect(); return eggAdd(Object.assign({ draw: D.spr, img: el, x, y, w: r.width, h: r.height, life: 1 }, o)); },
-  beam: (y, o) => eggAdd(Object.assign({ draw: D.beam, x: 0, y, life: .45, col: '#5ec8f2' }, o)),
+const egP = { // 입자 만들기
+  burst: (x, y, o) => { for (let i = 0; i < (o.n || 12); i++) { const a = (o.a0 != null ? o.a0 : 0) + Math.random() * (o.arc || 6.283), v = (o.spd || 90) * (.4 + Math.random() * .8); eggAdd({ draw: egD.px, x: x + (Math.random() - .5) * (o.sx || 6), y: y + (Math.random() - .5) * (o.sy || 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), grav: o.grav || 0, life: (o.life || .6) * (.7 + Math.random() * .6), size: o.size || 3, col: o.cols[i % o.cols.length], delay: o.delay ? Math.random() * o.delay : 0 }); } },
+  icon: (ic, x, y, o) => eggAdd(Object.assign({ draw: egD.ic, ic, x, y, life: 1 }, o)),
+  ring: (x, y, o) => eggAdd(Object.assign({ draw: egD.ring, x, y, r0: 4, r1: 30, life: .5, col: '#fff' }, o)),
+  bolt: (x1, y1, x2, y2, o) => { const pts = [[x1, y1]]; for (let i = 1; i < 6; i++) { const t = i / 6; pts.push([x1 + (x2 - x1) * t + (Math.random() - .5) * 12, y1 + (y2 - y1) * t + (Math.random() - .5) * 12]); } pts.push([x2, y2]); return eggAdd(Object.assign({ draw: egD.bolt, x: x1, y: y1, pts, life: .35, col: '#ffe066' }, o)); },
+  puff: (x, y, o) => { for (let i = 0; i < (o.n || 4); i++) eggAdd({ draw: egD.puff, x: x + (Math.random() - .5) * (o.sx || 20), y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 30 + (o.vx || 0), vy: -15 - Math.random() * 20, life: (o.life || .9) * (.8 + Math.random() * .4), size: o.size || 8, col: o.col || '#e8eef4', a: o.a, delay: Math.random() * (o.delay || .15) }); },
+  spr: (el, x, y, o) => { const r = el.getBoundingClientRect(); return eggAdd(Object.assign({ draw: egD.spr, img: el, x, y, w: r.width, h: r.height, life: 1 }, o)); },
+  beam: (y, o) => eggAdd(Object.assign({ draw: egD.beam, x: 0, y, life: .45, col: '#5ec8f2' }, o)),
 };
 // 몸 움직임 (요소 그대로 transform)
-const BD = {
-  hit: el => eggTw(el, .32, p => ({ sx: 1 + .25 * ez.bump(p), sy: 1 - .22 * ez.bump(p), fl: p < .25 ? 'brightness(2.6)' : '' })),
-  hop: (el, h) => eggTw(el, .42, p => ({ y: -(h || 14) * ez.bump(p), sx: p < .15 ? 1.15 : 1, sy: p < .15 ? .85 : 1 })),
+const egB = {
+  hit: el => eggTw(el, .32, p => ({ sx: 1 + .25 * egEz.bump(p), sy: 1 - .22 * egEz.bump(p), fl: p < .25 ? 'brightness(2.6)' : '' })),
+  hop: (el, h) => eggTw(el, .42, p => ({ y: -(h || 14) * egEz.bump(p), sx: p < .15 ? 1.15 : 1, sy: p < .15 ? .85 : 1 })),
 };
 
 // ── 5번째 이스터에그 ──
 const EGG_DO = {
   split: el => { const q = eggXY(el); eggTw(el, 1.6, p => p < .2 ? { sx: 1 + p * 2.5, sy: 1 - p * 2 } : p < .8 ? { op: 0 } : { op: (p - .8) * 5, sy: .6 + (p - .8) * 2 });
-    for (const s of [-1, 1]) P.spr(el, q.x, q.bot, { vx: s * 70, vy: -150, grav: 520, floor: q.bot, bounce: .45, sc: .62, life: 1.3, delay: .3 });
-    P.burst(q.x, q.y + 6, { n: 14, cols: ['#7ed957', '#b6f59a', '#3a9a2a'], spd: 110, grav: 300, delay: .3 }); eggBub(el, '뿅!'); },
+    for (const s of [-1, 1]) egP.spr(el, q.x, q.bot, { vx: s * 70, vy: -150, grav: 520, floor: q.bot, bounce: .45, sc: .62, life: 1.3, delay: .3 });
+    egP.burst(q.x, q.y + 6, { n: 14, cols: ['#7ed957', '#b6f59a', '#3a9a2a'], spd: 110, grav: 300, delay: .3 }); eggBub(el, '뿅!'); },
   split4: el => { const q = eggXY(el); eggTw(el, 1.8, p => p < .15 ? { sy: .5, sx: 1.4 } : p < .85 ? { op: 0 } : { op: 1 });
-    for (const v of [-110, -40, 40, 110]) P.spr(el, q.x, q.bot, { vx: v, vy: -170, grav: 520, floor: q.bot, bounce: .35, sc: .5, life: 1.5, delay: .25 });
-    P.burst(q.x, q.y, { n: 16, cols: ['#c07aff', '#e6c8ff'], spd: 120, grav: 250, delay: .25 }); setTimeout(() => eggBub(el, '…다시 하나!'), 1300); },
-  baby: (el, pr) => { if (pr) { const dx = eggXY(pr).x - eggXY(el).x; eggTw(el, 1.8, p => { const m = p < .35 ? ez.out(p / .35) : p > .75 ? 1 - ez.io((p - .75) / .25) : 1; return { x: dx * .75 * m, sx: 1 - .35 * m, sy: 1 - .35 * m, op: 1 - .55 * m }; }); setTimeout(() => eggBub(pr, '쉿, 내 뒤로!'), 500); }
+    for (const v of [-110, -40, 40, 110]) egP.spr(el, q.x, q.bot, { vx: v, vy: -170, grav: 520, floor: q.bot, bounce: .35, sc: .5, life: 1.5, delay: .25 });
+    egP.burst(q.x, q.y, { n: 16, cols: ['#c07aff', '#e6c8ff'], spd: 120, grav: 250, delay: .25 }); setTimeout(() => eggBub(el, '…다시 하나!'), 1300); },
+  baby: (el, pr) => { if (pr) { const dx = eggXY(pr).x - eggXY(el).x; eggTw(el, 1.8, p => { const m = p < .35 ? egEz.out(p / .35) : p > .75 ? 1 - egEz.io((p - .75) / .25) : 1; return { x: dx * .75 * m, sx: 1 - .35 * m, sy: 1 - .35 * m, op: 1 - .55 * m }; }); setTimeout(() => eggBub(pr, '쉿, 내 뒤로!'), 500); }
     else { eggTw(el, 1.6, p => ({ sy: p < .15 ? 1 - p * 4.5 : p > .8 ? .32 + (p - .8) * 3.4 : .32, sx: p < .8 ? 1.25 : 1 })); setTimeout(() => eggBub(el, '…'), 400); } },
   burn: el => { const q = eggXY(el); eggTw(el, 1.6, p => ({ fl: 'brightness(' + (1.3 + .5 * Math.sin(p * 30)) + ') saturate(2)', sx: 1 + .06 * Math.sin(p * 25), sy: 1 - .06 * Math.sin(p * 25) }));
-    for (let i = 0; i < 4; i++) P.burst(q.x, q.bot - 4, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#b83a1a'], spd: 30, up: 80, sx: q.w * .7, life: .7, delay: i * .3, size: 4 });
-    P.burst(q.x, q.bot, { n: 8, cols: ['#3a2a2a', '#5a3a2a'], spd: 50, a0: 3.14, arc: 3.14, life: 1.4, size: 3, delay: .5 }); },
-  flip: el => { eggTw(el, 1.7, p => { const r = p < .2 ? 180 * ez.out(p / .2) : p > .85 ? 180 * (1 - ez.io((p - .85) / .15)) : 180 + 12 * Math.sin(p * 40); return { r, o: '50% 60%', y: -4 * ez.bump(Math.min(1, p / .2)) }; }); const q = eggXY(el); P.burst(q.x, q.y, { n: 8, cols: ['#9ee7ff', '#ffffff'], spd: 70, up: 60, grav: 300, delay: .3, life: .5 }); setTimeout(() => eggBub(el, '버둥버둥!'), 500); },
-  flee: el => { const W = eggCanvas().clientWidth; eggTw(el, 1.9, p => { if (p < .45) { const k = ez.io(p / .45); return { x: W * k, y: -40 * Math.sin(k * Math.PI) - 10 * Math.sin(p * 60), r: 20 * k }; } if (p < .5) return { op: 0 }; const k = 1 - ez.out((p - .5) / .5); return { x: -W * k, y: -30 * k - 8 * Math.sin(p * 60) }; }); eggBub(el, '끼야아아~'); },
-  ghost: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .35 ? { op: 1 - p / .35, sx: 1 + p, y: -20 * p } : p < .6 ? { op: 0 } : { op: (p - .6) / .4, x: 0, fl: 'drop-shadow(0 0 6px #b8f0ff)' }); P.burst(q.x, q.y, { n: 14, cols: ['#d8f6ff', '#9ad8ff'], spd: 50, up: 40, life: .9, size: 3 }); },
-  priest: (el, pr) => { const q = eggXY(el); P.ring(q.x, q.y, { col: '#ffe9a0', r1: 26, life: .6 }); BD.hop(el, 10);
-    if (pr) { const t = eggXY(pr); for (let i = 0; i < 6; i++) P.icon('heart', t.x + (Math.random() - .5) * t.w, t.y, { vy: -40 - Math.random() * 30, vx: (Math.random() - .5) * 20, life: 1.1, delay: .2 + i * .12, sc: 2 }); eggTw(pr, 1, p => ({ fl: 'brightness(' + (1 + .6 * ez.bump(p)) + ') drop-shadow(0 0 6px #ffe066)' })); eggBub(el, '마왕님께 축복을!'); }
-    else { P.icon('heart', q.x, q.top, { vy: -30, life: 1.1, sc: 2 }); eggBub(el, '…혼자 기도해요.'); } },
-  sleep: el => { eggTw(el, 2.4, p => ({ r: -14 * Math.min(1, p * 5) * (p > .9 ? (1 - p) * 10 : 1), y: 3 * Math.min(1, p * 5), sy: 1 - .04 * Math.sin(p * 18) })); const q = eggXY(el); for (let i = 0; i < 3; i++) P.icon('z', q.x + 8, q.top, { vx: 16, vy: -26, life: 1.2, delay: .3 + i * .45, sc: 2 + i * .5 }); },
-  helm: el => { const q = eggXY(el); BD.hit(el); P.icon('helm', q.x, q.top + 4, { vx: 60, vy: -160, grav: 600, floor: q.bot - 6, bounce: .4, spin: 9, life: 1.4, fade: false, sc: 2 }); setTimeout(() => eggBub(el, '내 투구!'), 300); },
-  rust: el => { const q = eggXY(el); eggTw(el, 1.7, p => ({ fl: p < .7 ? 'sepia(1) saturate(' + (1 + p * 2) + ') hue-rotate(-20deg) brightness(' + (1 - p * .35) + ')' : 'brightness(' + (1 + 1.5 * (1 - (p - .7) / .3)) + ')', x: p < .7 ? 1.2 * Math.sin(p * 50) : 0 })); P.burst(q.x, q.bot, { n: 10, cols: ['#8a4a1a', '#b86a2a'], spd: 30, grav: 200, a0: 3.14, arc: 3.14, life: 1, delay: .4 }); setTimeout(() => { P.burst(q.x, q.y, { n: 10, cols: ['#ffffff', '#c9d4e8'], spd: 90, life: .4 }); eggBub(el, '반짝!'); }, 1200); },
-  sneeze: el => { const q = eggXY(el); eggTw(el, .9, p => p < .6 ? { sy: 1 + .12 * (p / .6), r: -6 * p } : { sy: .85, x: 6 * ez.bump((p - .6) / .4), r: 8 }); setTimeout(() => { P.puff(q.x - q.w * .4, q.y - 2, { n: 5, col: '#6a6a74', vx: -50, size: 6 }); P.burst(q.x - q.w * .4, q.y, { n: 6, cols: ['#ff6a1a', '#ffe066'], spd: 50, a0: 2.8, arc: .8, life: .4 }); eggBub(el, '에취!'); }, 520); },
-  selffrz: el => { const q = eggXY(el); eggTw(el, 1.9, p => ({ fl: 'hue-rotate(160deg) saturate(.5) brightness(1.4) drop-shadow(0 0 5px #9ee7ff)', x: p > .8 ? 2 * Math.sin(p * 80) : 0 })); P.ring(q.x, q.y, { col: '#9ee7ff', r0: q.w, r1: q.w * .5, life: .4 }); for (let i = 0; i < 5; i++) P.icon('snow', q.x + (Math.random() - .5) * q.w, q.y + (Math.random() - .5) * q.h, { life: 1.6, delay: i * .1, sc: 1.5 });
-    setTimeout(() => P.burst(q.x, q.y, { n: 18, cols: ['#d8f6ff', '#9ee7ff', '#ffffff'], spd: 140, grav: 300, life: .6 }), 1600); },
-  zap: el => { const q = eggXY(el); eggFlash('rgba(255,240,120,.3)'); eggTw(el, .8, p => ({ fl: (p * 10 | 0) % 2 ? 'brightness(3)' : '', x: 2 * Math.sin(p * 70) })); for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28; P.bolt(q.x, q.y, q.x + Math.cos(a) * 50, q.y + Math.sin(a) * 30, { delay: i * .08 }); } },
-  tongue: el => { const q = eggXY(el); const fly = P.icon('fly', q.x - 40, q.top - 10, { vx: 20, life: .55, sc: 2, fade: false }); setTimeout(() => { eggAdd({ draw: D.line, x: q.x - 4, y: q.y, dx: -30, dy: -18, col: '#e85a7a', life: .2 }); }, 350); setTimeout(() => { BD.hit(el); eggBub(el, '꿀꺽.'); }, 560); },
-  iron: (el, pr) => { const q = eggXY(el); if (pr) { const t = eggXY(pr); eggTw(el, 1.2, p => ({ x: 10 * ez.bump(p), sx: 1.08 })); eggTw(pr, 1.2, p => ({ x: -10 * ez.bump(p), sx: 1.08 })); P.bolt(q.x, q.y, t.x, t.y, { col: '#ff6a6a', glow: 'rgba(255,80,80,.35)', life: .8, delay: .3 }); eggBub(el, '으르렁!'); setTimeout(() => eggBub(pr, '…또 너냐.'), 500); eggShake(); }
-    else { eggTw(el, .9, p => ({ y: p < .4 ? -14 * ez.out(p / .4) : 0, sy: p > .4 && p < .55 ? .8 : 1, sx: p > .4 && p < .55 ? 1.15 : 1 })); setTimeout(() => { eggShake(400); P.burst(q.x, q.bot, { n: 14, cols: ['#8a7a6a', '#5a4a3a'], spd: 90, a0: 3.4, arc: 2.6, grav: 300, life: .6 }); P.ring(q.x, q.bot, { col: '#c8b89a', r1: 40, life: .4 }); }, 380); eggBub(el, '현무 이놈… 어디 숨었나!'); } },
-  clone: el => { const q = eggXY(el), t = eggAll('t')[0] || el; eggTw(el, .8, p => ({ fl: 'brightness(' + (1 + ez.bump(p)) + ') hue-rotate(' + (p * 90) + 'deg)' })); P.ring(q.x - 40, q.bot - 14, { col: '#c07aff', r1: 22, life: .5, delay: .3 }); P.spr(t, q.x - 40, q.bot, { life: 1.3, delay: .4, fl: 'grayscale(1) brightness(1.6) opacity(.8)', sc: .7 }); eggBub(el, '하나 더!'); },
-  chain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); for (let i = 0; i < 14; i++) P.icon('chain', -10, q.y + 4, { vx: W * 1.1, life: 1, delay: i * .06, sc: 2, fade: false }); eggTw(el, 1.2, p => ({ fl: 'drop-shadow(0 0 6px #c07aff)', sx: 1 + .05 * ez.bump(p) })); eggBub(el, '봉인!'); },
-  brood: (el, pr) => { const q = eggXY(el); if (pr) { const dx = eggXY(pr).x - q.x; eggTw(el, 1.8, p => { const m = p < .5 ? ez.io(p / .5) : p > .8 ? 1 - ez.io((p - .8) / .2) : 1; return { x: dx * .7 * m, y: -6 * Math.abs(Math.sin(p * 25)) * (p < .5 ? 1 : 0) }; }); setTimeout(() => { eggBub(pr, '아가야!'); P.icon('heart', eggXY(pr).x, eggXY(pr).top, { vy: -30, life: 1, sc: 2 }); }, 900); }
-    else { eggTw(el, 1.6, p => ({ x: 1.5 * Math.sin(p * 60), sy: 1 - .05 * Math.sin(p * 30) })); for (let i = 0; i < 8; i++) P.icon('drop', q.x + (i % 2 ? 6 : -6), q.y - 4, { vx: (i % 2 ? 30 : -30), vy: -40, grav: 300, life: .7, delay: i * .15, sc: 1.5 }); eggBub(el, '엄마 어딨어어…'); } },
-  demon: el => { const q = eggXY(el); eggShake(800); eggFlash('rgba(200,30,30,.4)'); eggTw(el, 1, p => ({ sx: 1 + .2 * ez.bump(p), sy: 1 + .2 * ez.bump(p), fl: 'brightness(' + (1 + ez.bump(p)) + ') drop-shadow(0 0 8px #ff3030)' }));
-    for (let i = 0; i < 4; i++) P.bolt(q.x, q.top - 40, q.x + (Math.random() - .5) * 120, q.bot, { col: '#ff4a4a', glow: 'rgba(255,40,40,.4)', delay: i * .12, life: .3 });
-    for (const m of eggAll('m')) if (m !== el) eggTw(m, .5, p => ({ x: -4 * ez.bump(p), sy: 1 - .1 * ez.bump(p) })); },
-  roar: el => { const q = eggXY(el); eggShake(600); eggTw(el, .9, p => ({ sx: 1 + .15 * ez.bump(p), sy: 1 + .1 * ez.bump(p) })); for (let i = 0; i < 3; i++) P.ring(q.x, q.y, { col: '#ffffff', r1: 70 + i * 25, life: .6, delay: i * .15, w: 3 }); eggBub(el, '크아아앙!'); },
-  rain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); P.puff(W / 2, 6, { n: 10, sx: W, col: '#5a6a80', size: 12, life: 1.8, a: .9 }); for (let i = 0; i < 40; i++) eggAdd({ draw: D.line, x: Math.random() * W, y: 10, vy: 260, vx: -30, dx: -3, dy: 9, col: '#9ad8ff', life: .5, delay: .2 + Math.random() * 1.2 }); setTimeout(() => P.bolt(q.x - 30, 0, q.x - 20, q.bot, { col: '#ffffff', life: .25 }), 700); },
-  ash: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .45 ? { fl: 'grayscale(1) brightness(' + (1 - p) + ')', sy: 1 - p * .6, op: 1 - p } : p < .6 ? { op: 0 } : { op: 1, fl: 'brightness(' + (1 + 2 * (1 - (p - .6) / .4)) + ') drop-shadow(0 0 8px #ffb347)', sy: .8 + .2 * ez.out((p - .6) / .4) });
-    P.burst(q.x, q.y, { n: 16, cols: ['#4a4a4a', '#7a7a7a'], spd: 30, up: 40, life: 1, delay: .4 }); setTimeout(() => { P.burst(q.x, q.bot, { n: 26, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 140, up: 120, grav: 200, life: .7 }); P.ring(q.x, q.y, { col: '#ffb347', r1: 40, life: .5 }); eggBub(el, '불사!'); }, 1100); },
-  shell: el => { eggTw(el, 1.5, p => { const m = p < .25 ? ez.out(p / .25) : p > .8 ? 1 - ez.io((p - .8) / .2) : 1; return { sx: 1 - .25 * m, sy: 1 - .5 * m, x: p > .3 && p < .8 ? 1.2 * Math.sin(p * 40) : 0 }; }); setTimeout(() => eggBub(el, '…쏙.'), 300); },
-  coins: el => { const q = eggXY(el); for (let i = 0; i < 6; i++) P.icon('coin', q.x, q.y, { vx: (Math.random() - .5) * 120, vy: -120 - Math.random() * 60, grav: 500, floor: q.bot - 4, bounce: .5, coin: 1, life: 1.4, fade: true, sc: 2 }); EGG_DO.flee(el); eggBub(el, '안 줘!'); },
-  gold: el => { const W = eggCanvas().clientWidth, H = eggCanvas().clientHeight; eggTw(el, 1.4, p => ({ sx: 1 + .15 * ez.bump(p), sy: 1 + .15 * ez.bump(p), fl: 'brightness(' + (1 + .8 * ez.bump(p)) + ') drop-shadow(0 0 10px #ffd23f)' })); eggShake(400);
-    for (let i = 0; i < 45; i++) P.icon('coin', Math.random() * W, -10, { vy: 60 + Math.random() * 80, grav: 400, floor: H - 10 - Math.random() * 10, bounce: .35, coin: 1, life: 2, delay: Math.random() * 1.2, sc: 2 }); },
+    for (let i = 0; i < 4; i++) egP.burst(q.x, q.bot - 4, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#b83a1a'], spd: 30, up: 80, sx: q.w * .7, life: .7, delay: i * .3, size: 4 });
+    egP.burst(q.x, q.bot, { n: 8, cols: ['#3a2a2a', '#5a3a2a'], spd: 50, a0: 3.14, arc: 3.14, life: 1.4, size: 3, delay: .5 }); },
+  flip: el => { eggTw(el, 1.7, p => { const r = p < .2 ? 180 * egEz.out(p / .2) : p > .85 ? 180 * (1 - egEz.io((p - .85) / .15)) : 180 + 12 * Math.sin(p * 40); return { r, o: '50% 60%', y: -4 * egEz.bump(Math.min(1, p / .2)) }; }); const q = eggXY(el); egP.burst(q.x, q.y, { n: 8, cols: ['#9ee7ff', '#ffffff'], spd: 70, up: 60, grav: 300, delay: .3, life: .5 }); setTimeout(() => eggBub(el, '버둥버둥!'), 500); },
+  flee: el => { const W = eggCanvas().clientWidth; eggTw(el, 1.9, p => { if (p < .45) { const k = egEz.io(p / .45); return { x: W * k, y: -40 * Math.sin(k * Math.PI) - 10 * Math.sin(p * 60), r: 20 * k }; } if (p < .5) return { op: 0 }; const k = 1 - egEz.out((p - .5) / .5); return { x: -W * k, y: -30 * k - 8 * Math.sin(p * 60) }; }); eggBub(el, '끼야아아~'); },
+  ghost: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .35 ? { op: 1 - p / .35, sx: 1 + p, y: -20 * p } : p < .6 ? { op: 0 } : { op: (p - .6) / .4, x: 0, fl: 'drop-shadow(0 0 6px #b8f0ff)' }); egP.burst(q.x, q.y, { n: 14, cols: ['#d8f6ff', '#9ad8ff'], spd: 50, up: 40, life: .9, size: 3 }); },
+  priest: (el, pr) => { const q = eggXY(el); egP.ring(q.x, q.y, { col: '#ffe9a0', r1: 26, life: .6 }); egB.hop(el, 10);
+    if (pr) { const t = eggXY(pr); for (let i = 0; i < 6; i++) egP.icon('heart', t.x + (Math.random() - .5) * t.w, t.y, { vy: -40 - Math.random() * 30, vx: (Math.random() - .5) * 20, life: 1.1, delay: .2 + i * .12, sc: 2 }); eggTw(pr, 1, p => ({ fl: 'brightness(' + (1 + .6 * egEz.bump(p)) + ') drop-shadow(0 0 6px #ffe066)' })); eggBub(el, '마왕님께 축복을!'); }
+    else { egP.icon('heart', q.x, q.top, { vy: -30, life: 1.1, sc: 2 }); eggBub(el, '…혼자 기도해요.'); } },
+  sleep: el => { eggTw(el, 2.4, p => ({ r: -14 * Math.min(1, p * 5) * (p > .9 ? (1 - p) * 10 : 1), y: 3 * Math.min(1, p * 5), sy: 1 - .04 * Math.sin(p * 18) })); const q = eggXY(el); for (let i = 0; i < 3; i++) egP.icon('z', q.x + 8, q.top, { vx: 16, vy: -26, life: 1.2, delay: .3 + i * .45, sc: 2 + i * .5 }); },
+  helm: el => { const q = eggXY(el); egB.hit(el); egP.icon('helm', q.x, q.top + 4, { vx: 60, vy: -160, grav: 600, floor: q.bot - 6, bounce: .4, spin: 9, life: 1.4, fade: false, sc: 2 }); setTimeout(() => eggBub(el, '내 투구!'), 300); },
+  rust: el => { const q = eggXY(el); eggTw(el, 1.7, p => ({ fl: p < .7 ? 'sepia(1) saturate(' + (1 + p * 2) + ') hue-rotate(-20deg) brightness(' + (1 - p * .35) + ')' : 'brightness(' + (1 + 1.5 * (1 - (p - .7) / .3)) + ')', x: p < .7 ? 1.2 * Math.sin(p * 50) : 0 })); egP.burst(q.x, q.bot, { n: 10, cols: ['#8a4a1a', '#b86a2a'], spd: 30, grav: 200, a0: 3.14, arc: 3.14, life: 1, delay: .4 }); setTimeout(() => { egP.burst(q.x, q.y, { n: 10, cols: ['#ffffff', '#c9d4e8'], spd: 90, life: .4 }); eggBub(el, '반짝!'); }, 1200); },
+  sneeze: el => { const q = eggXY(el); eggTw(el, .9, p => p < .6 ? { sy: 1 + .12 * (p / .6), r: -6 * p } : { sy: .85, x: 6 * egEz.bump((p - .6) / .4), r: 8 }); setTimeout(() => { egP.puff(q.x - q.w * .4, q.y - 2, { n: 5, col: '#6a6a74', vx: -50, size: 6 }); egP.burst(q.x - q.w * .4, q.y, { n: 6, cols: ['#ff6a1a', '#ffe066'], spd: 50, a0: 2.8, arc: .8, life: .4 }); eggBub(el, '에취!'); }, 520); },
+  selffrz: el => { const q = eggXY(el); eggTw(el, 1.9, p => ({ fl: 'hue-rotate(160deg) saturate(.5) brightness(1.4) drop-shadow(0 0 5px #9ee7ff)', x: p > .8 ? 2 * Math.sin(p * 80) : 0 })); egP.ring(q.x, q.y, { col: '#9ee7ff', r0: q.w, r1: q.w * .5, life: .4 }); for (let i = 0; i < 5; i++) egP.icon('snow', q.x + (Math.random() - .5) * q.w, q.y + (Math.random() - .5) * q.h, { life: 1.6, delay: i * .1, sc: 1.5 });
+    setTimeout(() => egP.burst(q.x, q.y, { n: 18, cols: ['#d8f6ff', '#9ee7ff', '#ffffff'], spd: 140, grav: 300, life: .6 }), 1600); },
+  zap: el => { const q = eggXY(el); eggFlash('rgba(255,240,120,.3)'); eggTw(el, .8, p => ({ fl: (p * 10 | 0) % 2 ? 'brightness(3)' : '', x: 2 * Math.sin(p * 70) })); for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28; egP.bolt(q.x, q.y, q.x + Math.cos(a) * 50, q.y + Math.sin(a) * 30, { delay: i * .08 }); } },
+  tongue: el => { const q = eggXY(el); const fly = egP.icon('fly', q.x - 40, q.top - 10, { vx: 20, life: .55, sc: 2, fade: false }); setTimeout(() => { eggAdd({ draw: egD.line, x: q.x - 4, y: q.y, dx: -30, dy: -18, col: '#e85a7a', life: .2 }); }, 350); setTimeout(() => { egB.hit(el); eggBub(el, '꿀꺽.'); }, 560); },
+  iron: (el, pr) => { const q = eggXY(el); if (pr) { const t = eggXY(pr); eggTw(el, 1.2, p => ({ x: 10 * egEz.bump(p), sx: 1.08 })); eggTw(pr, 1.2, p => ({ x: -10 * egEz.bump(p), sx: 1.08 })); egP.bolt(q.x, q.y, t.x, t.y, { col: '#ff6a6a', glow: 'rgba(255,80,80,.35)', life: .8, delay: .3 }); eggBub(el, '으르렁!'); setTimeout(() => eggBub(pr, '…또 너냐.'), 500); eggShake(); }
+    else { eggTw(el, .9, p => ({ y: p < .4 ? -14 * egEz.out(p / .4) : 0, sy: p > .4 && p < .55 ? .8 : 1, sx: p > .4 && p < .55 ? 1.15 : 1 })); setTimeout(() => { eggShake(400); egP.burst(q.x, q.bot, { n: 14, cols: ['#8a7a6a', '#5a4a3a'], spd: 90, a0: 3.4, arc: 2.6, grav: 300, life: .6 }); egP.ring(q.x, q.bot, { col: '#c8b89a', r1: 40, life: .4 }); }, 380); eggBub(el, '현무 이놈… 어디 숨었나!'); } },
+  clone: el => { const q = eggXY(el), t = eggAll('t')[0] || el; eggTw(el, .8, p => ({ fl: 'brightness(' + (1 + egEz.bump(p)) + ') hue-rotate(' + (p * 90) + 'deg)' })); egP.ring(q.x - 40, q.bot - 14, { col: '#c07aff', r1: 22, life: .5, delay: .3 }); egP.spr(t, q.x - 40, q.bot, { life: 1.3, delay: .4, fl: 'grayscale(1) brightness(1.6) opacity(.8)', sc: .7 }); eggBub(el, '하나 더!'); },
+  chain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); for (let i = 0; i < 14; i++) egP.icon('chain', -10, q.y + 4, { vx: W * 1.1, life: 1, delay: i * .06, sc: 2, fade: false }); eggTw(el, 1.2, p => ({ fl: 'drop-shadow(0 0 6px #c07aff)', sx: 1 + .05 * egEz.bump(p) })); eggBub(el, '봉인!'); },
+  brood: (el, pr) => { const q = eggXY(el); if (pr) { const dx = eggXY(pr).x - q.x; eggTw(el, 1.8, p => { const m = p < .5 ? egEz.io(p / .5) : p > .8 ? 1 - egEz.io((p - .8) / .2) : 1; return { x: dx * .7 * m, y: -6 * Math.abs(Math.sin(p * 25)) * (p < .5 ? 1 : 0) }; }); setTimeout(() => { eggBub(pr, '아가야!'); egP.icon('heart', eggXY(pr).x, eggXY(pr).top, { vy: -30, life: 1, sc: 2 }); }, 900); }
+    else { eggTw(el, 1.6, p => ({ x: 1.5 * Math.sin(p * 60), sy: 1 - .05 * Math.sin(p * 30) })); for (let i = 0; i < 8; i++) egP.icon('drop', q.x + (i % 2 ? 6 : -6), q.y - 4, { vx: (i % 2 ? 30 : -30), vy: -40, grav: 300, life: .7, delay: i * .15, sc: 1.5 }); eggBub(el, '엄마 어딨어어…'); } },
+  demon: el => { const q = eggXY(el); eggShake(800); eggFlash('rgba(200,30,30,.4)'); eggTw(el, 1, p => ({ sx: 1 + .2 * egEz.bump(p), sy: 1 + .2 * egEz.bump(p), fl: 'brightness(' + (1 + egEz.bump(p)) + ') drop-shadow(0 0 8px #ff3030)' }));
+    for (let i = 0; i < 4; i++) egP.bolt(q.x, q.top - 40, q.x + (Math.random() - .5) * 120, q.bot, { col: '#ff4a4a', glow: 'rgba(255,40,40,.4)', delay: i * .12, life: .3 });
+    for (const m of eggAll('m')) if (m !== el) eggTw(m, .5, p => ({ x: -4 * egEz.bump(p), sy: 1 - .1 * egEz.bump(p) })); },
+  roar: el => { const q = eggXY(el); eggShake(600); eggTw(el, .9, p => ({ sx: 1 + .15 * egEz.bump(p), sy: 1 + .1 * egEz.bump(p) })); for (let i = 0; i < 3; i++) egP.ring(q.x, q.y, { col: '#ffffff', r1: 70 + i * 25, life: .6, delay: i * .15, w: 3 }); eggBub(el, '크아아앙!'); },
+  rain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); egP.puff(W / 2, 6, { n: 10, sx: W, col: '#5a6a80', size: 12, life: 1.8, a: .9 }); for (let i = 0; i < 40; i++) eggAdd({ draw: egD.line, x: Math.random() * W, y: 10, vy: 260, vx: -30, dx: -3, dy: 9, col: '#9ad8ff', life: .5, delay: .2 + Math.random() * 1.2 }); setTimeout(() => egP.bolt(q.x - 30, 0, q.x - 20, q.bot, { col: '#ffffff', life: .25 }), 700); },
+  ash: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .45 ? { fl: 'grayscale(1) brightness(' + (1 - p) + ')', sy: 1 - p * .6, op: 1 - p } : p < .6 ? { op: 0 } : { op: 1, fl: 'brightness(' + (1 + 2 * (1 - (p - .6) / .4)) + ') drop-shadow(0 0 8px #ffb347)', sy: .8 + .2 * egEz.out((p - .6) / .4) });
+    egP.burst(q.x, q.y, { n: 16, cols: ['#4a4a4a', '#7a7a7a'], spd: 30, up: 40, life: 1, delay: .4 }); setTimeout(() => { egP.burst(q.x, q.bot, { n: 26, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 140, up: 120, grav: 200, life: .7 }); egP.ring(q.x, q.y, { col: '#ffb347', r1: 40, life: .5 }); eggBub(el, '불사!'); }, 1100); },
+  shell: el => { eggTw(el, 1.5, p => { const m = p < .25 ? egEz.out(p / .25) : p > .8 ? 1 - egEz.io((p - .8) / .2) : 1; return { sx: 1 - .25 * m, sy: 1 - .5 * m, x: p > .3 && p < .8 ? 1.2 * Math.sin(p * 40) : 0 }; }); setTimeout(() => eggBub(el, '…쏙.'), 300); },
+  coins: el => { const q = eggXY(el); for (let i = 0; i < 6; i++) egP.icon('coin', q.x, q.y, { vx: (Math.random() - .5) * 120, vy: -120 - Math.random() * 60, grav: 500, floor: q.bot - 4, bounce: .5, coin: 1, life: 1.4, fade: true, sc: 2 }); EGG_DO.flee(el); eggBub(el, '안 줘!'); },
+  gold: el => { const W = eggCanvas().clientWidth, H = eggCanvas().clientHeight; eggTw(el, 1.4, p => ({ sx: 1 + .15 * egEz.bump(p), sy: 1 + .15 * egEz.bump(p), fl: 'brightness(' + (1 + .8 * egEz.bump(p)) + ') drop-shadow(0 0 10px #ffd23f)' })); eggShake(400);
+    for (let i = 0; i < 45; i++) egP.icon('coin', Math.random() * W, -10, { vy: 60 + Math.random() * 80, grav: 400, floor: H - 10 - Math.random() * 10, bounce: .35, coin: 1, life: 2, delay: Math.random() * 1.2, sc: 2 }); },
 };
 const EGG_TWDO = { // 타워 5번째
-  arrow: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); P.icon('arrow', a.x, a.y, { vx: (b.x - a.x) / .35, vy: (b.top + 6 - a.y) / .35, life: .35, sc: 2, rot: b.x < a.x ? Math.PI : 0, fade: false }); setTimeout(() => { BD.hit(m); P.burst(b.x, b.top + 6, { n: 8, cols: ['#ffffff', '#ffd23f'], spd: 80, life: .3 }); eggBub(m, '아야!'); }, 350); },
-  fire: el => { const q = eggXY(el); for (let i = 0; i < 3; i++) P.burst(q.x, q.top + 6, { n: 16, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 40, up: 140 + i * 30, life: .6, delay: i * .12, size: 4 }); eggTw(el, 1.8, p => ({ fl: p > .3 ? 'brightness(.45) sepia(.7)' : 'brightness(1.6)', x: p > .3 && p < .5 ? 1.5 * Math.sin(p * 80) : 0 })); setTimeout(() => P.puff(q.x, q.top, { n: 6, col: '#4a4a52', size: 7, life: 1.2 }), 500); },
-  frost: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); for (let i = 0; i < 6; i++) P.icon('snow', a.x, a.y, { vx: (b.x - a.x) / .4 + (Math.random() - .5) * 30, vy: (b.y - a.y) / .4 + (Math.random() - .5) * 30, life: .4, delay: i * .04, sc: 1.5 }); setTimeout(() => EGG_DO.selffrz(m), 400); },
-  knight: el => { eggTw(el, 1.4, p => p < .25 ? { r: -30 * ez.out(p / .25), o: '50% 90%' } : p < .4 ? { r: -30 + 140 * ez.out((p - .25) / .15), o: '50% 90%' } : p < .85 ? { r: 90, y: 2, o: '50% 90%' } : { r: 90 * (1 - (p - .85) / .15), o: '50% 90%' }); const q = eggXY(el); setTimeout(() => { P.burst(q.x + 14, q.bot, { n: 10, cols: ['#8a7a6a'], spd: 60, a0: 3.4, arc: 2.6, grav: 300, life: .5 }); for (let i = 0; i < 3; i++) P.icon('star', q.x + 10, q.top + 10, { vx: Math.cos(i * 2.1) * 20, vy: Math.sin(i * 2.1) * 10, life: 1, sc: 2 }); }, 450); },
-  trap: el => { const m = eggNear(el); if (!m) return; const b = eggXY(m); eggTw(m, .9, p => ({ y: -40 * ez.bump(p), r: -25 * ez.bump(p), fl: p < .15 ? 'brightness(2.6)' : '' })); P.burst(b.x, b.bot, { n: 10, cols: ['#c9d4e8', '#ffffff'], spd: 70, a0: 3.4, arc: 2.6, life: .35 }); eggBub(m, '아얏!'); },
-  bolt: el => { const a = eggXY(el); let cur = a; const ms = eggAll('m').map(eggXY).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x)).slice(0, 4); ms.forEach((m, i) => { P.bolt(cur.x, cur.y, m.x, m.y, { delay: i * .1, life: .3 }); cur = m; }); eggAll('m').forEach(m => eggTw(m, .6, p => ({ fl: (p * 12 | 0) % 2 ? 'brightness(3)' : '', x: 1.5 * Math.sin(p * 70) }))); },
-  pois: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); for (let i = 0; i < 5; i++) eggAdd({ draw: D.puff, x: a.x, y: a.top, vx: (b.x - a.x) / .5, vy: (b.y - a.top) / .5, size: 5, col: '#7bdc3a', a: .8, life: .5, delay: i * .05 }); setTimeout(() => { eggTw(m, 1.6, p => ({ fl: 'hue-rotate(70deg) saturate(1.8)', sx: 1 + .05 * Math.sin(p * 20), sy: 1 - .05 * Math.sin(p * 20) })); P.puff(b.x, b.top, { n: 4, col: '#9be05a', size: 5, a: .6 }); eggBub(m, '콜록…'); }, 500); },
-  snip: el => { const m = eggNear(el, true); if (!m) return; const a = eggXY(el), b = eggXY(m); eggAdd({ draw: D.line, x: a.x, y: a.y, dx: b.x - a.x, dy: b.top - a.y, col: '#ff4a6a', life: .25 }); setTimeout(() => { P.icon('hat', b.x, b.top - 2, { vx: 70, vy: -170, grav: 600, floor: b.bot - 6, bounce: .3, spin: 8, life: 1.4, fade: false, sc: 2 }); P.burst(b.x, b.top, { n: 6, cols: ['#ffffff'], spd: 80, life: .3 }); eggBub(m, '내 모자!'); }, 250); },
-  mort: el => { const q = eggXY(el); P.icon('bomb', q.x, q.top - 60, { vy: 40, grav: 900, life: .42, sc: 2, fade: false, delay: .25 }); eggTw(el, .3, p => ({ y: 4 * ez.bump(p), sy: 1 - .1 * ez.bump(p) })); setTimeout(() => { P.burst(q.x, q.top, { n: 24, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#4a4a4a'], spd: 150, life: .5, size: 4 }); P.ring(q.x, q.top, { col: '#ffb347', r1: 36, life: .35 }); P.puff(q.x, q.top, { n: 5, col: '#5a5a62', size: 9 }); eggShake(300); eggTw(el, 1, p => ({ fl: 'brightness(.5) sepia(.6)', r: 6 * Math.sin(p * 30) * (1 - p) })); }, 670); },
-  aura: el => { const q = eggXY(el); P.ring(q.x, q.y, { col: '#7affc0', r1: 120, life: .7, w: 4 }); for (const t of eggAll('t')) { const b = eggXY(t); eggTw(t, .9, p => ({ y: -12 * ez.bump(p), fl: 'brightness(' + (1 + .8 * ez.bump(p)) + ') drop-shadow(0 0 6px #7affc0)' })); P.burst(b.x, b.y, { n: 8, cols: ['#7affc0', '#ffffff'], spd: 50, up: 30, life: .6, delay: .2 }); } },
+  arrow: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); egP.icon('arrow', a.x, a.y, { vx: (b.x - a.x) / .35, vy: (b.top + 6 - a.y) / .35, life: .35, sc: 2, rot: b.x < a.x ? Math.PI : 0, fade: false }); setTimeout(() => { egB.hit(m); egP.burst(b.x, b.top + 6, { n: 8, cols: ['#ffffff', '#ffd23f'], spd: 80, life: .3 }); eggBub(m, '아야!'); }, 350); },
+  fire: el => { const q = eggXY(el); for (let i = 0; i < 3; i++) egP.burst(q.x, q.top + 6, { n: 16, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 40, up: 140 + i * 30, life: .6, delay: i * .12, size: 4 }); eggTw(el, 1.8, p => ({ fl: p > .3 ? 'brightness(.45) sepia(.7)' : 'brightness(1.6)', x: p > .3 && p < .5 ? 1.5 * Math.sin(p * 80) : 0 })); setTimeout(() => egP.puff(q.x, q.top, { n: 6, col: '#4a4a52', size: 7, life: 1.2 }), 500); },
+  frost: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); for (let i = 0; i < 6; i++) egP.icon('snow', a.x, a.y, { vx: (b.x - a.x) / .4 + (Math.random() - .5) * 30, vy: (b.y - a.y) / .4 + (Math.random() - .5) * 30, life: .4, delay: i * .04, sc: 1.5 }); setTimeout(() => EGG_DO.selffrz(m), 400); },
+  knight: el => { eggTw(el, 1.4, p => p < .25 ? { r: -30 * egEz.out(p / .25), o: '50% 90%' } : p < .4 ? { r: -30 + 140 * egEz.out((p - .25) / .15), o: '50% 90%' } : p < .85 ? { r: 90, y: 2, o: '50% 90%' } : { r: 90 * (1 - (p - .85) / .15), o: '50% 90%' }); const q = eggXY(el); setTimeout(() => { egP.burst(q.x + 14, q.bot, { n: 10, cols: ['#8a7a6a'], spd: 60, a0: 3.4, arc: 2.6, grav: 300, life: .5 }); for (let i = 0; i < 3; i++) egP.icon('star', q.x + 10, q.top + 10, { vx: Math.cos(i * 2.1) * 20, vy: Math.sin(i * 2.1) * 10, life: 1, sc: 2 }); }, 450); },
+  trap: el => { const m = eggNear(el); if (!m) return; const b = eggXY(m); eggTw(m, .9, p => ({ y: -40 * egEz.bump(p), r: -25 * egEz.bump(p), fl: p < .15 ? 'brightness(2.6)' : '' })); egP.burst(b.x, b.bot, { n: 10, cols: ['#c9d4e8', '#ffffff'], spd: 70, a0: 3.4, arc: 2.6, life: .35 }); eggBub(m, '아얏!'); },
+  bolt: el => { const a = eggXY(el); let cur = a; const ms = eggAll('m').map(eggXY).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x)).slice(0, 4); ms.forEach((m, i) => { egP.bolt(cur.x, cur.y, m.x, m.y, { delay: i * .1, life: .3 }); cur = m; }); eggAll('m').forEach(m => eggTw(m, .6, p => ({ fl: (p * 12 | 0) % 2 ? 'brightness(3)' : '', x: 1.5 * Math.sin(p * 70) }))); },
+  pois: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); for (let i = 0; i < 5; i++) eggAdd({ draw: egD.puff, x: a.x, y: a.top, vx: (b.x - a.x) / .5, vy: (b.y - a.top) / .5, size: 5, col: '#7bdc3a', a: .8, life: .5, delay: i * .05 }); setTimeout(() => { eggTw(m, 1.6, p => ({ fl: 'hue-rotate(70deg) saturate(1.8)', sx: 1 + .05 * Math.sin(p * 20), sy: 1 - .05 * Math.sin(p * 20) })); egP.puff(b.x, b.top, { n: 4, col: '#9be05a', size: 5, a: .6 }); eggBub(m, '콜록…'); }, 500); },
+  snip: el => { const m = eggNear(el, true); if (!m) return; const a = eggXY(el), b = eggXY(m); eggAdd({ draw: egD.line, x: a.x, y: a.y, dx: b.x - a.x, dy: b.top - a.y, col: '#ff4a6a', life: .25 }); setTimeout(() => { egP.icon('hat', b.x, b.top - 2, { vx: 70, vy: -170, grav: 600, floor: b.bot - 6, bounce: .3, spin: 8, life: 1.4, fade: false, sc: 2 }); egP.burst(b.x, b.top, { n: 6, cols: ['#ffffff'], spd: 80, life: .3 }); eggBub(m, '내 모자!'); }, 250); },
+  mort: el => { const q = eggXY(el); egP.icon('bomb', q.x, q.top - 60, { vy: 40, grav: 900, life: .42, sc: 2, fade: false, delay: .25 }); eggTw(el, .3, p => ({ y: 4 * egEz.bump(p), sy: 1 - .1 * egEz.bump(p) })); setTimeout(() => { egP.burst(q.x, q.top, { n: 24, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#4a4a4a'], spd: 150, life: .5, size: 4 }); egP.ring(q.x, q.top, { col: '#ffb347', r1: 36, life: .35 }); egP.puff(q.x, q.top, { n: 5, col: '#5a5a62', size: 9 }); eggShake(300); eggTw(el, 1, p => ({ fl: 'brightness(.5) sepia(.6)', r: 6 * Math.sin(p * 30) * (1 - p) })); }, 670); },
+  aura: el => { const q = eggXY(el); egP.ring(q.x, q.y, { col: '#7affc0', r1: 120, life: .7, w: 4 }); for (const t of eggAll('t')) { const b = eggXY(t); eggTw(t, .9, p => ({ y: -12 * egEz.bump(p), fl: 'brightness(' + (1 + .8 * egEz.bump(p)) + ') drop-shadow(0 0 6px #7affc0)' })); egP.burst(b.x, b.y, { n: 8, cols: ['#7affc0', '#ffffff'], spd: 50, up: 30, life: .6, delay: .2 }); } },
 };
 const EGG_SYN = [ // 시너지 짝 → 합동 연출 (5번째에 짝이 행진에 있으면)
-  ['fire', 'frost', 'steam', ts => { const W = eggCanvas().clientWidth; for (const t of ts) { const q = eggXY(t); P.puff(q.x, q.top, { n: 8, col: '#f0f6fa', size: 12, life: 1.6, sx: 40 }); } setTimeout(() => P.puff(W / 2, 30, { n: 16, sx: W, col: '#e8eef4', size: 16, life: 1.6, a: .75 }), 300); const m = eggAll('m'); setTimeout(() => { m.forEach(x => eggTw(x, .8, p => ({ x: 2 * Math.sin(p * 40) }))); m[0] && eggBub(m[0], '콜록콜록!'); }, 800); }],
+  ['fire', 'frost', 'steam', ts => { const W = eggCanvas().clientWidth; for (const t of ts) { const q = eggXY(t); egP.puff(q.x, q.top, { n: 8, col: '#f0f6fa', size: 12, life: 1.6, sx: 40 }); } setTimeout(() => egP.puff(W / 2, 30, { n: 16, sx: W, col: '#e8eef4', size: 16, life: 1.6, a: .75 }), 300); const m = eggAll('m'); setTimeout(() => { m.forEach(x => eggTw(x, .8, p => ({ x: 2 * Math.sin(p * 40) }))); m[0] && eggBub(m[0], '콜록콜록!'); }, 800); }],
   ['frost', 'pois', 'corr', ts => { for (const m of eggAll('m')) EGG_DO.rust(m); const a = eggFind('m:a'); a && setTimeout(() => EGG_DO.helm(a), 600); }],
-  ['bolt', 'frost', 'supc', ts => { const W = eggCanvas().clientWidth, y = eggXY(ts[0]).y; eggFlash('rgba(120,200,255,.3)'); for (let i = 0; i < 4; i++) P.bolt(0, y + (Math.random() - .5) * 20, W, y + (Math.random() - .5) * 20, { col: '#9ee7ff', glow: 'rgba(120,200,255,.45)', life: .4, delay: i * .12 }); eggAll('m').forEach(m => eggTw(m, .7, p => ({ fl: (p * 12 | 0) % 2 ? 'brightness(3) hue-rotate(160deg)' : '' }))); }],
-  ['pois', 'fire', 'toxic', ts => { const W = eggCanvas().clientWidth; P.puff(W / 2, 40, { n: 18, sx: W, col: '#9a5ae0', size: 12, life: 1.8, a: .55 }); for (const m of eggAll('m')) { eggTw(m, 1.6, p => ({ fl: 'hue-rotate(220deg) saturate(1.5)', x: 1.5 * Math.sin(p * 40) })); } const m = eggAll('m'); setTimeout(() => m[1] && eggBub(m[1], '으웩!'), 600); }],
-  ['snip', 'bolt', 'rail', ts => { const y = eggXY(ts[0]).y; P.beam(y, { life: .5 }); eggFlash('rgba(94,200,242,.3)'); eggAll('m').forEach((m, i) => setTimeout(() => eggTw(m, 1, p => ({ r: 80 * ez.out(Math.min(1, p * 3)) * (p > .8 ? (1 - p) * 5 : 1), o: '50% 100%' })), i * 60)); }],
-  ['arrow', 'arrow', 'mark', ts => { const [a, c] = ts.map(eggXY), mx = (a.x + c.x) / 2, my = Math.min(a.top, c.top) - 20; P.icon('arrow', a.x, a.y, { vx: (mx - a.x) / .4, vy: (my - a.y) / .4, life: .4, sc: 2, rot: -.5, fade: false }); P.icon('arrow', c.x, c.y, { vx: (mx - c.x) / .4, vy: (my - c.y) / .4, life: .4, sc: 2, rot: Math.PI + .5, fade: false }); setTimeout(() => { P.burst(mx, my, { n: 20, cols: ['#ffffff', '#ffd23f', '#7fe0b0'], spd: 130, life: .4 }); P.ring(mx, my, { col: '#7fe0b0', r1: 24, life: .3 }); }, 400); }],
-  ['knight', 'knight', 'phal', ts => { for (const t of ts) { const q = eggXY(t); eggTw(t, 1.2, p => ({ y: -8 * ez.bump(Math.min(1, p * 2)), sx: 1.08 })); P.icon('shield', q.x + 10, q.y, { life: 1.3, sc: 2.5, fade: true }); } P.ring(eggXY(ts[0]).x, eggXY(ts[0]).y, { col: '#e8ecf4', r1: 50, life: .6 }); eggBub(ts[0], '와아아!'); }],
-  ['mort', 'mort', 'barr', ts => { const [a, c] = ts.map(eggXY), mx = (a.x + c.x) / 2, my = a.top - 10; P.icon('bomb', a.x, a.top, { vx: (mx - a.x) / .5, vy: -200, grav: 800, life: .5, sc: 2, fade: false }); P.icon('bomb', c.x, c.top, { vx: (mx - c.x) / .5, vy: -200, grav: 800, life: .5, sc: 2, fade: false }); setTimeout(() => { P.burst(mx, my, { n: 40, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#4a4a4a'], spd: 220, life: .7, size: 5 }); for (let i = 0; i < 3; i++) P.ring(mx, my, { col: '#ffb347', r1: 50 + i * 20, life: .5, delay: i * .08 }); P.puff(mx, my, { n: 8, col: '#5a5a62', size: 12, life: 1.2, sx: 40 }); eggShake(700); eggFlash('rgba(255,170,60,.3)'); }, 500); }],
+  ['bolt', 'frost', 'supc', ts => { const W = eggCanvas().clientWidth, y = eggXY(ts[0]).y; eggFlash('rgba(120,200,255,.3)'); for (let i = 0; i < 4; i++) egP.bolt(0, y + (Math.random() - .5) * 20, W, y + (Math.random() - .5) * 20, { col: '#9ee7ff', glow: 'rgba(120,200,255,.45)', life: .4, delay: i * .12 }); eggAll('m').forEach(m => eggTw(m, .7, p => ({ fl: (p * 12 | 0) % 2 ? 'brightness(3) hue-rotate(160deg)' : '' }))); }],
+  ['pois', 'fire', 'toxic', ts => { const W = eggCanvas().clientWidth; egP.puff(W / 2, 40, { n: 18, sx: W, col: '#9a5ae0', size: 12, life: 1.8, a: .55 }); for (const m of eggAll('m')) { eggTw(m, 1.6, p => ({ fl: 'hue-rotate(220deg) saturate(1.5)', x: 1.5 * Math.sin(p * 40) })); } const m = eggAll('m'); setTimeout(() => m[1] && eggBub(m[1], '으웩!'), 600); }],
+  ['snip', 'bolt', 'rail', ts => { const y = eggXY(ts[0]).y; egP.beam(y, { life: .5 }); eggFlash('rgba(94,200,242,.3)'); eggAll('m').forEach((m, i) => setTimeout(() => eggTw(m, 1, p => ({ r: 80 * egEz.out(Math.min(1, p * 3)) * (p > .8 ? (1 - p) * 5 : 1), o: '50% 100%' })), i * 60)); }],
+  ['arrow', 'arrow', 'mark', ts => { const [a, c] = ts.map(eggXY), mx = (a.x + c.x) / 2, my = Math.min(a.top, c.top) - 20; egP.icon('arrow', a.x, a.y, { vx: (mx - a.x) / .4, vy: (my - a.y) / .4, life: .4, sc: 2, rot: -.5, fade: false }); egP.icon('arrow', c.x, c.y, { vx: (mx - c.x) / .4, vy: (my - c.y) / .4, life: .4, sc: 2, rot: Math.PI + .5, fade: false }); setTimeout(() => { egP.burst(mx, my, { n: 20, cols: ['#ffffff', '#ffd23f', '#7fe0b0'], spd: 130, life: .4 }); egP.ring(mx, my, { col: '#7fe0b0', r1: 24, life: .3 }); }, 400); }],
+  ['knight', 'knight', 'phal', ts => { for (const t of ts) { const q = eggXY(t); eggTw(t, 1.2, p => ({ y: -8 * egEz.bump(Math.min(1, p * 2)), sx: 1.08 })); egP.icon('shield', q.x + 10, q.y, { life: 1.3, sc: 2.5, fade: true }); } egP.ring(eggXY(ts[0]).x, eggXY(ts[0]).y, { col: '#e8ecf4', r1: 50, life: .6 }); eggBub(ts[0], '와아아!'); }],
+  ['mort', 'mort', 'barr', ts => { const [a, c] = ts.map(eggXY), mx = (a.x + c.x) / 2, my = a.top - 10; egP.icon('bomb', a.x, a.top, { vx: (mx - a.x) / .5, vy: -200, grav: 800, life: .5, sc: 2, fade: false }); egP.icon('bomb', c.x, c.top, { vx: (mx - c.x) / .5, vy: -200, grav: 800, life: .5, sc: 2, fade: false }); setTimeout(() => { egP.burst(mx, my, { n: 40, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#4a4a4a'], spd: 220, life: .7, size: 5 }); for (let i = 0; i < 3; i++) egP.ring(mx, my, { col: '#ffb347', r1: 50 + i * 20, life: .5, delay: i * .08 }); egP.puff(mx, my, { n: 8, col: '#5a5a62', size: 12, life: 1.2, sx: 40 }); eggShake(700); eggFlash('rgba(255,170,60,.3)'); }, 500); }],
 ];
 
 // ── DOM 말풍선·흔들림 ──
@@ -11843,17 +11955,17 @@ function eggNear(el, far) { // 가장 가까운(먼) 다른 몬스터
 // 1~4번째 타워 공격 연출 (게임처럼)
 function eggTwShot(el, k) {
   const m = eggNear(el); const a = eggXY(el); if (!m) return; const b = eggXY(m);
-  const hit = () => { BD.hit(m); };
-  if (k == 'bolt') { P.bolt(a.x, a.top + 4, b.x, b.y, { life: .25 }); hit(); }
-  else if (k == 'fire') { P.burst(a.x, a.top + 6, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 40, up: 90, life: .5, size: 4 }); }
-  else if (k == 'frost') { P.icon('snow', a.x, a.y, { vx: (b.x - a.x) / .3, vy: (b.y - a.y) / .3, life: .3, sc: 1.5 }); setTimeout(() => { hit(); P.burst(b.x, b.y, { n: 8, cols: ['#d8f6ff', '#9ee7ff'], spd: 60, life: .35 }); }, 300); }
-  else if (k == 'knight') { eggTw(el, .35, p => ({ r: -25 * ez.bump(p), o: '50% 90%' })); P.ring(a.x + 12, a.y, { col: '#e8ecf4', r0: 6, r1: 18, life: .25 }); }
-  else if (k == 'aura') { P.ring(a.x, a.y, { col: '#7affc0', r1: 40, life: .5 }); }
-  else if (k == 'trap') { P.burst(a.x, a.bot - 4, { n: 8, cols: ['#c9d4e8', '#ffffff'], spd: 60, a0: 3.4, arc: 2.6, life: .3 }); }
-  else if (k == 'mort') { P.icon('bomb', a.x, a.top, { vx: (b.x - a.x) / .55, vy: -160, grav: (2 * (b.y - a.top + 160 * .55)) / (.55 * .55), life: .55, sc: 1.5, fade: false }); setTimeout(() => { hit(); P.burst(b.x, b.y, { n: 14, cols: ['#ff6a1a', '#ffb347', '#4a4a4a'], spd: 100, life: .4 }); }, 550); }
-  else if (k == 'pois') { eggAdd({ draw: D.puff, x: a.x, y: a.top, vx: (b.x - a.x) / .45, vy: (b.y - a.top) / .45, size: 5, col: '#7bdc3a', a: .85, life: .45 }); setTimeout(hit, 450); }
-  else if (k == 'snip') { eggAdd({ draw: D.line, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, col: '#ff4a6a', life: .18 }); hit(); }
-  else { P.icon('arrow', a.x, a.y, { vx: (b.x - a.x) / .3, vy: (b.y - a.y) / .3, life: .3, sc: 1.5, rot: b.x < a.x ? Math.PI : 0, fade: false }); setTimeout(hit, 300); }
+  const hit = () => { egB.hit(m); };
+  if (k == 'bolt') { egP.bolt(a.x, a.top + 4, b.x, b.y, { life: .25 }); hit(); }
+  else if (k == 'fire') { egP.burst(a.x, a.top + 6, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 40, up: 90, life: .5, size: 4 }); }
+  else if (k == 'frost') { egP.icon('snow', a.x, a.y, { vx: (b.x - a.x) / .3, vy: (b.y - a.y) / .3, life: .3, sc: 1.5 }); setTimeout(() => { hit(); egP.burst(b.x, b.y, { n: 8, cols: ['#d8f6ff', '#9ee7ff'], spd: 60, life: .35 }); }, 300); }
+  else if (k == 'knight') { eggTw(el, .35, p => ({ r: -25 * egEz.bump(p), o: '50% 90%' })); egP.ring(a.x + 12, a.y, { col: '#e8ecf4', r0: 6, r1: 18, life: .25 }); }
+  else if (k == 'aura') { egP.ring(a.x, a.y, { col: '#7affc0', r1: 40, life: .5 }); }
+  else if (k == 'trap') { egP.burst(a.x, a.bot - 4, { n: 8, cols: ['#c9d4e8', '#ffffff'], spd: 60, a0: 3.4, arc: 2.6, life: .3 }); }
+  else if (k == 'mort') { egP.icon('bomb', a.x, a.top, { vx: (b.x - a.x) / .55, vy: -160, grav: (2 * (b.y - a.top + 160 * .55)) / (.55 * .55), life: .55, sc: 1.5, fade: false }); setTimeout(() => { hit(); egP.burst(b.x, b.y, { n: 14, cols: ['#ff6a1a', '#ffb347', '#4a4a4a'], spd: 100, life: .4 }); }, 550); }
+  else if (k == 'pois') { eggAdd({ draw: egD.puff, x: a.x, y: a.top, vx: (b.x - a.x) / .45, vy: (b.y - a.top) / .45, size: 5, col: '#7bdc3a', a: .85, life: .45 }); setTimeout(hit, 450); }
+  else if (k == 'snip') { eggAdd({ draw: egD.line, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, col: '#ff4a6a', life: .18 }); hit(); }
+  else { egP.icon('arrow', a.x, a.y, { vx: (b.x - a.x) / .3, vy: (b.y - a.y) / .3, life: .3, sc: 1.5, rot: b.x < a.x ? Math.PI : 0, fade: false }); setTimeout(hit, 300); }
 }
 
 function eggTap(el) {
@@ -11868,7 +11980,7 @@ function eggTap(el) {
   const rec = (g, id) => { if (!meta.egg[g][id]) { meta.egg[g][id] = 1; achCheck('egg'); Store.write(); } };
   if (kind == 'm') {
     const Ls = EGG_MON[k]; if (!Ls) return;
-    if (n < 5) { BD.hop(el, 8 + n * 3); eggBub(el, Ls[n - 1], n == 4 ? '#d0342c' : null); sfx('pick'); return; }
+    if (n < 5) { egB.hop(el, 8 + n * 3); eggBub(el, Ls[n - 1], n == 4 ? '#d0342c' : null); sfx('pick'); return; }
     const pk = EGG_PAIR[k], pr = pk && eggFind('m:' + pk);
     EGG_DO[Ls[4]](el, pr); sfx('jingle');
     rec('m', k); if (pr) rec('p', k);
