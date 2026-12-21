@@ -304,8 +304,8 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov .sgrid .sc.clr{background:rgba(76,175,80,.22);color:#9be29e}
 #ov .sgrid .sc.on{background:#ffd23f;color:#2a2210;box-shadow:0 0 0 2px rgba(255,210,63,.35)}
 #ov .sgrid .sc.lock{cursor:default;opacity:.28;background:rgba(255,255,255,.03)}
-#ov .shl{margin-top:5px;font-size:12px;color:#ff9a9a;opacity:.95}
-#ov .sdesc{font-size:13px;opacity:.85;margin-top:8px;line-height:1.5}#ov .sdesc b{color:#ffd23f}
+#ov .shl{margin-top:6px}#ov .srl.shl span{background:rgba(190,90,255,.16);color:#d9a8ff}#ov .shl i{font-variant-emoji:normal;font-size:12px}
+#ov .sdesc{font-size:13px;opacity:.85;margin-top:8px;line-height:1.5;word-break:keep-all}#ov .sdesc b{color:#ffd23f}
 #ov .srl{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;margin-top:5px;min-width:0;overflow:hidden}#ov .srl i{font-style:normal;font-size:13px;flex:none;margin-right:1px;color:#ff9a9a;font-variant-emoji:text}#ov .srl span{background:rgba(255,100,100,.14);color:#ff9a9a;border-radius:6px;padding:2px 5px;font-size:clamp(9.5px,2.9vw,12px);white-space:nowrap;flex:none}
 /* 맵 고르기 개편 (2026-12-21 DB) */
 #ov .mgrid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(440px,92vw);margin:10px auto 0}
@@ -1987,7 +1987,7 @@ function paradeHtml(sp, pic) {
 // ── 게임 시작 화면 (2026-12-21 DA) ──
 // meta.startK: 'stage' | 'rec' (지난번 고른 것), meta.hard: 헬, meta.asc / meta.ascH: 고른 단계
 const stageTxt = (hard, a) => (a ? '적 체력 +' + Math.round((ascHp(a) - 1) * 100) + '% · 이동 +' + Math.round((ascSp(a) - 1) * 100) + '% · 정수 ×' + +ascEss(a).toFixed(2) : '기본 난이도') +
-  (hard ? '<div class="shl">😈 헬: 웨이브 5부터 적 체력 ×1.5·방어력 +3 · 벽돌 장애물 · 판매 환급 0 · 정수 ×1.5</div>' : '');
+  (hard ? '<div class="srl shl"><i>😈</i><span>5웨이브~ 체력×1.5</span><span>방어+3</span><span>벽돌</span><span>환급 0</span><span>정수×1.5</span></div>' : ''); // 헬 규칙도 칩 한 줄 (사용자 2026-12-21)
 function startLabel() {
   const hard = !!meta.hard && hardOK(), rec = meta.startK == 'rec' && meta[MK('recU', hard)], a = meta[MK('asc', hard)] || 0;
   return '지난번: ' + (hard ? '헬 ' : '일반 ') + (rec ? '기록 모드' : a ? '스테이지 ' + a : '기본');
@@ -6725,8 +6725,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.101';
+const VER = '0.102';
 const PATCH_NOTES = [
+  { v: '0.102', d: '12/21', l: ['게임 시작 화면: 😈 헬 규칙도 줄바꿈 없이 한 줄로'] },
   { v: '0.101', d: '12/21', l: ['게임 시작 화면: 스테이지 추가 규칙(⚠)을 줄바꿈 없이 한 줄로'] },
   { v: '0.100', d: '12/21', l: ['🗺 기록 모드 맵 고르기 새 화면: 맵마다 미리보기 그림(입구·출구·기본 길·절벽)', '방향별(위→아래 / 왼쪽→오른쪽)로 정리하고 맵별 최고 기록 표시', '맵을 고른 뒤 시작 버튼으로 시작 (잘못 눌러도 바로 시작되지 않음)'] },
   { v: '0.99', d: '12/21', l: ['▶ 게임 시작 하나로: 누르면 일반/헬, 스테이지(칸에서 바로 고르기)/기록 모드를 한 화면에서', '📜 전적: 즐겨찾기 / 최근 기록 탭, 상세는 핵심 숫자 + 요약·맵·피해 탭', '웨이브 1 전에 다시하기한 판은 전적에 남지 않음', '강화 카드 문구: 빙결 타워 둔화 시간 (다른 둔화엔 적용 안 됨)'] },
