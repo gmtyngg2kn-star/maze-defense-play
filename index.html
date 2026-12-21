@@ -2007,7 +2007,7 @@ function startSel() {
     (hardOK() ? '' : '<div class="mnote">헬은 일반 스테이지 ' + HARD_AT + '를 열면 고를 수 있어요</div>') +
     '<div class="scard' + (!isRec ? ' on' : '') + '" onclick="startPick(\'stage\')"><div class="sch"><b>🔥 스테이지</b><small>30웨이브 클리어 시 다음 단계</small></div>' +
       '<div class="sgrid" onclick="event.stopPropagation()">' + Array.from({ length: ASC_MAX + 1 }, (_, s) => cell(s)).join('') + '</div>' +
-      '<div class="sdesc"><b>' + (a ? '스테이지 ' + a : '기본') + '</b> ' + stageTxt(hard, a) + (rules ? '<div class="srl"><i>⚠</i>' + rules + '</div>' : '') // 추가 규칙: 줄바꿈 없이 한 줄 (사용자 2026-12-21) + '</div></div>' +
+      '<div class="sdesc"><b>' + (a ? '스테이지 ' + a : '기본') + '</b> ' + stageTxt(hard, a) + (rules ? '<div class="srl"><i>⚠</i>' + rules + '</div>' : '') + '</div></div>' + // ⚠ 추가 규칙: 줄바꿈 없이 한 줄 (사용자 2026-12-21)
     '<div class="scard' + (isRec ? ' on' : '') + (recU ? '' : ' lk') + '" onclick="startPick(\'rec\')"><div class="sch"><b>♾ 기록 모드</b><small>' + (recU ? '최고 웨이브 ' + (meta[MK('rec', hard)] || 0) : '🔒 ' + (hard ? '헬 ' : '') + '스테이지 ' + ASC_MAX + ' 클리어 시 해금') + '</small></div>' +
       '<div class="sdesc">끝없이 버티며 최고 웨이브에 도전 · 맵은 다음 화면에서 골라요</div></div>';
   const go = isRec ? '▶ ' + (hard ? '헬 ' : '') + '기록 모드 시작' : '▶ ' + (hard ? '헬 ' : '일반 ') + (a ? '스테이지 ' + a : '기본') + ' 시작';
@@ -6725,8 +6725,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.102';
+const VER = '0.103';
 const PATCH_NOTES = [
+  { v: '0.103', d: '12/21', l: ['게임 시작 화면에서 기록 모드 칸이 안 보이던 문제 수정'] },
   { v: '0.102', d: '12/21', l: ['게임 시작 화면: 😈 헬 규칙도 줄바꿈 없이 한 줄로'] },
   { v: '0.101', d: '12/21', l: ['게임 시작 화면: 스테이지 추가 규칙(⚠)을 줄바꿈 없이 한 줄로'] },
   { v: '0.100', d: '12/21', l: ['🗺 기록 모드 맵 고르기 새 화면: 맵마다 미리보기 그림(입구·출구·기본 길·절벽)', '방향별(위→아래 / 왼쪽→오른쪽)로 정리하고 맵별 최고 기록 표시', '맵을 고른 뒤 시작 버튼으로 시작 (잘못 눌러도 바로 시작되지 않음)'] },
