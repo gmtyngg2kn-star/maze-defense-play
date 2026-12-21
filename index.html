@@ -257,39 +257,15 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #tpop .pbox.ask{width:min(330px,100%);text-align:center} #tpop .ask .askT{display:block;font-size:16px;margin:2px 0 8px} #tpop .ask .askB{font-size:15px;line-height:1.5} #tpop .ask .pbt>button{flex:1} /* 판매 확인 창 */
 #towers button{touch-action:none} /* 상점 타워 버튼에서 끌어오기: 끄는 동안 화면이 스크롤되지 않게 */
 .ugl{font-size:.8em;letter-spacing:-.04em;white-space:nowrap} /* 하단 업그레이드 버튼: 글자가 길어 줄임 (2026-12-17) */
-/* 메인 화면 행진 누르기 · 이스터에그 (2026-12-21) */
+/* 메인 화면 행진 누르기 · 이스터에그 (2026-12-21, CX: 캔버스 도트 연출) */
 #ov .parade{position:relative;overflow:visible}#ov .parade img.eg{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ov .parade .d6{width:36px;height:36px;animation-delay:.35s}
-#ov .parade img.ehop{animation:ehop .4s ease-out!important}@keyframes ehop{40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
-#ov .parade img.ehigh{animation:ehigh .8s ease-out!important}@keyframes ehigh{40%{transform:translateY(-34px) rotate(-15deg)}100%{transform:none}}
+#ov .parade canvas.egcv{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;max-width:none!important;position:absolute;left:-24px;top:-100px;width:calc(100% + 48px);height:calc(100% + 140px);pointer-events:none;z-index:3;image-rendering:pixelated}
 .ebub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#222;font-size:12px;font-weight:700;padding:3px 7px;border-radius:9px;white-space:nowrap;pointer-events:none;z-index:5;animation:ebub 1.5s forwards;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .ebub:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes ebub{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
-.efx{position:absolute;pointer-events:none;z-index:6;font-size:16px;transform:translate(-50%,0);animation:efx .9s ease-out forwards;opacity:0}
-@keyframes efx{0%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy))}}
 .eshake{animation:eshake .5s!important}@keyframes eshake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,0)}}
 .eflash{position:fixed;inset:0;pointer-events:none;z-index:999;animation:efl .45s forwards}@keyframes efl{to{opacity:0}}
-.esplit{position:absolute;width:20px;height:20px;image-rendering:pixelated;pointer-events:none;z-index:4;animation:esplit 1.3s ease-out forwards}
-@keyframes esplit{0%{transform:none}30%,75%{transform:translateX(var(--dx)) translateY(-6px)}100%{transform:none;opacity:0}}
-.eclone{filter:grayscale(1) brightness(1.6);opacity:.8}
-#ov .parade img.egone{opacity:0;transition:opacity .2s}
-#ov .parade img.ehide{animation:none!important;opacity:.35;transform:scale(.7)}
-#ov .parade img.eflat{animation:eflat 1.6s!important}@keyframes eflat{20%,80%{transform:scaleY(.3) translateY(40%)}}
-#ov .parade img.eburn{animation:eburn 1.4s!important}@keyframes eburn{30%,70%{filter:brightness(1.6) sepia(1) saturate(4) hue-rotate(-20deg)}}
-#ov .parade img.eflip{animation:eflip 1.6s!important}@keyframes eflip{15%,85%{transform:rotate(180deg)}50%{transform:rotate(170deg)}60%{transform:rotate(190deg)}}
-#ov .parade img.eflee{animation:eflee 1.8s ease-in-out!important}@keyframes eflee{40%{transform:translate(260px,-30px);opacity:0}41%{transform:translate(-260px,-30px);opacity:0}100%{transform:none;opacity:1}}
-#ov .parade img.eghost{animation:eghost 1.8s!important}@keyframes eghost{30%,60%{opacity:0;transform:translateX(30px)}100%{opacity:1}}
-#ov .parade img.eglow{filter:drop-shadow(0 0 6px #ffe066) brightness(1.3)}
-#ov .parade img.esleep{animation:none!important;transform:rotate(-12deg) translateY(3px)}
-#ov .parade img.erust{animation:erust 1.6s!important}@keyframes erust{20%,70%{filter:sepia(1) saturate(2) hue-rotate(-15deg) brightness(.75)}90%{filter:brightness(1.6)}}
-#ov .parade img.efrz{animation:none!important;filter:hue-rotate(160deg) saturate(.5) brightness(1.4) drop-shadow(0 0 4px #9ee7ff)}
-#ov .parade img.estomp{animation:estomp .7s!important}@keyframes estomp{30%{transform:translateY(-10px)}50%{transform:translateY(2px) scaleY(.9)}}
-#ov .parade img.eash{animation:eash 1.6s!important}@keyframes eash{20%,60%{filter:grayscale(1) brightness(.5);transform:scale(.85)}80%{filter:brightness(2) drop-shadow(0 0 8px #ffb347)}}
-#ov .parade img.eshell{animation:eshell 1.4s!important}@keyframes eshell{20%,80%{transform:scale(.55) translateY(20%)}}
-#ov .parade img.eburnt{animation:none!important;filter:brightness(.4) sepia(.6)}
-#ov .parade img.efall{animation:efall 1.2s!important}@keyframes efall{30%,80%{transform:rotate(80deg) translateY(4px)}}
-#ov .parade img.esick{animation:none!important;filter:hue-rotate(70deg) saturate(1.6)}
-.erail{position:absolute;left:0;right:0;top:45%;height:3px;background:#5ec8f2;box-shadow:0 0 10px #5ec8f2;z-index:6;pointer-events:none;animation:efl .6s forwards}
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
@@ -6588,8 +6564,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.97';
+const VER = '0.98';
 const PATCH_NOTES = [
+  { v: '0.98', d: '12/21', l: ['❓ 메인 화면 반응 연출을 도트 연출로 새로 만듦', '연출 중에는 눌러도 끊기지 않게'] },
   { v: '0.97', d: '12/21', l: ['🔄 메뉴에 다시하기: 이번 판은 패배로 정산하고 같은 모드·단계로 새 판', '⚡ 번개: 적이 적으면 같은 적을 최대 2번까지 연쇄 · 주변에 적이 없으면 낙뢰(피해 1.5배)', '❓ 메인 화면 몬스터·타워를 눌러 보세요… (숨은 업적 4개)', '👑 영웅 배치: 고른 2×2 네모 안 어디를 눌러도 설치', '🔥 대폭발: 폭발 피해 +30% · ☠ 독: 일반 몬스터 피해 1.5% → 1.2%', '🗺 기록 모드 Y자 맵 절벽 줄임 (지을 칸이 다른 맵과 비슷하게)', '🛡 강철 슬라임 방어력 4 → 0, 첫 강철 슬라임(6웨이브) 체력 하향'] },
   { v: '0.96', d: '12/18', l: ['튜토리얼: 나갈 때 "진행이 저장되지 않아요" 확인창 (안내가 실제와 달랐음)', '튜토리얼: 10웨이브 보스를 잡아도 유물 없이 바로 강화 카드 (일반 모드는 그대로)'] },
   { v: '0.95', d: '12/17', l: ['🐞 버그 수정: 번개 폭풍 극진화로 연쇄가 많아지면 적이 죽지 않던 문제'] },
@@ -11680,12 +11657,172 @@ const EGG_N = { m: Object.keys(EGG_MON).length, t: Object.keys(EGG_TW).length, p
 // 행진 이미지 (data-e = 'm:k' 몬스터 / 't:k' 타워)
 function eggImg(sp, c, cl, e) { return '<img class="' + cl + ' eg" data-e="' + e + '" src="' + spriteUrl(c) + '">'; }
 
-// ── 연출 도구 (DOM, 행진 줄 위에서) ──
+// ── 연출 엔진 (2026-12-21 CX: 이모지 대신 도트 입자·도트 아이콘·게임식 번개/고리, 몸 움직임은 JS 트윈) ──
+// 행진 위에 캔버스 한 장을 깔고 그 위에 그림. 시간은 requestAnimationFrame 기준 (시안 GIF 녹화 때 시계로 넘길 수 있게).
+const EGG_IC = { // 12칸 도트 아이콘 (. 투명)
+  helm: ['....kkkk....', '..kkbbbbkk..', '.kbbBBbbbbk.', 'kbbBbbbbbbbk', 'kbbbbbbbbbbk', 'kkkkkkkkkkkk', 'kbk.kbbk.kbk', 'kbk..kk..kbk'],
+  hat: ['...kkkkkk...', '...kddddk...', '...kddddk...', '...kddddk...', '...krrrrk...', 'kkkkkkkkkkkk', 'kddddddddddk', 'kkkkkkkkkkkk'],
+  coin: ['..kkkkk..', '.kyyyyyk.', 'kyyYYyyyk', 'kyYyyyoyk', 'kyYyyyoyk', 'kyyyyooyk', '.kyoooyk.', '..kkkkk..'],
+  heart: ['.kk...kk.', 'krrk.kRrk', 'krrrkrrrk', 'krrrrrrrk', '.krrrrrk.', '..krrrk..', '...krk...', '....k....'],
+  z: ['kkkkk', '...k.', '..k..', '.k...', 'kkkkk'],
+  chain: ['.kkk..', 'k...k.', 'k.kkkk', 'k.k..k', '.kkk.k', '...kk.'],
+  arrow: ['.........k', 'bbbbbbbbbbk', '.........k'],
+  drop: ['..b..', '.bbb.', 'bbWbb', 'bbbbb', '.bbb.'],
+  snow: ['..W..', 'W.W.W', '.WWW.', 'WWWWW', '.WWW.', 'W.W.W', '..W..'],
+  fly: ['k.k', '.k.', 'kkk'],
+  bomb: ['....y.', '...k..', '.kkk..', 'kkkkk.', 'kkWkk.', 'kkkkk.', '.kkk..'],
+  shield: ['kkkkkkk', 'kbbWbbk', 'kbbWbbk', 'kWWWWWk', 'kbbWbbk', '.kbWbk.', '..kkk..'],
+  star: ['..y..', '..y..', 'yyWyy', '..y..', '..y..'],
+};
+const EGG_ICP = { k: '#1b1b24', b: '#7f8ea8', B: '#c9d4e8', d: '#3a2f4a', r: '#e04a4a', R: '#ff9a9a', y: '#ffd23f', Y: '#fff3b0', o: '#d89a1a', W: '#ffffff' };
+let _eggIc = null;
+function eggIcon(n) {
+  if (!_eggIc) { _eggIc = {}; for (const k in EGG_IC) { const r = EGG_IC[k], w = Math.max(...r.map(x => x.length)); _eggIc[k] = pixCanvas(r.map(x => x.padEnd(w, '.')), EGG_ICP); } }
+  return _eggIc[n];
+}
+const Egg = { cv: null, g: null, ps: [], tw: [], raf: 0, last: 0, now: 0 };
 function eggBox() { return document.querySelector('#ov .parade'); }
+function eggCanvas() {
+  const box = eggBox(); if (!box) return null;
+  if (!Egg.cv || !box.contains(Egg.cv)) {
+    const c = document.createElement('canvas'); c.className = 'egcv'; box.appendChild(c); Egg.cv = c; Egg.g = c.getContext('2d'); Egg.ps = [];
+  }
+  const r = Egg.cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (Egg.cv.width != Math.round(r.width * d)) { Egg.cv.width = Math.round(r.width * d); Egg.cv.height = Math.round(r.height * d); }
+  return Egg.cv;
+}
+// 요소의 캔버스 좌표 (가운데, 위쪽 = y0, 아래 = y1)
+function eggXY(el) {
+  const c = eggCanvas(), cr = c.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - cr.left + r.width / 2, y: r.top - cr.top + r.height / 2, w: r.width, h: r.height, top: r.top - cr.top, bot: r.bottom - cr.top };
+}
 function eggPos(el) { const b = eggBox().getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - b.left + r.width / 2, r.top - b.top]; }
-function eggCls(el, c, ms) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), ms || 900); }
+function eggLoop(ts) {
+  const dt = Math.min(.05, Egg.last ? (ts - Egg.last) / 1000 : .016); Egg.last = ts; Egg.now += dt;
+  const c = Egg.cv, g = Egg.g;
+  // 몸 움직임
+  for (const t of Egg.tw) { t.p = Math.min(1, (Egg.now - t.t0) / t.dur); const s = t.f(t.p) || {}; eggApply(t.el, s); if (t.p >= 1) { eggApply(t.el, {}); t.done = 1; t.end && t.end(); } }
+  Egg.tw = Egg.tw.filter(t => !t.done);
+  if (c && g) {
+    const d = window.devicePixelRatio || 1;
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+    for (const p of Egg.ps) { p.age += dt; if (p.age < 0) continue; p.vy += (p.grav || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.floor != null && p.y > p.floor) { p.y = p.floor; p.vy *= -(p.bounce || 0); p.vx *= .7; } p.draw(g, p, Math.min(1, p.age / p.life)); }
+    Egg.ps = Egg.ps.filter(p => p.age < p.life);
+  }
+  if (Egg.ps.length || Egg.tw.length) Egg.raf = requestAnimationFrame(eggLoop); else { Egg.raf = 0; Egg.last = 0; if (g) g.clearRect(0, 0, c.width, c.height); }
+}
+function eggKick() { if (!Egg.raf) Egg.raf = requestAnimationFrame(eggLoop); }
+function eggAdd(p) { p.age = -(p.delay || 0); p.vx = p.vx || 0; p.vy = p.vy || 0; Egg.ps.push(p); eggKick(); return p; }
+function eggApply(el, s) {
+  el.style.animation = s.anim === undefined && Object.keys(s).length ? 'none' : '';
+  el.style.transform = Object.keys(s).length ? 'translate(' + (s.x || 0) + 'px,' + (s.y || 0) + 'px) rotate(' + (s.r || 0) + 'deg) scale(' + (s.sx == null ? 1 : s.sx) + ',' + (s.sy == null ? 1 : s.sy) + ')' : '';
+  el.style.transformOrigin = s.o || '50% 100%';
+  el.style.opacity = s.op == null ? '' : s.op;
+  el.style.filter = s.fl || '';
+}
+function eggTw(el, dur, f, end) { Egg.tw = Egg.tw.filter(t => t.el !== el); Egg.tw.push({ el, t0: Egg.now, dur, f, end }); eggKick(); }
+const ez = { out: p => 1 - (1 - p) * (1 - p), io: p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), bump: p => Math.sin(p * Math.PI) };
+// ── 그리기 도구 ──
+const D = {
+  px: (g, p, k) => { g.globalAlpha = 1 - k * k; g.fillStyle = p.col; const s = p.size * (1 - k * .5); g.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s); g.globalAlpha = 1; },
+  ic: (g, p, k) => { const im = eggIcon(p.ic); if (!im) return; g.globalAlpha = p.fade === false ? 1 : 1 - Math.max(0, k - .7) / .3; const sc = p.sc || 2, w = im.width * sc, h = im.height * sc; g.save(); g.translate(p.x, p.y); g.rotate((p.rot || 0) + (p.spin || 0) * p.age); if (p.coin) g.scale(Math.cos(p.age * 9), 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); g.globalAlpha = 1; },
+  ring: (g, p, k) => { g.globalAlpha = 1 - k; g.strokeStyle = p.col; g.lineWidth = p.w || 3; g.beginPath(); g.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * ez.out(k), 0, 7); g.stroke(); g.globalAlpha = 1; },
+  bolt: (g, p, k) => { // 게임 번개처럼 톱니 + 빛
+    g.globalAlpha = 1 - k; g.lineCap = 'round';
+    for (const [w, col] of [[7, p.glow || 'rgba(255,224,102,.35)'], [3, p.col], [1.2, '#fff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(p.x, p.y); for (let i = 1; i < p.pts.length; i++) g.lineTo(p.pts[i][0], p.pts[i][1]); g.stroke(); }
+    g.globalAlpha = 1;
+  },
+  puff: (g, p, k) => { g.globalAlpha = (1 - k) * (p.a || .85); g.fillStyle = p.col; const r = p.size * (.6 + k * .8); for (const [dx, dy, s] of [[0, 0, 1], [-r * .6, r * .2, .7], [r * .6, r * .15, .75]]) { g.beginPath(); g.arc(Math.round(p.x + dx), Math.round(p.y + dy), r * s, 0, 7); g.fill(); } g.globalAlpha = 1; },
+  spr: (g, p, k) => { g.globalAlpha = p.fade === false ? 1 : 1 - Math.max(0, k - .75) / .25; const w = p.w * (p.sc || 1), h = p.h * (p.sc || 1); g.save(); g.translate(p.x, p.y); g.rotate((p.spin || 0) * p.age); if (p.fl) g.filter = p.fl; g.drawImage(p.img, -w / 2, -h, w, h); g.restore(); g.globalAlpha = 1; },
+  beam: (g, p, k) => { g.globalAlpha = 1 - k; g.fillStyle = p.col; g.fillRect(0, p.y - 3, Egg.cv.width, 6); g.fillStyle = '#fff'; g.fillRect(0, p.y - 1, Egg.cv.width, 2); g.globalAlpha = 1; },
+  line: (g, p, k) => { g.globalAlpha = 1 - k; g.strokeStyle = p.col; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + p.dx, p.y + p.dy); g.stroke(); g.globalAlpha = 1; },
+};
+const P = { // 입자 만들기
+  burst: (x, y, o) => { for (let i = 0; i < (o.n || 12); i++) { const a = (o.a0 != null ? o.a0 : 0) + Math.random() * (o.arc || 6.283), v = (o.spd || 90) * (.4 + Math.random() * .8); eggAdd({ draw: D.px, x: x + (Math.random() - .5) * (o.sx || 6), y: y + (Math.random() - .5) * (o.sy || 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), grav: o.grav || 0, life: (o.life || .6) * (.7 + Math.random() * .6), size: o.size || 3, col: o.cols[i % o.cols.length], delay: o.delay ? Math.random() * o.delay : 0 }); } },
+  icon: (ic, x, y, o) => eggAdd(Object.assign({ draw: D.ic, ic, x, y, life: 1 }, o)),
+  ring: (x, y, o) => eggAdd(Object.assign({ draw: D.ring, x, y, r0: 4, r1: 30, life: .5, col: '#fff' }, o)),
+  bolt: (x1, y1, x2, y2, o) => { const pts = [[x1, y1]]; for (let i = 1; i < 6; i++) { const t = i / 6; pts.push([x1 + (x2 - x1) * t + (Math.random() - .5) * 12, y1 + (y2 - y1) * t + (Math.random() - .5) * 12]); } pts.push([x2, y2]); return eggAdd(Object.assign({ draw: D.bolt, x: x1, y: y1, pts, life: .35, col: '#ffe066' }, o)); },
+  puff: (x, y, o) => { for (let i = 0; i < (o.n || 4); i++) eggAdd({ draw: D.puff, x: x + (Math.random() - .5) * (o.sx || 20), y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 30 + (o.vx || 0), vy: -15 - Math.random() * 20, life: (o.life || .9) * (.8 + Math.random() * .4), size: o.size || 8, col: o.col || '#e8eef4', a: o.a, delay: Math.random() * (o.delay || .15) }); },
+  spr: (el, x, y, o) => { const r = el.getBoundingClientRect(); return eggAdd(Object.assign({ draw: D.spr, img: el, x, y, w: r.width, h: r.height, life: 1 }, o)); },
+  beam: (y, o) => eggAdd(Object.assign({ draw: D.beam, x: 0, y, life: .45, col: '#5ec8f2' }, o)),
+};
+// 몸 움직임 (요소 그대로 transform)
+const BD = {
+  hit: el => eggTw(el, .32, p => ({ sx: 1 + .25 * ez.bump(p), sy: 1 - .22 * ez.bump(p), fl: p < .25 ? 'brightness(2.6)' : '' })),
+  hop: (el, h) => eggTw(el, .42, p => ({ y: -(h || 14) * ez.bump(p), sx: p < .15 ? 1.15 : 1, sy: p < .15 ? .85 : 1 })),
+};
+
+// ── 5번째 이스터에그 ──
+const EGG_DO = {
+  split: el => { const q = eggXY(el); eggTw(el, 1.6, p => p < .2 ? { sx: 1 + p * 2.5, sy: 1 - p * 2 } : p < .8 ? { op: 0 } : { op: (p - .8) * 5, sy: .6 + (p - .8) * 2 });
+    for (const s of [-1, 1]) P.spr(el, q.x, q.bot, { vx: s * 70, vy: -150, grav: 520, floor: q.bot, bounce: .45, sc: .62, life: 1.3, delay: .3 });
+    P.burst(q.x, q.y + 6, { n: 14, cols: ['#7ed957', '#b6f59a', '#3a9a2a'], spd: 110, grav: 300, delay: .3 }); eggBub(el, '뿅!'); },
+  split4: el => { const q = eggXY(el); eggTw(el, 1.8, p => p < .15 ? { sy: .5, sx: 1.4 } : p < .85 ? { op: 0 } : { op: 1 });
+    for (const v of [-110, -40, 40, 110]) P.spr(el, q.x, q.bot, { vx: v, vy: -170, grav: 520, floor: q.bot, bounce: .35, sc: .5, life: 1.5, delay: .25 });
+    P.burst(q.x, q.y, { n: 16, cols: ['#c07aff', '#e6c8ff'], spd: 120, grav: 250, delay: .25 }); setTimeout(() => eggBub(el, '…다시 하나!'), 1300); },
+  baby: (el, pr) => { if (pr) { const dx = eggXY(pr).x - eggXY(el).x; eggTw(el, 1.8, p => { const m = p < .35 ? ez.out(p / .35) : p > .75 ? 1 - ez.io((p - .75) / .25) : 1; return { x: dx * .75 * m, sx: 1 - .35 * m, sy: 1 - .35 * m, op: 1 - .55 * m }; }); setTimeout(() => eggBub(pr, '쉿, 내 뒤로!'), 500); }
+    else { eggTw(el, 1.6, p => ({ sy: p < .15 ? 1 - p * 4.5 : p > .8 ? .32 + (p - .8) * 3.4 : .32, sx: p < .8 ? 1.25 : 1 })); setTimeout(() => eggBub(el, '…'), 400); } },
+  burn: el => { const q = eggXY(el); eggTw(el, 1.6, p => ({ fl: 'brightness(' + (1.3 + .5 * Math.sin(p * 30)) + ') saturate(2)', sx: 1 + .06 * Math.sin(p * 25), sy: 1 - .06 * Math.sin(p * 25) }));
+    for (let i = 0; i < 4; i++) P.burst(q.x, q.bot - 4, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#b83a1a'], spd: 30, up: 80, sx: q.w * .7, life: .7, delay: i * .3, size: 4 });
+    P.burst(q.x, q.bot, { n: 8, cols: ['#3a2a2a', '#5a3a2a'], spd: 50, a0: 3.14, arc: 3.14, life: 1.4, size: 3, delay: .5 }); },
+  flip: el => { eggTw(el, 1.7, p => { const r = p < .2 ? 180 * ez.out(p / .2) : p > .85 ? 180 * (1 - ez.io((p - .85) / .15)) : 180 + 12 * Math.sin(p * 40); return { r, o: '50% 60%', y: -4 * ez.bump(Math.min(1, p / .2)) }; }); const q = eggXY(el); P.burst(q.x, q.y, { n: 8, cols: ['#9ee7ff', '#ffffff'], spd: 70, up: 60, grav: 300, delay: .3, life: .5 }); setTimeout(() => eggBub(el, '버둥버둥!'), 500); },
+  flee: el => { const W = eggCanvas().clientWidth; eggTw(el, 1.9, p => { if (p < .45) { const k = ez.io(p / .45); return { x: W * k, y: -40 * Math.sin(k * Math.PI) - 10 * Math.sin(p * 60), r: 20 * k }; } if (p < .5) return { op: 0 }; const k = 1 - ez.out((p - .5) / .5); return { x: -W * k, y: -30 * k - 8 * Math.sin(p * 60) }; }); eggBub(el, '끼야아아~'); },
+  ghost: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .35 ? { op: 1 - p / .35, sx: 1 + p, y: -20 * p } : p < .6 ? { op: 0 } : { op: (p - .6) / .4, x: 0, fl: 'drop-shadow(0 0 6px #b8f0ff)' }); P.burst(q.x, q.y, { n: 14, cols: ['#d8f6ff', '#9ad8ff'], spd: 50, up: 40, life: .9, size: 3 }); },
+  priest: (el, pr) => { const q = eggXY(el); P.ring(q.x, q.y, { col: '#ffe9a0', r1: 26, life: .6 }); BD.hop(el, 10);
+    if (pr) { const t = eggXY(pr); for (let i = 0; i < 6; i++) P.icon('heart', t.x + (Math.random() - .5) * t.w, t.y, { vy: -40 - Math.random() * 30, vx: (Math.random() - .5) * 20, life: 1.1, delay: .2 + i * .12, sc: 2 }); eggTw(pr, 1, p => ({ fl: 'brightness(' + (1 + .6 * ez.bump(p)) + ') drop-shadow(0 0 6px #ffe066)' })); eggBub(el, '마왕님께 축복을!'); }
+    else { P.icon('heart', q.x, q.top, { vy: -30, life: 1.1, sc: 2 }); eggBub(el, '…혼자 기도해요.'); } },
+  sleep: el => { eggTw(el, 2.4, p => ({ r: -14 * Math.min(1, p * 5) * (p > .9 ? (1 - p) * 10 : 1), y: 3 * Math.min(1, p * 5), sy: 1 - .04 * Math.sin(p * 18) })); const q = eggXY(el); for (let i = 0; i < 3; i++) P.icon('z', q.x + 8, q.top, { vx: 16, vy: -26, life: 1.2, delay: .3 + i * .45, sc: 2 + i * .5 }); },
+  helm: el => { const q = eggXY(el); BD.hit(el); P.icon('helm', q.x, q.top + 4, { vx: 60, vy: -160, grav: 600, floor: q.bot - 6, bounce: .4, spin: 9, life: 1.4, fade: false, sc: 2 }); setTimeout(() => eggBub(el, '내 투구!'), 300); },
+  rust: el => { const q = eggXY(el); eggTw(el, 1.7, p => ({ fl: p < .7 ? 'sepia(1) saturate(' + (1 + p * 2) + ') hue-rotate(-20deg) brightness(' + (1 - p * .35) + ')' : 'brightness(' + (1 + 1.5 * (1 - (p - .7) / .3)) + ')', x: p < .7 ? 1.2 * Math.sin(p * 50) : 0 })); P.burst(q.x, q.bot, { n: 10, cols: ['#8a4a1a', '#b86a2a'], spd: 30, grav: 200, a0: 3.14, arc: 3.14, life: 1, delay: .4 }); setTimeout(() => { P.burst(q.x, q.y, { n: 10, cols: ['#ffffff', '#c9d4e8'], spd: 90, life: .4 }); eggBub(el, '반짝!'); }, 1200); },
+  sneeze: el => { const q = eggXY(el); eggTw(el, .9, p => p < .6 ? { sy: 1 + .12 * (p / .6), r: -6 * p } : { sy: .85, x: 6 * ez.bump((p - .6) / .4), r: 8 }); setTimeout(() => { P.puff(q.x - q.w * .4, q.y - 2, { n: 5, col: '#6a6a74', vx: -50, size: 6 }); P.burst(q.x - q.w * .4, q.y, { n: 6, cols: ['#ff6a1a', '#ffe066'], spd: 50, a0: 2.8, arc: .8, life: .4 }); eggBub(el, '에취!'); }, 520); },
+  selffrz: el => { const q = eggXY(el); eggTw(el, 1.9, p => ({ fl: 'hue-rotate(160deg) saturate(.5) brightness(1.4) drop-shadow(0 0 5px #9ee7ff)', x: p > .8 ? 2 * Math.sin(p * 80) : 0 })); P.ring(q.x, q.y, { col: '#9ee7ff', r0: q.w, r1: q.w * .5, life: .4 }); for (let i = 0; i < 5; i++) P.icon('snow', q.x + (Math.random() - .5) * q.w, q.y + (Math.random() - .5) * q.h, { life: 1.6, delay: i * .1, sc: 1.5 });
+    setTimeout(() => P.burst(q.x, q.y, { n: 18, cols: ['#d8f6ff', '#9ee7ff', '#ffffff'], spd: 140, grav: 300, life: .6 }), 1600); },
+  zap: el => { const q = eggXY(el); eggFlash('rgba(255,240,120,.3)'); eggTw(el, .8, p => ({ fl: (p * 10 | 0) % 2 ? 'brightness(3)' : '', x: 2 * Math.sin(p * 70) })); for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28; P.bolt(q.x, q.y, q.x + Math.cos(a) * 50, q.y + Math.sin(a) * 30, { delay: i * .08 }); } },
+  tongue: el => { const q = eggXY(el); const fly = P.icon('fly', q.x - 40, q.top - 10, { vx: 20, life: .55, sc: 2, fade: false }); setTimeout(() => { eggAdd({ draw: D.line, x: q.x - 4, y: q.y, dx: -30, dy: -18, col: '#e85a7a', life: .2 }); }, 350); setTimeout(() => { BD.hit(el); eggBub(el, '꿀꺽.'); }, 560); },
+  iron: (el, pr) => { const q = eggXY(el); if (pr) { const t = eggXY(pr); eggTw(el, 1.2, p => ({ x: 10 * ez.bump(p), sx: 1.08 })); eggTw(pr, 1.2, p => ({ x: -10 * ez.bump(p), sx: 1.08 })); P.bolt(q.x, q.y, t.x, t.y, { col: '#ff6a6a', glow: 'rgba(255,80,80,.35)', life: .8, delay: .3 }); eggBub(el, '으르렁!'); setTimeout(() => eggBub(pr, '…또 너냐.'), 500); eggShake(); }
+    else { eggTw(el, .9, p => ({ y: p < .4 ? -14 * ez.out(p / .4) : 0, sy: p > .4 && p < .55 ? .8 : 1, sx: p > .4 && p < .55 ? 1.15 : 1 })); setTimeout(() => { eggShake(400); P.burst(q.x, q.bot, { n: 14, cols: ['#8a7a6a', '#5a4a3a'], spd: 90, a0: 3.4, arc: 2.6, grav: 300, life: .6 }); P.ring(q.x, q.bot, { col: '#c8b89a', r1: 40, life: .4 }); }, 380); eggBub(el, '현무 이놈… 어디 숨었나!'); } },
+  clone: el => { const q = eggXY(el), t = eggAll('t')[0] || el; eggTw(el, .8, p => ({ fl: 'brightness(' + (1 + ez.bump(p)) + ') hue-rotate(' + (p * 90) + 'deg)' })); P.ring(q.x - 40, q.bot - 14, { col: '#c07aff', r1: 22, life: .5, delay: .3 }); P.spr(t, q.x - 40, q.bot, { life: 1.3, delay: .4, fl: 'grayscale(1) brightness(1.6) opacity(.8)', sc: .7 }); eggBub(el, '하나 더!'); },
+  chain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); for (let i = 0; i < 14; i++) P.icon('chain', -10, q.y + 4, { vx: W * 1.1, life: 1, delay: i * .06, sc: 2, fade: false }); eggTw(el, 1.2, p => ({ fl: 'drop-shadow(0 0 6px #c07aff)', sx: 1 + .05 * ez.bump(p) })); eggBub(el, '봉인!'); },
+  brood: (el, pr) => { const q = eggXY(el); if (pr) { const dx = eggXY(pr).x - q.x; eggTw(el, 1.8, p => { const m = p < .5 ? ez.io(p / .5) : p > .8 ? 1 - ez.io((p - .8) / .2) : 1; return { x: dx * .7 * m, y: -6 * Math.abs(Math.sin(p * 25)) * (p < .5 ? 1 : 0) }; }); setTimeout(() => { eggBub(pr, '아가야!'); P.icon('heart', eggXY(pr).x, eggXY(pr).top, { vy: -30, life: 1, sc: 2 }); }, 900); }
+    else { eggTw(el, 1.6, p => ({ x: 1.5 * Math.sin(p * 60), sy: 1 - .05 * Math.sin(p * 30) })); for (let i = 0; i < 8; i++) P.icon('drop', q.x + (i % 2 ? 6 : -6), q.y - 4, { vx: (i % 2 ? 30 : -30), vy: -40, grav: 300, life: .7, delay: i * .15, sc: 1.5 }); eggBub(el, '엄마 어딨어어…'); } },
+  demon: el => { const q = eggXY(el); eggShake(800); eggFlash('rgba(200,30,30,.4)'); eggTw(el, 1, p => ({ sx: 1 + .2 * ez.bump(p), sy: 1 + .2 * ez.bump(p), fl: 'brightness(' + (1 + ez.bump(p)) + ') drop-shadow(0 0 8px #ff3030)' }));
+    for (let i = 0; i < 4; i++) P.bolt(q.x, q.top - 40, q.x + (Math.random() - .5) * 120, q.bot, { col: '#ff4a4a', glow: 'rgba(255,40,40,.4)', delay: i * .12, life: .3 });
+    for (const m of eggAll('m')) if (m !== el) eggTw(m, .5, p => ({ x: -4 * ez.bump(p), sy: 1 - .1 * ez.bump(p) })); },
+  roar: el => { const q = eggXY(el); eggShake(600); eggTw(el, .9, p => ({ sx: 1 + .15 * ez.bump(p), sy: 1 + .1 * ez.bump(p) })); for (let i = 0; i < 3; i++) P.ring(q.x, q.y, { col: '#ffffff', r1: 70 + i * 25, life: .6, delay: i * .15, w: 3 }); eggBub(el, '크아아앙!'); },
+  rain: el => { const W = eggCanvas().clientWidth, q = eggXY(el); P.puff(W / 2, 6, { n: 10, sx: W, col: '#5a6a80', size: 12, life: 1.8, a: .9 }); for (let i = 0; i < 40; i++) eggAdd({ draw: D.line, x: Math.random() * W, y: 10, vy: 260, vx: -30, dx: -3, dy: 9, col: '#9ad8ff', life: .5, delay: .2 + Math.random() * 1.2 }); setTimeout(() => P.bolt(q.x - 30, 0, q.x - 20, q.bot, { col: '#ffffff', life: .25 }), 700); },
+  ash: el => { const q = eggXY(el); eggTw(el, 1.9, p => p < .45 ? { fl: 'grayscale(1) brightness(' + (1 - p) + ')', sy: 1 - p * .6, op: 1 - p } : p < .6 ? { op: 0 } : { op: 1, fl: 'brightness(' + (1 + 2 * (1 - (p - .6) / .4)) + ') drop-shadow(0 0 8px #ffb347)', sy: .8 + .2 * ez.out((p - .6) / .4) });
+    P.burst(q.x, q.y, { n: 16, cols: ['#4a4a4a', '#7a7a7a'], spd: 30, up: 40, life: 1, delay: .4 }); setTimeout(() => { P.burst(q.x, q.bot, { n: 26, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 140, up: 120, grav: 200, life: .7 }); P.ring(q.x, q.y, { col: '#ffb347', r1: 40, life: .5 }); eggBub(el, '불사!'); }, 1100); },
+  shell: el => { eggTw(el, 1.5, p => { const m = p < .25 ? ez.out(p / .25) : p > .8 ? 1 - ez.io((p - .8) / .2) : 1; return { sx: 1 - .25 * m, sy: 1 - .5 * m, x: p > .3 && p < .8 ? 1.2 * Math.sin(p * 40) : 0 }; }); setTimeout(() => eggBub(el, '…쏙.'), 300); },
+  coins: el => { const q = eggXY(el); for (let i = 0; i < 6; i++) P.icon('coin', q.x, q.y, { vx: (Math.random() - .5) * 120, vy: -120 - Math.random() * 60, grav: 500, floor: q.bot - 4, bounce: .5, coin: 1, life: 1.4, fade: true, sc: 2 }); EGG_DO.flee(el); eggBub(el, '안 줘!'); },
+  gold: el => { const W = eggCanvas().clientWidth, H = eggCanvas().clientHeight; eggTw(el, 1.4, p => ({ sx: 1 + .15 * ez.bump(p), sy: 1 + .15 * ez.bump(p), fl: 'brightness(' + (1 + .8 * ez.bump(p)) + ') drop-shadow(0 0 10px #ffd23f)' })); eggShake(400);
+    for (let i = 0; i < 45; i++) P.icon('coin', Math.random() * W, -10, { vy: 60 + Math.random() * 80, grav: 400, floor: H - 10 - Math.random() * 10, bounce: .35, coin: 1, life: 2, delay: Math.random() * 1.2, sc: 2 }); },
+};
+const EGG_TWDO = { // 타워 5번째
+  arrow: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); P.icon('arrow', a.x, a.y, { vx: (b.x - a.x) / .35, vy: (b.top + 6 - a.y) / .35, life: .35, sc: 2, rot: b.x < a.x ? Math.PI : 0, fade: false }); setTimeout(() => { BD.hit(m); P.burst(b.x, b.top + 6, { n: 8, cols: ['#ffffff', '#ffd23f'], spd: 80, life: .3 }); eggBub(m, '아야!'); }, 350); },
+  fire: el => { const q = eggXY(el); for (let i = 0; i < 3; i++) P.burst(q.x, q.top + 6, { n: 16, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 40, up: 140 + i * 30, life: .6, delay: i * .12, size: 4 }); eggTw(el, 1.8, p => ({ fl: p > .3 ? 'brightness(.45) sepia(.7)' : 'brightness(1.6)', x: p > .3 && p < .5 ? 1.5 * Math.sin(p * 80) : 0 })); setTimeout(() => P.puff(q.x, q.top, { n: 6, col: '#4a4a52', size: 7, life: 1.2 }), 500); },
+  frost: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); for (let i = 0; i < 6; i++) P.icon('snow', a.x, a.y, { vx: (b.x - a.x) / .4 + (Math.random() - .5) * 30, vy: (b.y - a.y) / .4 + (Math.random() - .5) * 30, life: .4, delay: i * .04, sc: 1.5 }); setTimeout(() => EGG_DO.selffrz(m), 400); },
+  knight: el => { eggTw(el, 1.4, p => p < .25 ? { r: -30 * ez.out(p / .25), o: '50% 90%' } : p < .4 ? { r: -30 + 140 * ez.out((p - .25) / .15), o: '50% 90%' } : p < .85 ? { r: 90, y: 2, o: '50% 90%' } : { r: 90 * (1 - (p - .85) / .15), o: '50% 90%' }); const q = eggXY(el); setTimeout(() => { P.burst(q.x + 14, q.bot, { n: 10, cols: ['#8a7a6a'], spd: 60, a0: 3.4, arc: 2.6, grav: 300, life: .5 }); for (let i = 0; i < 3; i++) P.icon('star', q.x + 10, q.top + 10, { vx: Math.cos(i * 2.1) * 20, vy: Math.sin(i * 2.1) * 10, life: 1, sc: 2 }); }, 450); },
+  trap: el => { const m = eggNear(el); if (!m) return; const b = eggXY(m); eggTw(m, .9, p => ({ y: -40 * ez.bump(p), r: -25 * ez.bump(p), fl: p < .15 ? 'brightness(2.6)' : '' })); P.burst(b.x, b.bot, { n: 10, cols: ['#c9d4e8', '#ffffff'], spd: 70, a0: 3.4, arc: 2.6, life: .35 }); eggBub(m, '아얏!'); },
+  bolt: el => { const a = eggXY(el); let cur = a; const ms = eggAll('m').map(eggXY).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x)).slice(0, 4); ms.forEach((m, i) => { P.bolt(cur.x, cur.y, m.x, m.y, { delay: i * .1, life: .3 }); cur = m; }); eggAll('m').forEach(m => eggTw(m, .6, p => ({ fl: (p * 12 | 0) % 2 ? 'brightness(3)' : '', x: 1.5 * Math.sin(p * 70) }))); },
+  pois: el => { const m = eggNear(el); if (!m) return; const a = eggXY(el), b = eggXY(m); for (let i = 0; i < 5; i++) eggAdd({ draw: D.puff, x: a.x, y: a.top, vx: (b.x - a.x) / .5, vy: (b.y - a.top) / .5, size: 5, col: '#7bdc3a', a: .8, life: .5, delay: i * .05 }); setTimeout(() => { eggTw(m, 1.6, p => ({ fl: 'hue-rotate(70deg) saturate(1.8)', sx: 1 + .05 * Math.sin(p * 20), sy: 1 - .05 * Math.sin(p * 20) })); P.puff(b.x, b.top, { n: 4, col: '#9be05a', size: 5, a: .6 }); eggBub(m, '콜록…'); }, 500); },
+  snip: el => { const m = eggNear(el, true); if (!m) return; const a = eggXY(el), b = eggXY(m); eggAdd({ draw: D.line, x: a.x, y: a.y, dx: b.x - a.x, dy: b.top - a.y, col: '#ff4a6a', life: .25 }); setTimeout(() => { P.icon('hat', b.x, b.top - 2, { vx: 70, vy: -170, grav: 600, floor: b.bot - 6, bounce: .3, spin: 8, life: 1.4, fade: false, sc: 2 }); P.burst(b.x, b.top, { n: 6, cols: ['#ffffff'], spd: 80, life: .3 }); eggBub(m, '내 모자!'); }, 250); },
+  mort: el => { const q = eggXY(el); P.icon('bomb', q.x, q.top - 60, { vy: 40, grav: 900, life: .42, sc: 2, fade: false, delay: .25 }); eggTw(el, .3, p => ({ y: 4 * ez.bump(p), sy: 1 - .1 * ez.bump(p) })); setTimeout(() => { P.burst(q.x, q.top, { n: 24, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#4a4a4a'], spd: 150, life: .5, size: 4 }); P.ring(q.x, q.top, { col: '#ffb347', r1: 36, life: .35 }); P.puff(q.x, q.top, { n: 5, col: '#5a5a62', size: 9 }); eggShake(300); eggTw(el, 1, p => ({ fl: 'brightness(.5) sepia(.6)', r: 6 * Math.sin(p * 30) * (1 - p) })); }, 670); },
+  aura: el => { const q = eggXY(el); P.ring(q.x, q.y, { col: '#7affc0', r1: 120, life: .7, w: 4 }); for (const t of eggAll('t')) { const b = eggXY(t); eggTw(t, .9, p => ({ y: -12 * ez.bump(p), fl: 'brightness(' + (1 + .8 * ez.bump(p)) + ') drop-shadow(0 0 6px #7affc0)' })); P.burst(b.x, b.y, { n: 8, cols: ['#7affc0', '#ffffff'], spd: 50, up: 30, life: .6, delay: .2 }); } },
+};
+const EGG_SYN = [ // 시너지 짝 → 합동 연출 (5번째에 짝이 행진에 있으면)
+  ['fire', 'frost', 'steam', ts => { const W = eggCanvas().clientWidth; for (const t of ts) { const q = eggXY(t); P.puff(q.x, q.top, { n: 8, col: '#f0f6fa', size: 12, life: 1.6, sx: 40 }); } setTimeout(() => P.puff(W / 2, 30, { n: 16, sx: W, col: '#e8eef4', size: 16, life: 1.6, a: .75 }), 300); const m = eggAll('m'); setTimeout(() => { m.forEach(x => eggTw(x, .8, p => ({ x: 2 * Math.sin(p * 40) }))); m[0] && eggBub(m[0], '콜록콜록!'); }, 800); }],
+  ['frost', 'pois', 'corr', ts => { for (const m of eggAll('m')) EGG_DO.rust(m); const a = eggFind('m:a'); a && setTimeout(() => EGG_DO.helm(a), 600); }],
+  ['bolt', 'frost', 'supc', ts => { const W = eggCanvas().clientWidth, y = eggXY(ts[0]).y; eggFlash('rgba(120,200,255,.3)'); for (let i = 0; i < 4; i++) P.bolt(0, y + (Math.random() - .5) * 20, W, y + (Math.random() - .5) * 20, { col: '#9ee7ff', glow: 'rgba(120,200,255,.45)', life: .4, delay: i * .12 }); eggAll('m').forEach(m => eggTw(m, .7, p => ({ fl: (p * 12 | 0) % 2 ? 'brightness(3) hue-rotate(160deg)' : '' }))); }],
+  ['pois', 'fire', 'toxic', ts => { const W = eggCanvas().clientWidth; P.puff(W / 2, 40, { n: 18, sx: W, col: '#9a5ae0', size: 12, life: 1.8, a: .55 }); for (const m of eggAll('m')) { eggTw(m, 1.6, p => ({ fl: 'hue-rotate(220deg) saturate(1.5)', x: 1.5 * Math.sin(p * 40) })); } const m = eggAll('m'); setTimeout(() => m[1] && eggBub(m[1], '으웩!'), 600); }],
+  ['snip', 'bolt', 'rail', ts => { const y = eggXY(ts[0]).y; P.beam(y, { life: .5 }); eggFlash('rgba(94,200,242,.3)'); eggAll('m').forEach((m, i) => setTimeout(() => eggTw(m, 1, p => ({ r: 80 * ez.out(Math.min(1, p * 3)) * (p > .8 ? (1 - p) * 5 : 1), o: '50% 100%' })), i * 60)); }],
+  ['arrow', 'arrow', 'mark', ts => { const [a, c] = ts.map(eggXY), mx = (a.x + c.x) / 2, my = Math.min(a.top, c.top) - 20; P.icon('arrow', a.x, a.y, { vx: (mx - a.x) / .4, vy: (my - a.y) / .4, life: .4, sc: 2, rot: -.5, fade: false }); P.icon('arrow', c.x, c.y, { vx: (mx - c.x) / .4, vy: (my - c.y) / .4, life: .4, sc: 2, rot: Math.PI + .5, fade: false }); setTimeout(() => { P.burst(mx, my, { n: 20, cols: ['#ffffff', '#ffd23f', '#7fe0b0'], spd: 130, life: .4 }); P.ring(mx, my, { col: '#7fe0b0', r1: 24, life: .3 }); }, 400); }],
+  ['knight', 'knight', 'phal', ts => { for (const t of ts) { const q = eggXY(t); eggTw(t, 1.2, p => ({ y: -8 * ez.bump(Math.min(1, p * 2)), sx: 1.08 })); P.icon('shield', q.x + 10, q.y, { life: 1.3, sc: 2.5, fade: true }); } P.ring(eggXY(ts[0]).x, eggXY(ts[0]).y, { col: '#e8ecf4', r1: 50, life: .6 }); eggBub(ts[0], '와아아!'); }],
+  ['mort', 'mort', 'barr', ts => { const [a, c] = ts.map(eggXY), mx = (a.x + c.x) / 2, my = a.top - 10; P.icon('bomb', a.x, a.top, { vx: (mx - a.x) / .5, vy: -200, grav: 800, life: .5, sc: 2, fade: false }); P.icon('bomb', c.x, c.top, { vx: (mx - c.x) / .5, vy: -200, grav: 800, life: .5, sc: 2, fade: false }); setTimeout(() => { P.burst(mx, my, { n: 40, cols: ['#ff6a1a', '#ffb347', '#ffe066', '#4a4a4a'], spd: 220, life: .7, size: 5 }); for (let i = 0; i < 3; i++) P.ring(mx, my, { col: '#ffb347', r1: 50 + i * 20, life: .5, delay: i * .08 }); P.puff(mx, my, { n: 8, col: '#5a5a62', size: 12, life: 1.2, sx: 40 }); eggShake(700); eggFlash('rgba(255,170,60,.3)'); }, 500); }],
+];
+
+// ── DOM 말풍선·흔들림 ──
 function eggBub(el, t, col) {
-  const box = eggBox(); if (!box) return;
+  const box = eggBox(); if (!box || !el) return;
   box.querySelectorAll('.ebub').forEach(b => { if (b._el === el) b.remove(); });
   const d = document.createElement('div'); d.className = 'ebub'; d.textContent = t; d._el = el;
   if (col) d.style.color = col;
@@ -11694,22 +11831,7 @@ function eggBub(el, t, col) {
   const bl = box.getBoundingClientRect().left, w = d.offsetWidth; // 화면 밖으로 잘리지 않게
   d.style.left = Math.max(w / 2 + 4 - bl, Math.min(innerWidth - bl - w / 2 - 4, x)) + 'px';
 }
-// 입자: from 요소 위치에서 dx·dy 방향으로 날아감
-function eggFx(el, ch, n, o) {
-  const box = eggBox(); if (!box) return; o = o || {};
-  const [x, y] = el ? eggPos(el) : [o.x || 0, o.y || 0];
-  for (let i = 0; i < n; i++) {
-    const s = document.createElement('span'); s.className = 'efx'; s.textContent = Array.isArray(ch) ? ch[i % ch.length] : ch;
-    const dx = o.dx != null ? o.dx + (Math.random() - .5) * (o.sx || 10) : (Math.random() - .5) * (o.sx || 60);
-    const dy = o.dy != null ? o.dy + (Math.random() - .5) * (o.sy || 10) : -10 - Math.random() * (o.sy || 40);
-    s.style.left = (x + (o.ox || 0) + (o.spread ? (Math.random() - .5) * o.spread : 0)) + 'px'; s.style.top = (y + (o.oy != null ? o.oy : 10)) + 'px';
-    s.style.setProperty('--dx', dx + 'px'); s.style.setProperty('--dy', dy + 'px');
-    s.style.animationDuration = (o.dur || .9) + 's'; s.style.animationDelay = (o.delay ? Math.random() * o.delay : 0) + 's';
-    if (o.col) s.style.color = o.col; if (o.fs) s.style.fontSize = o.fs + 'px';
-    box.appendChild(s); setTimeout(() => s.remove(), ((o.dur || .9) + (o.delay || 0)) * 1000 + 50);
-  }
-}
-function eggShake(ms) { const b = document.querySelector('#ov .box') || document.getElementById('ov'); if (b) eggCls(b, 'eshake', ms || 500); }
+function eggShake(ms) { const b = document.querySelector('#ov .box') || document.getElementById('ov'); if (!b) return; b.classList.remove('eshake'); void b.offsetWidth; b.classList.add('eshake'); setTimeout(() => b.classList.remove('eshake'), ms || 500); }
 function eggFlash(col) { const f = document.createElement('div'); f.className = 'eflash'; f.style.background = col; document.body.appendChild(f); setTimeout(() => f.remove(), 450); }
 function eggAll(kind) { const b = eggBox(); return b ? [...b.querySelectorAll('img.eg')].filter(e => !kind || e.dataset.e.startsWith(kind + ':')) : []; }
 function eggFind(e) { return eggAll().find(x => x.dataset.e == e); }
@@ -11718,88 +11840,40 @@ function eggNear(el, far) { // 가장 가까운(먼) 다른 몬스터
   for (const m of eggAll('m')) if (m !== el) { const d = Math.abs(eggPos(m)[0] - x); if (far ? d > bd : d < bd) { bd = d; best = m; } }
   return best;
 }
-function eggMove(el, to, ms, back) { // to 요소 쪽으로 이동 (back: 돌아옴)
-  const dx = eggPos(to)[0] - eggPos(el)[0];
-  el.style.transition = 'transform ' + (ms / 1000) + 's'; el.style.transform = 'translateX(' + dx * .8 + 'px)';
-  if (back) setTimeout(() => { el.style.transform = ''; setTimeout(() => el.style.transition = '', ms); }, back);
+// 1~4번째 타워 공격 연출 (게임처럼)
+function eggTwShot(el, k) {
+  const m = eggNear(el); const a = eggXY(el); if (!m) return; const b = eggXY(m);
+  const hit = () => { BD.hit(m); };
+  if (k == 'bolt') { P.bolt(a.x, a.top + 4, b.x, b.y, { life: .25 }); hit(); }
+  else if (k == 'fire') { P.burst(a.x, a.top + 6, { n: 10, cols: ['#ff6a1a', '#ffb347', '#ffe066'], spd: 40, up: 90, life: .5, size: 4 }); }
+  else if (k == 'frost') { P.icon('snow', a.x, a.y, { vx: (b.x - a.x) / .3, vy: (b.y - a.y) / .3, life: .3, sc: 1.5 }); setTimeout(() => { hit(); P.burst(b.x, b.y, { n: 8, cols: ['#d8f6ff', '#9ee7ff'], spd: 60, life: .35 }); }, 300); }
+  else if (k == 'knight') { eggTw(el, .35, p => ({ r: -25 * ez.bump(p), o: '50% 90%' })); P.ring(a.x + 12, a.y, { col: '#e8ecf4', r0: 6, r1: 18, life: .25 }); }
+  else if (k == 'aura') { P.ring(a.x, a.y, { col: '#7affc0', r1: 40, life: .5 }); }
+  else if (k == 'trap') { P.burst(a.x, a.bot - 4, { n: 8, cols: ['#c9d4e8', '#ffffff'], spd: 60, a0: 3.4, arc: 2.6, life: .3 }); }
+  else if (k == 'mort') { P.icon('bomb', a.x, a.top, { vx: (b.x - a.x) / .55, vy: -160, grav: (2 * (b.y - a.top + 160 * .55)) / (.55 * .55), life: .55, sc: 1.5, fade: false }); setTimeout(() => { hit(); P.burst(b.x, b.y, { n: 14, cols: ['#ff6a1a', '#ffb347', '#4a4a4a'], spd: 100, life: .4 }); }, 550); }
+  else if (k == 'pois') { eggAdd({ draw: D.puff, x: a.x, y: a.top, vx: (b.x - a.x) / .45, vy: (b.y - a.top) / .45, size: 5, col: '#7bdc3a', a: .85, life: .45 }); setTimeout(hit, 450); }
+  else if (k == 'snip') { eggAdd({ draw: D.line, x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, col: '#ff4a6a', life: .18 }); hit(); }
+  else { P.icon('arrow', a.x, a.y, { vx: (b.x - a.x) / .3, vy: (b.y - a.y) / .3, life: .3, sc: 1.5, rot: b.x < a.x ? Math.PI : 0, fade: false }); setTimeout(hit, 300); }
 }
-function eggSplit(el, n) { // 작은 분신 n개가 튀어나왔다 돌아감
-  const box = eggBox(); const [x, y] = eggPos(el);
-  for (let i = 0; i < n; i++) {
-    const c = el.cloneNode(); c.className = 'esplit'; c.removeAttribute('data-e');
-    c.style.left = (x - 10) + 'px'; c.style.top = (y + 6) + 'px'; c.style.setProperty('--dx', ((i - (n - 1) / 2) * 26) + 'px');
-    box.appendChild(c); setTimeout(() => c.remove(), 1300);
-  }
-  eggCls(el, 'egone', 1300);
-}
-
-// ── 5번째 이스터에그 ──
-const EGG_DO = {
-  split: el => { eggSplit(el, 2); eggBub(el, '뿅!'); },
-  split4: el => { eggSplit(el, 4); eggBub(el, '…다시 하나!'); },
-  baby: (el, pr) => { if (pr) { eggMove(el, pr, 600, 1600); eggCls(el, 'ehide', 1800); eggBub(pr, '쉿, 내 뒤로!'); } else { eggCls(el, 'eflat', 1600); eggFx(el, '👀', 1, { dx: 0, dy: -6, dur: 1.4 }); } },
-  burn: el => { eggCls(el, 'eburn', 1400); eggFx(el, '🔥', 8, { sy: 30, sx: 40, delay: .4 }); },
-  flip: el => { eggCls(el, 'eflip', 1600); eggFx(el, '💦', 3); },
-  flee: el => { eggCls(el, 'eflee', 1800); eggBub(el, '끼야아아~'); },
-  ghost: el => { eggCls(el, 'eghost', 1800); eggFx(el, '👻', 1, { dx: 40, dy: -20, dur: 1.2 }); },
-  priest: (el, pr) => { if (pr) { eggFx(pr, '❤️', 6, { delay: .5 }); eggBub(el, '마왕님께 축복을!'); eggCls(pr, 'eglow', 1200); } else { eggFx(el, '❤️', 1, { dx: 0, dy: -24 }); eggBub(el, '…혼자 기도해요.'); } },
-  sleep: el => { eggCls(el, 'esleep', 2200); eggFx(el, ['Z', 'z', 'Z'], 3, { dx: 14, dy: -30, delay: 1.2, dur: 1.2, col: '#cfe' }); },
-  helm: el => { eggFx(el, '🪖', 1, { dx: 30, dy: 40, dur: 1.1, oy: 0 }); eggBub(el, '내 투구!'); },
-  rust: el => { eggCls(el, 'erust', 1600); eggBub(el, '…끼익'); },
-  sneeze: el => { eggFx(el, '💨', 3, { dx: -20, dy: -4, sx: 8 }); eggBub(el, '에취!'); },
-  selffrz: el => { eggCls(el, 'efrz', 1800); eggFx(el, '❄️', 5); },
-  zap: el => { eggFlash('rgba(255,230,80,.35)'); eggFx(el, '⚡', 6, { sx: 90 }); },
-  tongue: el => { const t = eggNear(el); eggFx(el, '🪰', 1, { dx: 0, dy: -18, dur: .6 }); setTimeout(() => eggBub(el, '꿀꺽.'), 600); t && eggCls(t, 'ehop', 500); },
-  iron: (el, pr) => { if (pr) { eggBub(el, '으르렁!'); eggBub(pr, '…또 너냐.'); eggShake(); } else { eggBub(el, '현무 이놈… 어디 숨었나!'); eggCls(el, 'estomp', 700); eggShake(400); } },
-  clone: el => { const t = eggAll('t')[0]; const c = (t || el).cloneNode(); c.className = 'esplit eclone'; c.removeAttribute('data-e'); const [x, y] = eggPos(el); c.style.left = (x - 12) + 'px'; c.style.top = (y + 4) + 'px'; c.style.setProperty('--dx', '-30px'); eggBox().appendChild(c); setTimeout(() => c.remove(), 1300); eggBub(el, '하나 더!'); },
-  chain: el => { const b = eggBox(); eggFx(null, '⛓', 10, { x: 0, y: 10, dx: b.clientWidth, dy: 0, sx: 0, sy: 4, delay: .5, dur: 1 }); eggBub(el, '봉인!'); },
-  brood: (el, pr) => { if (pr) { eggMove(el, pr, 900, 1500); eggBub(pr, '아가야!'); } else { eggFx(el, '💧', 6, { dy: 20, sy: 6, delay: .8 }); eggBub(el, '엄마 어딨어어…'); } },
-  demon: el => { eggShake(800); eggFlash('rgba(200,30,30,.35)'); for (const m of eggAll('m')) if (m !== el) eggCls(m, 'ehop', 500); },
-  roar: el => { eggShake(600); eggFx(el, '💥', 4, { sx: 80 }); eggBub(el, '크아아앙!'); },
-  rain: () => { const b = eggBox(); eggFx(null, '💧', 18, { x: b.clientWidth / 2, y: -30, oy: 0, dx: 0, dy: 60, sx: 0, sy: 10, spread: b.clientWidth, delay: 1, dur: .8 }); },
-  ash: el => { eggCls(el, 'eash', 1600); setTimeout(() => eggFx(el, '✨', 6), 1000); },
-  shell: el => { eggCls(el, 'eshell', 1400); eggBub(el, '…쏙.'); },
-  coins: el => { eggFx(el, '🪙', 4, { dy: 24, sy: 8 }); eggCls(el, 'eflee', 1800); },
-  gold: () => { const b = eggBox(); eggFx(null, '🪙', 30, { x: b.clientWidth / 2, y: -40, oy: 0, dx: 0, dy: 80, sx: 0, sy: 20, spread: b.clientWidth, delay: 1.2, dur: 1 }); eggShake(400); },
-};
-const EGG_TWDO = { // 타워 5번째
-  arrow: el => { const m = eggNear(el); if (!m) return; eggFx(el, '➹', 1, { dx: eggPos(m)[0] - eggPos(el)[0], dy: 0, sx: 0, sy: 0, dur: .4 }); setTimeout(() => { eggCls(m, 'ehop', 500); eggBub(m, '아야!'); }, 400); },
-  fire: el => { eggCls(el, 'eburnt', 1600); eggFx(el, '💨', 3); },
-  frost: el => { const m = eggNear(el); m && eggCls(m, 'efrz', 1600); },
-  knight: el => { eggCls(el, 'efall', 1200); eggFx(el, '💫', 2); },
-  trap: el => { const m = eggNear(el); if (m) { eggCls(m, 'ehigh', 800); eggBub(m, '아얏!'); } },
-  bolt: el => { for (const m of eggAll('m')) { eggFx(m, '⚡', 2); eggCls(m, 'ehop', 400); } },
-  pois: el => { const m = eggNear(el); if (m) { eggCls(m, 'esick', 1600); eggBub(m, '콜록…'); } },
-  snip: el => { const m = eggNear(el, true); if (m) { eggFx(m, '🎩', 1, { dx: 30, dy: 30, oy: -6 }); eggBub(m, '내 모자!'); } },
-  mort: el => { eggFx(el, '💣', 1, { dx: 0, dy: -30, ox: 0, oy: -30, dur: .5 }); setTimeout(() => { eggFx(el, '💥', 3); eggShake(300); }, 500); },
-  aura: () => { for (const t of eggAll('t')) { eggCls(t, 'eglow', 1200); eggCls(t, 'ehop', 500); } },
-};
-const EGG_SYN = [ // 시너지 짝 → 합동 연출 (5번째에 짝이 행진에 있으면)
-  ['fire', 'frost', 'steam', () => { for (const m of eggAll('m')) { eggFx(m, '☁️', 2); } eggBub(eggAll('m')[0], '콜록콜록!'); }],
-  ['frost', 'pois', 'corr', () => { for (const m of eggAll('m')) eggCls(m, 'erust', 1400); const a = eggFind('m:a'); a && EGG_DO.helm(a); }],
-  ['bolt', 'frost', 'supc', () => { const b = eggBox(); eggFx(null, '⚡', 14, { x: 0, y: 10, dx: b.clientWidth, dy: 0, sx: 0, sy: 6, delay: .4, dur: .7 }); eggFlash('rgba(120,200,255,.25)'); }],
-  ['pois', 'fire', 'toxic', () => { for (const m of eggAll('m')) { eggFx(m, '●', 3, { col: '#b07aff', fs: 14 }); eggCls(m, 'esick', 1400); } }],
-  ['snip', 'bolt', 'rail', () => { const b = eggBox(), d = document.createElement('div'); d.className = 'erail'; b.appendChild(d); setTimeout(() => d.remove(), 600); for (const m of eggAll('m')) eggCls(m, 'efall', 1000); }],
-  ['arrow', 'arrow', 'mark', ts => { const [a, c] = ts; const mx = (eggPos(a)[0] + eggPos(c)[0]) / 2; eggFx(a, '➹', 1, { dx: mx - eggPos(a)[0], dy: -20, sx: 0, sy: 0, dur: .4 }); eggFx(c, '➹', 1, { dx: mx - eggPos(c)[0], dy: -20, sx: 0, sy: 0, dur: .4 }); setTimeout(() => eggFx(null, '💥', 1, { x: mx, y: -10, dx: 0, dy: -4 }), 400); }],
-  ['knight', 'knight', 'phal', ts => { for (const t of ts) { eggFx(t, '🛡️', 1, { dx: 0, dy: -16 }); eggCls(t, 'ehop', 500); } eggBub(ts[0], '와아아!'); }],
-  ['mort', 'mort', 'barr', ts => { const mx = (eggPos(ts[0])[0] + eggPos(ts[1])[0]) / 2; eggFx(null, '💥', 6, { x: mx, y: 0, sx: 50 }); eggShake(700); }],
-];
 
 function eggTap(el) {
   if (!el || !el.dataset.e) return;
+  const now = performance.now();
+  if (now < (Egg.lock || 0)) return; // 5번째 이스터에그가 끝날 때까지 행진 전체 클릭 막음 (사용자 2026-12-21: 누르면 연출이 씹힘)
+  eggCanvas();
   const [kind, k] = el.dataset.e.split(':');
   const n = (+el.dataset.n || 0) + 1; el.dataset.n = n >= 5 ? 0 : n;
-  eggCls(el, 'ehop', 400);
+  if (n >= 5) Egg.lock = now + 2300; // 가장 긴 연출(약 2초) + 여유
   if (!meta.egg) meta.egg = { m: {}, t: {}, p: {}, c: {} };
   const rec = (g, id) => { if (!meta.egg[g][id]) { meta.egg[g][id] = 1; achCheck('egg'); Store.write(); } };
   if (kind == 'm') {
-    const L = EGG_MON[k]; if (!L) return;
-    if (n < 5) { eggBub(el, L[n - 1], n == 4 ? '#ff8a7a' : null); sfx('pick'); return; }
+    const Ls = EGG_MON[k]; if (!Ls) return;
+    if (n < 5) { BD.hop(el, 8 + n * 3); eggBub(el, Ls[n - 1], n == 4 ? '#d0342c' : null); sfx('pick'); return; }
     const pk = EGG_PAIR[k], pr = pk && eggFind('m:' + pk);
-    EGG_DO[L[4]](el, pr); sfx('jingle');
+    EGG_DO[Ls[4]](el, pr); sfx('jingle');
     rec('m', k); if (pr) rec('p', k);
   } else {
-    if (n < 5) { const m = eggNear(el); eggFx(el, EGG_TW[k], 1, m ? { dx: eggPos(m)[0] - eggPos(el)[0], dy: 4, sx: 4, sy: 4, dur: .45 } : {}); sfx('pick'); return; }
+    if (n < 5) { eggTwShot(el, k); sfx('pick'); return; }
     const tws = eggAll('t'), kinds = tws.map(t => t.dataset.e.slice(2));
     const sy = EGG_SYN.find(([a, b]) => (a == k || b == k) && (a == b ? kinds.filter(x => x == a).length >= 2 : kinds.includes(a) && kinds.includes(b)));
     if (sy) { const ts = tws.filter(t => [sy[0], sy[1]].includes(t.dataset.e.slice(2))); sy[3](ts); rec('c', sy[2]); }
