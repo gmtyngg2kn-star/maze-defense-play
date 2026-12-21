@@ -306,7 +306,7 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov .sgrid .sc.lock{cursor:default;opacity:.28;background:rgba(255,255,255,.03)}
 #ov .shl{margin-top:5px;font-size:12px;color:#ff9a9a;opacity:.95}
 #ov .sdesc{font-size:13px;opacity:.85;margin-top:8px;line-height:1.5}#ov .sdesc b{color:#ffd23f}
-#ov .srl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}#ov .srl span{background:rgba(255,100,100,.14);color:#ff9a9a;border-radius:6px;padding:2px 7px;font-size:12px}
+#ov .srl{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;margin-top:5px;min-width:0;overflow:hidden}#ov .srl i{font-style:normal;font-size:13px;flex:none;margin-right:1px;color:#ff9a9a;font-variant-emoji:text}#ov .srl span{background:rgba(255,100,100,.14);color:#ff9a9a;border-radius:6px;padding:2px 5px;font-size:clamp(9.5px,2.9vw,12px);white-space:nowrap;flex:none}
 /* 맵 고르기 개편 (2026-12-21 DB) */
 #ov .mgrid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(440px,92vw);margin:10px auto 0}
 #ov button.mcard2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:12px;background:#23212b;border:2px solid #34313f;transition:border-color .15s,background .15s;min-width:0}
@@ -2000,14 +2000,14 @@ function startSel() {
   const cleared = s => s < mx || (s == ASC_MAX && recU);
   const cell = s => s > mx ? '<span class="sc lock">' + s + '</span>' :
     '<button class="sc' + (cleared(s) ? ' clr' : '') + (!isRec && s == a ? ' on' : '') + '" onclick="startPick(\'stage\',' + s + ')">' + (s ? s : '기본') + '</button>';
-  const rules = Object.keys(ASC_RULES).filter(lv => a >= lv).map(lv => '<span>⚠️ ' + ASC_RULES[lv].n + '</span>').join('');
+  const rules = Object.keys(ASC_RULES).filter(lv => a >= lv).map(lv => '<span>' + ASC_RULES[lv].n + '</span>').join('');
   const h = '<h2>⚔ 게임 시작</h2>' +
     '<div class="htabs smode"><button class="' + (!hard ? 'on' : '') + '" onclick="startMode(0)">🛡 일반</button>' +
       '<button class="' + (hard ? 'on hd' : '') + (hardOK() ? '' : ' lk') + '" onclick="startMode(1)">' + (hardOK() ? '😈 헬' : '🔒 헬') + '</button></div>' +
     (hardOK() ? '' : '<div class="mnote">헬은 일반 스테이지 ' + HARD_AT + '를 열면 고를 수 있어요</div>') +
     '<div class="scard' + (!isRec ? ' on' : '') + '" onclick="startPick(\'stage\')"><div class="sch"><b>🔥 스테이지</b><small>30웨이브 클리어 시 다음 단계</small></div>' +
       '<div class="sgrid" onclick="event.stopPropagation()">' + Array.from({ length: ASC_MAX + 1 }, (_, s) => cell(s)).join('') + '</div>' +
-      '<div class="sdesc"><b>' + (a ? '스테이지 ' + a : '기본') + '</b> ' + stageTxt(hard, a) + (rules ? '<div class="srl">' + rules + '</div>' : '') + '</div></div>' +
+      '<div class="sdesc"><b>' + (a ? '스테이지 ' + a : '기본') + '</b> ' + stageTxt(hard, a) + (rules ? '<div class="srl"><i>⚠</i>' + rules + '</div>' : '') // 추가 규칙: 줄바꿈 없이 한 줄 (사용자 2026-12-21) + '</div></div>' +
     '<div class="scard' + (isRec ? ' on' : '') + (recU ? '' : ' lk') + '" onclick="startPick(\'rec\')"><div class="sch"><b>♾ 기록 모드</b><small>' + (recU ? '최고 웨이브 ' + (meta[MK('rec', hard)] || 0) : '🔒 ' + (hard ? '헬 ' : '') + '스테이지 ' + ASC_MAX + ' 클리어 시 해금') + '</small></div>' +
       '<div class="sdesc">끝없이 버티며 최고 웨이브에 도전 · 맵은 다음 화면에서 골라요</div></div>';
   const go = isRec ? '▶ ' + (hard ? '헬 ' : '') + '기록 모드 시작' : '▶ ' + (hard ? '헬 ' : '일반 ') + (a ? '스테이지 ' + a : '기본') + ' 시작';
@@ -6725,8 +6725,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.100';
+const VER = '0.101';
 const PATCH_NOTES = [
+  { v: '0.101', d: '12/21', l: ['게임 시작 화면: 스테이지 추가 규칙(⚠)을 줄바꿈 없이 한 줄로'] },
   { v: '0.100', d: '12/21', l: ['🗺 기록 모드 맵 고르기 새 화면: 맵마다 미리보기 그림(입구·출구·기본 길·절벽)', '방향별(위→아래 / 왼쪽→오른쪽)로 정리하고 맵별 최고 기록 표시', '맵을 고른 뒤 시작 버튼으로 시작 (잘못 눌러도 바로 시작되지 않음)'] },
   { v: '0.99', d: '12/21', l: ['▶ 게임 시작 하나로: 누르면 일반/헬, 스테이지(칸에서 바로 고르기)/기록 모드를 한 화면에서', '📜 전적: 즐겨찾기 / 최근 기록 탭, 상세는 핵심 숫자 + 요약·맵·피해 탭', '웨이브 1 전에 다시하기한 판은 전적에 남지 않음', '강화 카드 문구: 빙결 타워 둔화 시간 (다른 둔화엔 적용 안 됨)'] },
   { v: '0.98', d: '12/21', l: ['❓ 메인 화면 반응 연출을 도트 연출로 새로 만듦', '연출 중에는 눌러도 끊기지 않게'] },
