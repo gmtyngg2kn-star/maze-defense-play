@@ -335,6 +335,11 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #tipAsk #taNo{background:#2f7a55;border-color:#4fbf86;color:#fff;font-weight:700}#tipAsk #taYes{background:transparent;opacity:.75;font-size:14px}
 #tip.over{box-sizing:border-box} /* 폰에서 보상 창 위 안내가 화면 밖으로 삐져나가던 것 수정 */
 #tpop .pbt.n5 .pp{font-size:12.5px;padding:4px 1px;word-break:keep-all}#tpop .pbt.n5 .pp small{font-size:10.5px;white-space:nowrap} /* 버튼 5개(진화·조합 같이)일 때 줄바꿈 줄이기 (2026-12-22) */
+/* 게임 시작·맵 고르기: 92vw 칸이 안쪽 여백만큼 오른쪽으로 밀리던 것 → 아래 큰 버튼과 같은 폭으로 (2026-12-22) */
+#ov.title .scard,#ov.title .htabs,#ov.title .mgrid2,#ov.title .minfo{width:auto;margin-left:-7px;margin-right:-7px}
+/* 규칙 칩 한 줄: 화면 폭이 아니라 칸 폭에 맞춰 줄임 (폰 가로·좁은 폰에서 끝이 잘리던 것) */
+#ov .scard{container-type:inline-size}
+@supports (width:1cqw){#ov .srl{gap:.9cqw}#ov .srl span{font-size:clamp(7px,3.2cqw,12px);padding:2px 1.25cqw}#ov .srl i{font-size:clamp(9px,3.7cqw,13px)}}
 </style></head><body>
 <div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
@@ -913,14 +918,14 @@ const CMD_NO2 = ['strat', 'merc', 'minec', 'evol', 'fuse']; // 부사령관으�
 
 let rel = {}, mine = false, axes = 0, rerolls = 0, runLive = false, runAsc = 0, runCmd = null, runCmd2 = null, runNoCmd = false, runHard = false, runRec = false; // runNoCmd: 사령관 '없음 (도전)'을 고름 // runRec: 기록 모드(끝없는 웨이브)
 
-const META0 = () => ({ v104: 1, ess: 0, up: {}, best: 0, clears: 0, runs: 0, asc: 0, ascMax: 0, tut: 0,
+const META0 = () => ({ v104: 1, v107: 1, ess: 0, up: {}, best: 0, clears: 0, runs: 0, asc: 0, ascMax: 0, tut: 0,
                        hard: false, bestH: 0, clearsH: 0, ascH: 0, ascMaxH: 0, ach: {}, kills: 0, opt: { dmg: 'all', shake: true } }); // H = 헬모드 기록
 // 현재 모드의 기록 키 (헬모드면 뒤에 H)
 const MK = (k, hard) => (hard === undefined ? runHard : hard) ? k + 'H' : k;
 let meta = META0(), savedRun = null, saveT = 0;
 const L = k => meta.up[k] || 0; // 연구 레벨
-const HARD_AT = 5; // 일반 난이도 5단계를 해금하면 헬 모드 선택 가능
-const hardOK = () => (meta.ascMax || 0) >= HARD_AT || (meta.clearsH || 0) > 0;
+// 헬 모드: 일반 스테이지 15를 클리어하면 열림 (사용자 2026-12-22, 예전엔 일반 5단계 해금). 예전 규칙으로 이미 열린 저장은 meta.hardU로 유지
+const hardOK = () => !!meta.recU || !!meta.hardU || (meta.clearsH || 0) > 0;
 // 화면 설정. 같은 객체를 계속 돌려줘야 설정 화면의 버튼이 바꾼 값이 유지된다 (매번 새로 만들면 안 됨)
 function OPT() {
   const o = meta.opt || (meta.opt = {});
@@ -959,6 +964,8 @@ const Store = {
         u.tac = 5; u.relr = 5;
       }
       meta.v104 = 1;
+      if (!o.meta.v107 && (o.meta.ascMax || 0) >= 5) meta.hardU = 1; // 2026-12-22 헬 해금 조건 변경 전에 이미 헬이 열려 있던 저장은 그대로
+      meta.v107 = 1;
       if (!hadTut && meta.runs > 0) meta.tut = 99; // 이미 플레이해 본 사람은 튜토리얼 건너뜀
       if (!meta.autoW && (meta.recU || meta.spd5)) meta.autoW = 1;
       if (meta.hist && meta.hist.some(h => h.wave < 0)) meta.hist = meta.hist.filter(h => !(h.wave < 0) || h.fav); // 웨이브 1 전 다시하기로 남은 '웨이브 -1' 기록 정리 (2026-12-21)
@@ -1173,11 +1180,14 @@ function mulOf(t) { return 1 + .8 * (effLv(t) - 1); }
 const speedList = () => meta.spd5 ? [1, 2, 3, 5] : [1, 2, 3]; // 5배속은 헬 난이도 15 클리어로 해금
 const lvCap = t => runRec ? 99 : runCmd == 'evol' && t && t.br ? 6 : 5; // 진화학자(헬): 진화한 타워 Lv6 // 기록 모드 상한 99 (사용자 확정 2026-12-14: 출시 후 도달하는 사람이 나오면 올림)
 // 업그레이드 비용. 고레벨일수록 더 비싸게: Lv3→4 ×1.3, Lv4→5 이상 ×1.6 (초반 Lv1→3은 그대로)
+// 일반 모드(기록 모드 포함) 완화 (사용자 2026-12-22: 새로 시작할 때 빡빡함): 업그레이드 비용 -15%, 적 체력 -10%. 헬은 그대로
+const NORM_UP = () => runHard ? 1 : .85;
+const NORM_HP = () => runHard ? 1 : .9;
 const UP_W = lv => lv >= 4 ? 1.6 : lv == 3 ? 1.3 : 1;
 function uc(t) {
   if (t.hero) return heroPlusCost(t.plus || 0); // 영웅(기록 모드 골드 강화): 공병 -10%, 정비공 -30%
   return Math.round((TT[t.k].c + (t.fe ? TT[t.fe].c : 0)) * t.lv * 2 * UP_W(t.lv) * // 조합 타워는 두 재료 기본가 합 기준
-     B.disc * (rel.upd ? 1 - .3 * RK() : 1) * (1 - .25 * cm('eng')));
+     B.disc * (rel.upd ? 1 - .3 * RK() : 1) * (1 - .25 * cm('eng')) * NORM_UP());
 }
 function upgrade(t) {
   if (!t.hero && !tutAllow('up', t.x, t.y)) return false;
@@ -2000,6 +2010,7 @@ function finishRun(clear, quiet) { // quiet: 메뉴 다시하기 (정산만 하�
   if (clear && runAsc >= ASC_MAX && !meta[MK('recU')]) { // 최고 난이도 클리어 → 기록 모드 해금
     meta[MK('recU')] = 1;
     unlockMsg += '<br><b>♾ ' + (runHard ? '헬 ' : '일반 ') + '기록 모드 해금!</b> <small>(끝없는 웨이브, 타워 레벨 무제한)</small>';
+    if (!runHard && !meta.hardU && !(meta.clearsH > 0)) unlockMsg += '<br><b>😈 헬 모드 해금!</b> <small>(게임 시작에서 헬 탭 · 적 체력 ×1.5, 정수 ×1.5)</small>';
   }
   if (!runRec && clear && runAsc >= (meta[kM] || 0) && (meta[kM] || 0) < ASC_MAX) {
     meta[kM] = runAsc + 1;
@@ -2082,7 +2093,7 @@ function startSel() {
   const h = '<h2>⚔ 게임 시작</h2>' +
     '<div class="htabs smode"><button class="' + (!hard ? 'on' : '') + '" onclick="startMode(0)">🛡 일반</button>' +
       '<button class="' + (hard ? 'on hd' : '') + (hardOK() ? '' : ' lk') + '" onclick="startMode(1)">' + (hardOK() ? '😈 헬' : '🔒 헬') + '</button></div>' +
-    (hardOK() ? '' : '<div class="mnote">헬은 일반 스테이지 ' + HARD_AT + '를 열면 고를 수 있어요</div>') +
+    (hardOK() ? '' : '<div class="mnote">헬은 일반 스테이지 15를 클리어하면 고를 수 있어요</div>') +
     '<div class="scard' + (!isRec ? ' on' : '') + '" onclick="startPick(\'stage\')"><div class="sch"><b>🔥 스테이지</b><small>30웨이브 클리어 시 다음 단계</small></div>' +
       '<div class="sgrid" onclick="event.stopPropagation()">' + Array.from({ length: ASC_MAX + 1 }, (_, s) => cell(s)).join('') + '</div>' +
       '<div class="sdesc"><b>' + (a ? '스테이지 ' + a : '기본') + '</b> ' + stageTxt(hard, a) + (rules ? '<div class="srl"><i>⚠</i>' + rules + '</div>' : '') + '</div></div>' + // ⚠ 추가 규칙: 줄바꿈 없이 한 줄 (사용자 2026-12-21)
@@ -2452,7 +2463,7 @@ function bleedTick(e, dt) {
 }
 
 function makeEnemy(k, x, y, tx, ty) {
-  const s = ET[k], rb = rebalK(k), m = (rb ? REBAL.hp : 1) * Math.pow(1.18, wave - 1) * Math.pow(1.025, Math.max(0, wave - 15)) * ascHp(runAsc) * (wmod == 'swarm' ? .7 : 1) * (s.bonus ? 1 : zigMul().hp) * (stgUp() ? 1.15 : 1) * (hellUp() && !s.bonus ? 1.5 : 1) * (s.ld ? resEase(wave)[0] : 1); // ㄹ자 맵: 단계별 체력, 리더 첫 바퀴 완화
+  const s = ET[k], rb = rebalK(k), m = (rb ? REBAL.hp : 1) * Math.pow(1.18, wave - 1) * Math.pow(1.025, Math.max(0, wave - 15)) * ascHp(runAsc) * (wmod == 'swarm' ? .7 : 1) * (s.bonus ? 1 : zigMul().hp) * (stgUp() ? 1.15 : 1) * (hellUp() && !s.bonus ? 1.5 : 1) * (s.ld ? resEase(wave)[0] : 1) * NORM_HP(); // ㄹ자 맵: 단계별 체력, 리더 첫 바퀴 완화
   return {
     k, gm: rb ? REBAL.g : 1, fly: !!s.fly, hp: s.hp * m, max: s.hp * m, born: .35, hitT: 0, id: Math.random() * 10,
     x, y, tx, ty, vis: !s.ghost,
@@ -5754,11 +5765,12 @@ const HELP = {
       ['🔥 스테이지', '한 단계마다 적 체력 +20%·이동 +3%', [
         '스테이지 1부터(기록 모드 포함): 웨이브 4부터 체력 <b>+15%</b>, 방어력 2웨이브마다 +1',
         '스테이지 11부터 특수 규칙이 하나씩 붙어요 (고난도 탭)']],
-      ['😈 헬 모드', '일반 스테이지 5 해금 시 열림', [
+      ['😈 헬 모드', '일반 스테이지 15 클리어 시 열림', [
         '벽돌 장애물 · 판매 환급 <b>0</b> · 정수 <b>×1.5</b>',
         '타워를 지을 때마다 오르는 설치비 <b>5%</b> (일반 4%)',
         '같은 종류 타워가 많을수록 그 종류만 더 비싸요 (1개당 <b>+2%</b>)',
         '웨이브 5부터 적 체력 <b>×1.5</b>, 방어력 <b>+3</b>',
+        '일반 모드(기록 모드 포함)에만 있는 완화가 없음: 업그레이드 비용 <b>-15%</b>, 적 체력 <b>-10%</b>',
         '같은 타워 특화 강화는 한 판에 <b>4번</b>까지',
         '사령관은 무작위 3명 + 없음 중에서']],
       ['👤 사령관 없음 (도전)', '판이 끝날 때 정수 +15%', [
@@ -6816,8 +6828,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.106';
+const VER = '0.107';
 const PATCH_NOTES = [
+  { v: '0.107', d: '12/22', l: ['🛡 일반 모드(기록 모드 포함): 타워 업그레이드 비용 -15%, 적 체력 -10%', '😈 헬 모드는 일반 스테이지 15를 클리어하면 열려요 (이미 열린 저장은 그대로)', '게임 시작·맵 고르기 화면 정렬, 폰 가로 화면에서 버튼이 겹치던 것 수정'] },
   { v: '0.106', d: '12/22', l: ['⚗ 대연금술사: 웨이브 중에도 타워 정보에 조합 버튼이 회색으로 보여요 (웨이브가 끝나면 사용)', '⏩ 타워 정보 창을 열어 두면 자동 웨이브 카운트다운이 멈춰요', '🎁 비용 할인 카드 해금 800 · 사거리 카드 1,200', '📘 튜토리얼 끄기 확인 창에 다시 보는 방법 안내'] },
   { v: '0.105', d: '12/21', l: ['📘 튜토리얼 끄기를 안내 창 오른쪽 위 작은 ✕로 옮기고, 누르면 "그만 볼까요?" 확인 창', '폰에서 보상 창 위 튜토리얼 안내가 화면 밖으로 살짝 삐져나가던 것 수정'] },
   { v: '0.104', d: '12/21', l: ['🔬 연구소 개편: 독·저격수도 연구소 해금 (지원탑·포병과 함께), 사령관·연구 가격 인상 — 정수를 모아 성장하는 재미', '🎁 연구소 보상 탭: 강화 카드(사거리·비용 할인)·유물 11종 해금, 전술 연구·유물 연구로 효과 60% → 100%', '타워 등장: 기사 웨이브 4 · 지원탑 8 · 독 15', '기존 저장은 그대로: 쓰던 타워·카드·유물은 해금, 전술·유물 연구는 최대', '👑 영웅 버튼을 필드로 끌어 자리 고르기 (한 번 더 누르면 소환)', '❓ 메인 화면 딱정벌레·골렘·현무 연출 새로, 말풍선 도트 모양'] },
