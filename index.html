@@ -61,7 +61,7 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
  #towers .sub{display:none}
  /* 남는 세로 공간: 버튼을 화면 아래(엄지 쪽)로 붙이고, 화면이 길면 버튼도 키운다 */
  #app{display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-sizing:border-box}
- #side{flex:1;min-height:0;display:flex;flex-direction:column}#main{flex:none}#towers,#ctrl{flex:none}
+ #side{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}#main{flex:none}#towers,#ctrl{flex:none}
  /* 전장과 버튼 사이 공간: 웨이브 미리보기·타워 정보·유물/강화를 담는 패널 */
  #mid{flex:1;min-height:0;overflow-y:auto;margin:6px 6px 0;background:var(--pn);border:1px solid var(--ln);border-radius:12px;display:flex;flex-direction:column}#mid>*{flex:none}/* 내용은 위에서부터 (가운데 정렬하면 타워 정보 위에 빈 공간이 뜸) */
  #info,#preview{font-size:13px}
@@ -248,7 +248,7 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 #ov .gnote{margin:4px 0 8px;opacity:.8}
 #ov .dps .tr{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:1px 0}#ov .dps .tr i{font-style:normal;font-size:12px}#ov .dps .dv small{opacity:.7}
 #ov .gd{width:min(560px,92vw);margin:0 auto;box-sizing:border-box;text-align:left;font-size:13px;line-height:1.6;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px}
-#msg{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);max-width:92%;background:rgba(18,18,22,.82);color:#fff;border-radius:10px;padding:5px 10px;font-size:13px;line-height:1.4;pointer-events:none;z-index:2}#msg:empty{display:none}
+#msg:empty{display:none}
 #zr{position:absolute;left:6px;top:6px;display:none;z-index:3;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(18,18,22,.8);color:#fff;border:1px solid #7fd8ff;min-height:0;min-width:0}
 #acx{position:absolute;left:50%;transform:translateX(-50%);display:none;z-index:3;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(18,18,22,.82);color:#fff;border:1px solid #ffd23f;min-height:0}
 #ov>:first-child{margin-top:auto}#ov>:last-child{margin-bottom:auto}#ov>button.backb{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:6;flex-shrink:0;box-shadow:0 -4px 0 rgba(10,10,12,.9),0 6px 18px rgba(0,0,0,.6)}#ov{height:100%;height:100dvh}
@@ -340,8 +340,16 @@ button.tutHi{outline:3px solid #ffd23f;outline-offset:-2px;animation:tutHi 1s ea
 /* 규칙 칩 한 줄: 화면 폭이 아니라 칸 폭에 맞춰 줄임 (폰 가로·좁은 폰에서 끝이 잘리던 것) */
 #ov .scard{container-type:inline-size}
 @supports (width:1cqw){#ov .srl{gap:.9cqw}#ov .srl span{font-size:clamp(7px,3.2cqw,12px);padding:2px 1.25cqw}#ov .srl i{font-size:clamp(9px,3.7cqw,13px)}}
+/* 알림 칸 (2026-12-22): '다음 웨이브' 칸이 통째로 알림으로 바뀜. 테두리·팝업 없음, 누르는 건 통과 */
+#evt{position:absolute;z-index:3;display:none;flex-direction:column;justify-content:center;pointer-events:none;box-sizing:border-box;padding:6px 12px;border-radius:0 0 11px 11px;overflow:hidden;transition:opacity .22s ease-out;animation:evin .25s ease-out}
+#evt .ev1{font-weight:800;font-size:17px;text-align:center;line-height:1.35;word-break:keep-all}
+#evt .ev2{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}#evt .ev2 img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;flex:none}
+#evt .ev2 span{min-width:0}#evt .ev2 b{display:block;font-size:17px;line-height:1.3}#evt .ev2 small{display:block;font-size:12.5px!important;line-height:1.4;color:#e8e6ee;word-break:keep-all}
+#msg{font-size:14px;font-weight:600;line-height:1.45;text-align:center;color:#fff;word-break:keep-all}
+#evt.oi .ev1,#evt.oi #msg,#evt.ob .ev2,#evt.ob #msg,#evt.om #evA{display:none}
+@keyframes evin{from{opacity:0}}
 </style></head><body>
-<div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><div id="msg"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
+<div id="app"><div id="main"><div id="top"><div id="hud"></div><button id="menuBtn" title="메뉴">☰</button><button id="sndBtn" title="소리 설정"></button></div><div id="stage"><canvas id="c"></canvas><div id="tip"></div><button id="zr"></button><button id="acx">✕ 이번만 자동 시작 안 함</button></div></div><div id="side"><div id="mid"><div id="info"></div><div id="preview"></div><div id="buffs"></div></div><div id="evt"><div id="evA"></div><div id="msg"></div></div><div id="towers"></div><div id="ctrl"></div></div></div><div id="ov"></div>
 <script>
 // ===== 01_config.js : 게임 데이터 (맵, 타워, 적, 강화, 유물) =====
 
@@ -1086,9 +1094,10 @@ function twMul(k) { return (B.tw && B.tw[k]) || 1; } // 옛 저장에 새 타워
 function refundRate() { const al = runCmd == 'fuse' ? .1 : 0; return rel.ref ? refR() : runHard ? al : Math.min(1, .7 + .05 * L('recy') + .15 * cm('arch') + al); }
 // 전장 아래쪽에 잠깐 뜨는 알림 (4초 뒤 사라짐)
 let sayT = null;
-function say(m) {
-  $('msg').textContent = m;
-  if (typeof setTimeout == 'function') { clearTimeout(sayT); sayT = setTimeout(() => { $('msg').textContent = ''; }, 4000); }
+let sayAt = 0, sayMs = 4000;
+function say(m, ms) { // ms: 보이는 시간 (기본 4초)
+  $('msg').textContent = m; sayAt = Date.now(); sayMs = ms || 4000; evtDraw(); // 안내 글도 맵 밖 정보 칸에 (2026-12-22)
+  if (typeof setTimeout == 'function') { clearTimeout(sayT); sayT = setTimeout(() => { sayMs = 0; evtDraw(); sayT = setTimeout(() => { $('msg').textContent = ''; }, 260); }, sayMs); } // 스르륵 사라진 뒤 글을 비움
 }
 
 // 도착 지점에서 거꾸로 BFS: 각 칸에서 도착까지 남은 칸 수 (막힌 칸은 1e9)
@@ -1894,7 +1903,7 @@ function start() {
     if (Math.random() < 1 - Math.pow(1 - .0006, l.length)) bonusQ.push('G');
     if (Math.random() < .003) bonusQ.push('D');
   }
-  if (n % 10) showBanner('웨이브 ' + n + (resTheme(n) ? ' · ' + LEAD_ICO[resTheme(n)] + ' ' + LEAD_NM[resTheme(n)] + ' 저항' : '') + (wmod ? ' · ' + WMODS[wmod].n : ''), '#ffffff', meta.opt && meta.opt.auto ? .8 : 1.4); // 보스 웨이브는 '보스 등장' 글자
+  // 웨이브 시작 글자 배너는 없앰: 아래 안내 글(say)에 웨이브 번호·저항·특수 규칙이 다 있어 두 번 뜨던 것 (2026-12-22)
   sfx('wave');
   ws = { t: 0, by: {}, leak: 0 };
   for (const t of towers) { t.wd = 0; t.roar = 0; t.rain = 0; }
@@ -1908,8 +1917,7 @@ function start() {
   }[n];
   if (sinN(n)) note = (note || '') + ' - ⚠ 사신 ' + sinN(n) + '마리 (놓치면 생명 3)';
   if (resTheme(n)) note = (note || '') + ' - ' + LEAD_ICO[resTheme(n)] + ' ' + LEAD_NM[resTheme(n)] + ' 저항 웨이브';
-  say((qb ? '⚡ 빠른 시작 +' + qb + 'G · ' : '') + '웨이브 ' + wave + (n % 10 == 0 ? ' 시작 - 보스 등장!' : ' 시작') + (wmod ? ' [⚡' + WMODS[wmod].n + ': ' + WMODS[wmod].d + ']' : '') + (note || ''));
-  if (qb && typeof floatTxt == 'function') floatTxt(C / 2, 1.2, '⚡ 빠른 시작 +' + qb + 'G', '#ffd23f', 22);
+  say((qb ? '⚡ 빠른 시작 +' + qb + 'G · ' : '') + '웨이브 ' + wave + (n % 10 == 0 ? ' 시작 - 보스 등장!' : ' 시작') + (wmod ? ' [⚡' + WMODS[wmod].n + ': ' + WMODS[wmod].d + ']' : '') + (note || ''), wmod || note || n % 10 == 0 ? 4000 : 1800); // 알릴 게 없는 평범한 웨이브는 짧게 (다음 웨이브 안내를 빨리 돌려줌)
   if (n == 3) tut('wave3');
   ui();
 }
@@ -3713,7 +3721,7 @@ function loop(n) {
 
 let floats = [], parts = [], dying = [], banner = null, flash = 0, shake = 0, animT = 0, intro = null;
 
-function fxReset() { floats = []; parts = []; dying = []; banner = null; flash = 0; shake = 0; intro = null; }
+function fxReset() { floats = []; parts = []; dying = []; banner = null; flash = 0; shake = 0; intro = null; evtDraw(); }
 
 function floatTxt(x, y, txt, col, size) {
   if (floats.length >= 60) floats.shift();
@@ -3732,17 +3740,54 @@ function burst(x, y, col, n) {
 // 포털에서 소환될 때 보라색 불꽃
 function portalPuff(s) { s = s || SP; burst(s[0] + .5, s[1] + .5, '#b07aff', 5); }
 
-function showBanner(txt, col, dur) { banner = { txt, col: col || '#f55', t: dur || 2, max: dur || 2 }; }
+// 전투 중 알림은 맵을 가리지 않게 맵 밖 정보 칸(#evt)에 띄움 (사용자 2026-12-22 "화면을 너무 가려 안 보여"). side: 1 = 정보 칸, 0 = 화면 가운데(웨이브 사이)
+function showBanner(txt, col, dur) { const side = running ? 1 : 0, t = side ? Math.max(1.8, dur || 2) : dur || 2; banner = { txt, col: col || '#f55', t, max: t, side }; evtDraw(); }
+// 어두운 몬스터 색(뇌석 골렘 등)은 검은 바탕에서 이름이 안 보여서 밝게 섞음
+function litCol(c) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c || ''); if (!m) return c;
+  const h = m[1].length == 3 ? m[1].replace(/./g, '$&$&') : m[1], v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  const l = (v[0] * .3 + v[1] * .59 + v[2] * .11) / 255; if (l >= .55) return c;
+  const k = (.68 - l) / (1 - l); return '#' + v.map(x => Math.round(x + (255 - x) * k).toString(16).padStart(2, '0')).join('');
+}
+function evtDraw() {
+  const el = $('evt'), box = $('evA'), mid = $('mid'), msg = $('msg'); if (!el || !el.style || !box || !mid) return;
+  const I = intro && intro.side ? intro : null, B = banner && banner.side ? banner : null, M = msg && msg.textContent && sayMs > 0;
+  const sp = I && I.k ? sprites() : null, mon = sp && sp.mon && sp.mon[I.k], u = mon && mon[0] ? spriteUrl(mon[0].base) : '';
+  const h = (B ? '<div class="ev1" style="border-color:' + B.col + ';color:' + B.col + '">' + B.txt + '</div>' : '') +
+    (I ? '<div class="ev2" style="border-color:' + I.col + '">' + (u ? '<img src="' + u + '">' : '') + '<span><b style="color:' + I.col + '">' + I.title + '</b>' + (I.sub ? '<small>' + I.sub + '</small>' : '') + '</span></div>' : '');
+  if (!I && !B && !M) { // 스르륵 사라지며 '다음 웨이브' 안내로 돌아감
+    if (el.style.display == 'flex' && !el._out) { el._out = 1; el.style.opacity = 0; if (typeof setTimeout == 'function') setTimeout(() => { if (el._out) { el._out = 0; el._k = ''; el.style.display = 'none'; } }, 240); }
+    return;
+  }
+  el._out = 0; el.style.opacity = 1;
+  if (box._h !== h) { box._h = h; box.innerHTML = h; }
+  // '다음 웨이브' 칸 전체가 알림 칸으로 바뀜 (사용자 2026-12-22: 테두리 팝업은 없어 보임). 한 번에 하나, 방금 뜬 것 먼저 → 끝나면 남은 것 → 다음 웨이브 안내로 돌아감
+  const now = Date.now(), a = [['oi', I ? (I.max - I.t) * 1000 : 1e9], ['ob', B ? (B.max - B.t) * 1000 : 1e9], ['om', M ? now - sayAt : 1e9]].sort((x, y) => x[1] - y[1]);
+  const pv = $('preview'), end = mid.offsetTop + mid.offsetHeight - 1, col = a[0][0] == 'oi' ? I.col : a[0][0] == 'ob' ? B.col : '';
+  const key = a[0][0] == 'om' ? 'm' + msg.textContent : a[0][0] == 'oi' ? 'i' + I.title : 'b' + B.txt;
+  if (el._k !== key) { el._k = key; if (el.animate && el.style.display == 'flex') el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 220 }); } // 다른 알림으로 바뀔 때도 부드럽게
+  el.className = a[0][0]; el.style.display = 'flex'; el.style.height = 'auto';
+  el.style.background = (col ? 'linear-gradient(90deg,' + hexA(litCol(col), .2) + ',' + hexA(litCol(col), .05) + '),' : '') + 'var(--pn)';
+  el.style.left = mid.offsetLeft + 1 + 'px'; el.style.width = mid.offsetWidth - 2 + 'px';
+  const need = el.offsetHeight, top = Math.max(mid.offsetTop + 1, Math.min(mid.offsetTop + (pv ? pv.offsetTop - (pv.offsetParent === mid ? 0 : mid.offsetTop) : 0) - (mid.scrollTop || 0), end - need));
+  const bf = $('buffs'), h2 = bf && bf.offsetHeight > 8 ? Math.min(end - top, Math.max(need, pv ? pv.offsetHeight : 0)) : end - top; // 아래에 유물·강화 줄이 있으면 그 줄은 남기고, 없으면 칸 끝까지
+  el.style.top = top + 'px'; el.style.height = h2 + 'px'; el.style.borderRadius = (top <= mid.offsetTop + 2 ? '11px 11px ' : '0 0 ') + (top + h2 >= end - 1 ? '11px 11px' : '0 0'); // 칸 모서리와 맞춤
+  const tip = $('tip'); // 튜토리얼 안내가 같은 칸에 떠 있으면 그 아래로
+  if (tip && tip.offsetHeight && tip.getBoundingClientRect && el.getBoundingClientRect) { const a1 = tip.getBoundingClientRect(), b1 = el.getBoundingClientRect(); if (a1.bottom > b1.top && a1.top < b1.bottom && a1.right > b1.left && a1.left < b1.right) { el.style.top = end - need + 'px'; el.style.height = need + 'px'; } }
+}
 // 특수 등장 카드 (특수 보스·짤랑이·아우룸): 화면 가운데 그림+이름 크게, 테두리 색 번쩍임, 소리. 배속과 상관없이 실제 시간 2.8초
 function showIntro(k, title, sub, col, snd) {
-  intro = { k, title, sub, col: col || '#ff5a3a', t: 2.8, max: 2.8 };
+  const side = running ? 1 : 0, t = side ? 3.6 : 2.8; // 맵을 안 가리니 읽을 시간을 조금 더
+  intro = { k, title, sub, col: litCol(col || '#ff5a3a'), t, max: t, side }; evtDraw();
   if (snd) sfx(snd);
   if (OPT().shake) shake = Math.max(shake, .15);
 }
 // 글자 배너·등장 카드는 실제 시간으로 줄어듦 (3배속에서 너무 빨리 사라지지 않게)
 function introStep(rdt) {
-  if (banner) { banner.t -= rdt; if (banner.t <= 0) banner = null; }
-  if (intro) { intro.t -= rdt; if (intro.t <= 0) intro = null; }
+  const ev = $('evt'); // 알림 중에 타워를 고르거나 화면을 돌려 칸이 움직이면 따라감
+  if (ev && ev.style && ev.style.display == 'flex' && !ev._out) { const m = $('mid'), v = $('preview'), w = $('info'), k = [m.offsetTop, m.offsetHeight, m.offsetWidth, m.scrollTop, v.offsetTop, v.offsetHeight, w.offsetHeight].join(); if (ev._p !== k) { ev._p = k; evtDraw(); } }
+  if (banner) { banner.t -= rdt; if (banner.t <= 0) { banner = null; evtDraw(); } }
+  if (intro) { intro.t -= rdt; if (intro.t <= 0) { intro = null; evtDraw(); } }
 }
 // 생명을 잃으면 가장자리만 붉게. 흔들림은 보스가 도착할 때만 짧고 약하게.
 function hitFlash(big) { flash = Math.max(flash, big ? .35 : .2); if (big && OPT().shake) shake = .2; }
@@ -3818,7 +3863,7 @@ function drawFx() {
   g.globalAlpha = 1;
   screenSpace(); drawSpecialBars(); // 여기부터 화면 고정 (확대해도 그대로): 위쪽 체력 막대·테두리·글자 배너·등장 카드
   if (flash > 0) { g.strokeStyle = 'rgba(255,40,40,' + Math.min(.8, flash * 2.4) + ')'; g.lineWidth = 14; g.strokeRect(7, 7, (C * S) - 14, (R * S) - 14); }
-  if (banner) {
+  if (banner && !banner.side) {
     const a = Math.min(1, banner.t / .4, (banner.max - banner.t) / .25 + .2);
     g.globalAlpha = Math.max(0, a);
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, (R * S) / 2 - 34, (C * S), 68);
@@ -3834,7 +3879,7 @@ function drawFx() {
     g.font = 'bold 16px sans-serif'; g.globalAlpha = .9; g.lineWidth = 4; g.strokeText('⏩ 자동 웨이브', (C * S) / 2, 118); g.fillText('⏩ 자동 웨이브', (C * S) / 2, 118);
     g.restore();
   }
-  if (intro) drawIntro();
+  if (intro && !intro.side) drawIntro();
 }
 function drawIntro() {
   const I = intro, age = I.max - I.t, a = Math.max(0, Math.min(1, I.t / .45, age / .2));
@@ -3857,6 +3902,11 @@ function drawIntro() {
 }
 // 특수 보스·보너스 몬스터: 공격 연출 위에 테두리 고리 + 화면 위쪽 체력 막대 (연출에 묻혀 안 보이는 것 방지)
 function drawSpecials() {
+  if (intro && intro.side && intro.k) { // 방금 알림이 뜬 몬스터: 맵에서는 몸 둘레 고리로만 위치 표시
+    const e = enemies.find(o => o.k == intro.k && !o.dead && o.hp > 0);
+    if (e) { const z = (MON_SIZE[e.k] || 40), p = (intro.max - intro.t) * 1.6 % 1; g.lineWidth = 3; g.strokeStyle = hexA(intro.col, .95); g.beginPath(); g.ellipse(e.x * S, e.y * S, z * .66, z * .6, 0, 0, 7); g.stroke();
+      g.strokeStyle = hexA(intro.col, .7 * (1 - p)); g.beginPath(); g.ellipse(e.x * S, e.y * S, z * (.66 + .5 * p), z * (.6 + .46 * p), 0, 0, 7); g.stroke(); }
+  }
   const L = enemies.filter(e => !e.dead && e.hp > 0 && (ET[e.k].sb || ET[e.k].bonus));
   for (const e of L) {
     const z = (MON_SIZE[e.k] || 40), col = ET[e.k].bonus ? '#ffd23f' : '#ff5a3a';
@@ -6828,8 +6878,9 @@ function refreshInfo(t) { if (infoPop && infoPop === t) popRender(); ui(); }
 // ===== 25_ver.js : 버전 표시와 패치 내역 =====
 // 게시 번호(Artifact 버전)를 따라감: 게시 59번 = v0.59. 정식 출시 = v1.0
 // 패치 내역은 일반 게임 패치 노트처럼 짧게. h:1 줄은 히든 전직(meta.hidU)을 본 뒤에만 보임
-const VER = '0.107';
+const VER = '0.108';
 const PATCH_NOTES = [
+  { v: '0.108', d: '12/22', l: ['🔔 전투 중 알림이 맵을 가리지 않아요: 보스·몬스터 등장, 웨이브 시작, 안내 글이 "다음 웨이브" 칸에 나와요', '새로 등장한 몬스터는 맵에서 둘레 고리로 표시'] },
   { v: '0.107', d: '12/22', l: ['🛡 일반 모드(기록 모드 포함): 타워 업그레이드 비용 -15%, 적 체력 -10%', '😈 헬 모드는 일반 스테이지 15를 클리어하면 열려요 (이미 열린 저장은 그대로)', '게임 시작·맵 고르기 화면 정렬, 폰 가로 화면에서 버튼이 겹치던 것 수정'] },
   { v: '0.106', d: '12/22', l: ['⚗ 대연금술사: 웨이브 중에도 타워 정보에 조합 버튼이 회색으로 보여요 (웨이브가 끝나면 사용)', '⏩ 타워 정보 창을 열어 두면 자동 웨이브 카운트다운이 멈춰요', '🎁 비용 할인 카드 해금 800 · 사거리 카드 1,200', '📘 튜토리얼 끄기 확인 창에 다시 보는 방법 안내'] },
   { v: '0.105', d: '12/21', l: ['📘 튜토리얼 끄기를 안내 창 오른쪽 위 작은 ✕로 옮기고, 누르면 "그만 볼까요?" 확인 창', '폰에서 보상 창 위 튜토리얼 안내가 화면 밖으로 살짝 삐져나가던 것 수정'] },
